@@ -3,6 +3,8 @@ import type { EntityDescriptor } from './api-types';
 import {
   lighting,
   modes,
+  relativeForClock,
+  clockForRelative,
   settingSwitches,
   powerControl,
   programmeOptions,
@@ -215,5 +217,31 @@ describe('programmeSections', () => {
     expect(programmeSections([{ uid: 9, group: null }])).toEqual([
       { group: null, programmes: [{ uid: 9, group: null }] },
     ]);
+  });
+});
+
+describe('relativeForClock', () => {
+  const finish = entity({
+    feature_key: 'BSH.Common.Option.FinishInRelative',
+    options: [],
+    value: '22440',
+    min: 0,
+    max: 86_400,
+    step: 60,
+  });
+  const now = new Date(2026, 11, 5, 15, 0, 0);
+
+  it('turns a clock time later today into seconds from now', () => {
+    expect(relativeForClock(finish, '17:30', now)).toBe(String(150 * 60));
+  });
+
+  it('takes a time already past as tomorrow, inside the bounds', () => {
+    expect(relativeForClock(finish, '14:00', now)).toBe(String(23 * 3600));
+    expect(relativeForClock({ ...finish, max: 3600 }, '20:00', now)).toBe('3600');
+  });
+
+  it('shows the clock a relative value points at', () => {
+    expect(clockForRelative('5400', now)).toBe('16:30');
+    expect(clockForRelative(null, now)).toBe('');
   });
 });

@@ -249,3 +249,39 @@ export function confirmsWrites(role: string): boolean {
 export function powerOffered(role: string): boolean {
   return offersPower(role);
 }
+
+/** Seconds to the next occurrence of a wall-clock time (`17:30`) after `now`: today or tomorrow. */
+function secondsUntilClock(clock: string, now: Date): number | null {
+  const match = /^(\d{1,2}):(\d{2})$/u.exec(clock);
+  if (match === null) return null;
+  const target = new Date(now);
+  target.setHours(Number(match[1]), Number(match[2]), 0, 0);
+  if (target.getTime() <= now.getTime()) target.setDate(target.getDate() + 1);
+  return Math.round((target.getTime() - now.getTime()) / 1000);
+}
+
+/**
+ * The relative seconds a start or end time chosen on the clock (`17:30`) becomes, rounded to the
+ * appliance's step and kept inside its bounds; `null` for an unreadable time.
+ */
+export function relativeForClock(
+  entity: EntityDescriptor,
+  clock: string,
+  now: Date = new Date(),
+): string | null {
+  const seconds = secondsUntilClock(clock, now);
+  if (seconds === null) return null;
+  const step = entity.step !== null && entity.step > 0 ? entity.step : 60;
+  let value = Math.round(seconds / step) * step;
+  if (entity.min !== null) value = Math.max(value, entity.min);
+  if (entity.max !== null) value = Math.min(value, entity.max);
+  return String(value);
+}
+
+/** The wall-clock time (`17:30`) a relative value in seconds points at, for a time field. */
+export function clockForRelative(value: string | null, now: Date = new Date()): string {
+  const seconds = Number(value);
+  if (value === null || !Number.isFinite(seconds)) return '';
+  const at = new Date(now.getTime() + seconds * 1000);
+  return `${String(at.getHours()).padStart(2, '0')}:${String(at.getMinutes()).padStart(2, '0')}`;
+}

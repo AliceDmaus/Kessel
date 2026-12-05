@@ -23,6 +23,8 @@ export const deControls = {
   'controls.time': 'Zeit',
   'controls.startTime': 'Startzeit',
   'controls.endTime': 'Endzeit',
+  'controls.readyAt': 'Fertig um',
+  'controls.startAt': 'Start um',
   'controls.now': 'Sofort',
   'controls.earlier': 'Früher',
   'controls.later': 'Später',

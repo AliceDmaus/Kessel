@@ -21,6 +21,8 @@ export const enControls = {
   'controls.time': 'Time',
   'controls.startTime': 'Start time',
   'controls.endTime': 'Ready at',
+  'controls.readyAt': 'Ready at (time)',
+  'controls.startAt': 'Start at (time)',
   'controls.now': 'now',
   'controls.earlier': 'Earlier',
   'controls.later': 'Later',
