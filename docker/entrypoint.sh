@@ -3,10 +3,10 @@
 # environment variables; an environment variable that is already set always wins.
 set -euo pipefail
 
-: "${KESSEL_TOKEN_FILE:=/data/kessel.token}"
-: "${KESSEL_CONFIG_FILE:=/data/kessel-config.json}"
-: "${KESSEL_PROFILE_DIR:=/data/profiles}"
-export KESSEL_TOKEN_FILE KESSEL_CONFIG_FILE KESSEL_PROFILE_DIR
+: "${HCDB_TOKEN_FILE:=/data/kessel.token}"
+: "${HCDB_CONFIG_FILE:=/data/kessel-config.json}"
+: "${HCDB_PROFILE_DIR:=/data/profiles}"
+export HCDB_TOKEN_FILE HCDB_CONFIG_FILE HCDB_PROFILE_DIR
 
 read_option() {
     local key="$1" default="$2" value=""
@@ -19,8 +19,8 @@ read_option() {
     printf '%s' "${value}"
 }
 
-: "${KESSEL_LOG:=$(read_option log_level info)}"
-: "${KESSEL_MQTT_AUTODISCOVER:=$(read_option mqtt_autodiscovery true)}"
-export KESSEL_LOG KESSEL_MQTT_AUTODISCOVER
+: "${HCDB_LOG:=$(read_option log_level info)}"
+: "${HCDB_MQTT_AUTODISCOVER:=$(read_option mqtt_autodiscovery true)}"
+export HCDB_LOG HCDB_MQTT_AUTODISCOVER
 
 exec /usr/local/bin/kessel

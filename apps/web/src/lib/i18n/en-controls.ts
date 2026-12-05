@@ -66,9 +66,18 @@ export const enControls = {
   'runs.unknownProgramme': 'Programme',
   'runs.settingsTitle': 'Consumption',
   'runs.settingsHint':
-    "Each appliance's energy meter in Home Assistant (a metering plug's energy sensor, kWh or Wh) and the entity with the price per kWh. Every run then shows its energy and cost.",
-  'runs.priceEntity': 'Price per kWh (entity)',
+    'For every appliance that runs programmes, the energy meter it is plugged into; then the price per kWh. Every run then shows its energy and cost.',
+  'runs.priceEntity': 'Or take the price from an entity',
   'runs.meterFor': 'Energy meter: {name}',
   'runs.save': 'Save',
   'runs.settingsSaved': 'Saved. Applies from the next run.',
+  'runs.devicesHeading': 'Appliances',
+  'runs.noMeterOption': 'No meter',
+  'runs.priceHeading': 'Price per kWh',
+  'runs.priceFixed': 'Fixed price per kWh',
+  'runs.priceFormat': 'In euros, with a comma or a point: 0,2735 or 0.2735 (27.35 ct).',
+  'runs.priceFromEnv': 'Set by HCDB_PRICE_PER_KWH: {price}',
+  'runs.noPriceEntity': 'None, use the fixed price',
+  'runs.priceEntityHint':
+    'When set, the entity wins (a dynamic tariff, say); ct/kWh is converted to euros.',
 } as const;

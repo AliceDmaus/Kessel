@@ -67,8 +67,8 @@ The default `cargo test` uses only the files in this directory, so a fresh clone
 `secrets/` is green. To additionally exercise the real profiles:
 
 ```sh
-KESSEL_RAW_PROFILES=1 cargo test -p hc-profile              # looks in <workspace>/secrets
-KESSEL_RAW_PROFILES=/path/to/secrets cargo test -p hc-profile
+HCDB_RAW_PROFILES=1 cargo test -p hc-profile              # looks in <workspace>/secrets
+HCDB_RAW_PROFILES=/path/to/secrets cargo test -p hc-profile
 ```
 
 Unset, the gated assertions print a `SKIP …` line on stderr rather than passing quietly. The path

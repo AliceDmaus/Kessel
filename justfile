@@ -6,7 +6,7 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
 # One build cache for the checkout and all of its git worktrees, kept under budget by
-# scripts/cache-guard.sh (limits: KESSEL_CACHE_MAX_GB, KESSEL_MIN_FREE_GB, KESSEL_BUN_CACHE_MAX_GB).
+# scripts/cache-guard.sh (limits: HCDB_CACHE_MAX_GB, HCDB_MIN_FREE_GB, HCDB_BUN_CACHE_MAX_GB).
 cache_dir := parent_directory(`git rev-parse --path-format=absolute --git-common-dir 2>/dev/null || echo "$PWD/.git"`) / ".cache"
 export CARGO_TARGET_DIR := env("CARGO_TARGET_DIR", cache_dir / "target")
 export CARGO_INCREMENTAL := env("CARGO_INCREMENTAL", "0")
@@ -63,7 +63,7 @@ release: web-build _cache-guard
 # Run the daemon with state in ./.dev (never your real data directory).
 run: web-build _cache-guard
     mkdir -p .dev
-    KESSEL_CONFIG_FILE=.dev/config.json KESSEL_PROFILE_DIR=.dev/profiles KESSEL_TOKEN_FILE=.dev/kessel.token \
+    HCDB_CONFIG_FILE=.dev/config.json HCDB_PROFILE_DIR=.dev/profiles HCDB_TOKEN_FILE=.dev/kessel.token \
         cargo run -p server --features tls-psk
 
 # Run a simulated appliance on 127.0.0.1:8443 (onboard it with the same profile ZIP).
@@ -78,7 +78,7 @@ e2e *args: web-build _cache-guard
     mkdir -p e2e/.bin
     cp "$CARGO_TARGET_DIR/debug/kessel" "$CARGO_TARGET_DIR/debug/kessel-sim" e2e/.bin/
     cd e2e && bunx playwright install chromium
-    cd e2e && KESSEL_BIN="$PWD/.bin/kessel" KESSEL_SIM_BIN="$PWD/.bin/kessel-sim" bunx playwright test {{args}}
+    cd e2e && HCDB_BIN="$PWD/.bin/kessel" HCDB_SIM_BIN="$PWD/.bin/kessel-sim" bunx playwright test {{args}}
 
 # Regenerate the TypeScript API bindings from the Rust types.
 types: _cache-guard

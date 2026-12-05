@@ -24,7 +24,7 @@ RUN bun install --frozen-lockfile \
     && test -s apps/web/build/index.html
 
 FROM docker.io/library/rust:${RUST_VERSION}-bookworm AS build
-ARG KESSEL_VERSION=""
+ARG HCDB_VERSION=""
 # perl, make and gcc build the vendored OpenSSL that the TLS-PSK transport needs.
 RUN apt-get update \
     && apt-get install -y --no-install-recommends perl make gcc \
@@ -35,7 +35,7 @@ COPY crates crates
 COPY apps/server apps/server
 COPY apps/sim apps/sim
 COPY --from=web /src/apps/web/build apps/web/build
-RUN KESSEL_VERSION="${KESSEL_VERSION}" cargo build -p server --release --locked --features tls-psk \
+RUN HCDB_VERSION="${HCDB_VERSION}" cargo build -p server --release --locked --features tls-psk \
     && test -x target/release/kessel
 
 FROM ${RUNTIME_BASE} AS runtime
@@ -49,9 +49,9 @@ RUN apt-get update \
 COPY --from=build /src/target/release/kessel /usr/local/bin/kessel
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod 0755 /entrypoint.sh /usr/local/bin/kessel && mkdir -p /data
-ENV KESSEL_TOKEN_FILE=/data/kessel.token \
-    KESSEL_CONFIG_FILE=/data/kessel-config.json \
-    KESSEL_PROFILE_DIR=/data/profiles
+ENV HCDB_TOKEN_FILE=/data/kessel.token \
+    HCDB_CONFIG_FILE=/data/kessel-config.json \
+    HCDB_PROFILE_DIR=/data/profiles
 WORKDIR /data
 VOLUME ["/data"]
 EXPOSE 8099

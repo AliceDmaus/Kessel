@@ -84,10 +84,10 @@ async fn assert_connects(host: &str, psk64: &str) {
 #[ignore = "live: contacts the real dishwasher; run deliberately via `just live`"]
 async fn live_tls_dishwasher_connects() {
     // READ-ONLY.
-    let host = std::env::var("KESSEL_DISHWASHER_HOST")
-        .expect("KESSEL_DISHWASHER_HOST holds the dishwasher address");
-    let psk64 = std::env::var("KESSEL_DISHWASHER_PSK64")
-        .expect("KESSEL_DISHWASHER_PSK64 holds the dishwasher psk64");
+    let host = std::env::var("HCDB_DISHWASHER_HOST")
+        .expect("HCDB_DISHWASHER_HOST holds the dishwasher address");
+    let psk64 = std::env::var("HCDB_DISHWASHER_PSK64")
+        .expect("HCDB_DISHWASHER_PSK64 holds the dishwasher psk64");
     assert_connects(&host, &psk64).await;
 }
 
@@ -95,8 +95,8 @@ async fn live_tls_dishwasher_connects() {
 #[ignore = "live: contacts the real OVEN; run deliberately via `just live`"]
 async fn live_tls_oven_connects() {
     // DEVICE SAFETY: this is an OVEN. READ-ONLY — connect + handshake + read, never a write.
-    let host = std::env::var("KESSEL_OVEN_HOST").expect("KESSEL_OVEN_HOST holds the oven address");
-    let psk64 = std::env::var("KESSEL_OVEN_PSK64").expect("KESSEL_OVEN_PSK64 holds the oven psk64");
+    let host = std::env::var("HCDB_OVEN_HOST").expect("HCDB_OVEN_HOST holds the oven address");
+    let psk64 = std::env::var("HCDB_OVEN_PSK64").expect("HCDB_OVEN_PSK64 holds the oven psk64");
     assert_connects(&host, &psk64).await;
 }
 
@@ -105,8 +105,8 @@ async fn live_tls_oven_connects() {
 async fn live_tls_fridge_connects() {
     // READ-ONLY.
     let host =
-        std::env::var("KESSEL_FRIDGE_HOST").expect("KESSEL_FRIDGE_HOST holds the fridge address");
+        std::env::var("HCDB_FRIDGE_HOST").expect("HCDB_FRIDGE_HOST holds the fridge address");
     let psk64 =
-        std::env::var("KESSEL_FRIDGE_PSK64").expect("KESSEL_FRIDGE_PSK64 holds the fridge psk64");
+        std::env::var("HCDB_FRIDGE_PSK64").expect("HCDB_FRIDGE_PSK64 holds the fridge psk64");
     assert_connects(&host, &psk64).await;
 }

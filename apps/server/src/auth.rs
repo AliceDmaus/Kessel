@@ -31,12 +31,12 @@ pub const TOKEN_HEADER: &str = "x-kessel-token";
 pub const SESSION_COOKIE: &str = "kessel_session";
 
 /// The environment variable naming the token file.
-pub const TOKEN_FILE_ENV: &str = "KESSEL_TOKEN_FILE";
+pub const TOKEN_FILE_ENV: &str = "HCDB_TOKEN_FILE";
 
 /// The environment variable that turns the gate on or off.
 ///
 /// The gate is off by default; see [`require_auth_from_env`] and `crate::config`.
-pub const REQUIRE_AUTH_ENV: &str = "KESSEL_REQUIRE_AUTH";
+pub const REQUIRE_AUTH_ENV: &str = "HCDB_REQUIRE_AUTH";
 
 /// Whether [`REQUIRE_AUTH_ENV`] says anything, and what.
 ///

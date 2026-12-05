@@ -77,7 +77,7 @@ pub const SUPPORT_URL: &str = "https://github.com/ediiiz/Kessel";
 /// The release version, stamped in by the image build; a local build reports the crate version.
 #[must_use]
 pub fn version() -> &'static str {
-    option_env!("KESSEL_VERSION")
+    option_env!("HCDB_VERSION")
         .filter(|version| !version.is_empty())
         .unwrap_or(env!("CARGO_PKG_VERSION"))
 }

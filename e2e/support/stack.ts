@@ -12,11 +12,11 @@ export const FIXTURE_PROFILE = path.join(
 );
 
 // `just e2e` copies the binaries to `e2e/.bin`, out of reach of other builds sharing the target
-// directory. KESSEL_BIN and KESSEL_SIM_BIN override either location.
+// directory. HCDB_BIN and HCDB_SIM_BIN override either location.
 const COPIED = path.join(REPO_ROOT, 'e2e/.bin');
 const BINARY_DIR = existsSync(COPIED) ? COPIED : path.join(REPO_ROOT, '.cache/target/debug');
-export const KESSEL_BIN = process.env.KESSEL_BIN ?? path.join(BINARY_DIR, 'kessel');
-export const KESSEL_SIM_BIN = process.env.KESSEL_SIM_BIN ?? path.join(BINARY_DIR, 'kessel-sim');
+export const HCDB_BIN = process.env.HCDB_BIN ?? path.join(BINARY_DIR, 'kessel');
+export const HCDB_SIM_BIN = process.env.HCDB_SIM_BIN ?? path.join(BINARY_DIR, 'kessel-sim');
 
 export const STARTUP_TIMEOUT_MS = 30_000;
 
@@ -33,7 +33,7 @@ export function freePort(): Promise<number> {
 }
 
 export function scratchDir(prefix: string): string {
-  const base = process.env.KESSEL_E2E_TMP ?? tmpdir();
+  const base = process.env.HCDB_E2E_TMP ?? tmpdir();
   mkdirSync(base, { recursive: true });
   return mkdtempSync(path.join(base, prefix));
 }
@@ -147,9 +147,9 @@ function stopper(child: ChildProcess): () => Promise<void> {
 
 export async function startSim(port: number, logDir: string): Promise<Managed> {
   const child = launch(
-    KESSEL_SIM_BIN,
+    HCDB_SIM_BIN,
     ['--profile', FIXTURE_PROFILE, '--bind', '127.0.0.1', '--port', String(port), '--seed', '7'],
-    { PATH: process.env.PATH, KESSEL_SIM_LOG: 'info', NO_COLOR: '1' },
+    { PATH: process.env.PATH, HCDB_SIM_LOG: 'info', NO_COLOR: '1' },
     path.join(logDir, 'sim.log'),
   );
   await waitFor(`kessel-sim on port ${port}`, () => {
@@ -171,17 +171,17 @@ export async function startDaemon(port: number, mqttPort: number, logDir: string
   const env: NodeJS.ProcessEnv = {
     PATH: process.env.PATH,
     HOME: stateDir,
-    KESSEL_PROFILE_DIR: path.join(stateDir, 'profiles'),
-    KESSEL_CONFIG_FILE: path.join(stateDir, 'config.json'),
-    KESSEL_TOKEN_FILE: path.join(stateDir, 'kessel.token'),
-    KESSEL_REQUIRE_AUTH: 'false',
-    KESSEL_PORT: String(port),
-    KESSEL_MQTT_HOST: '127.0.0.1',
-    KESSEL_MQTT_PORT: String(mqttPort),
-    KESSEL_LOG: 'info',
+    HCDB_PROFILE_DIR: path.join(stateDir, 'profiles'),
+    HCDB_CONFIG_FILE: path.join(stateDir, 'config.json'),
+    HCDB_TOKEN_FILE: path.join(stateDir, 'kessel.token'),
+    HCDB_REQUIRE_AUTH: 'false',
+    HCDB_PORT: String(port),
+    HCDB_MQTT_HOST: '127.0.0.1',
+    HCDB_MQTT_PORT: String(mqttPort),
+    HCDB_LOG: 'info',
     NO_COLOR: '1',
   };
-  const child = launch(KESSEL_BIN, [], env, path.join(logDir, 'kessel.log'));
+  const child = launch(HCDB_BIN, [], env, path.join(logDir, 'kessel.log'));
   const baseUrl = `http://127.0.0.1:${port}`;
   await waitFor('the daemon health endpoint', async () => {
     exited(child, 'kessel');

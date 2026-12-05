@@ -5,9 +5,19 @@
  */
 export type ConsumptionSettings = { 
 /**
- * The entity holding the price per kWh (`input_number.price_per_kwh`), if any.
+ * The price per kWh in the currency's main unit (`0.2735` for 27.35 ct). `HCDB_PRICE_PER_KWH`
+ * overrides it; see [`Self::price_from_env`].
+ */
+price_per_kwh: string | null, 
+/**
+ * An entity holding the price per kWh (`input_number.price_per_kwh`, a tariff sensor). When set
+ * and readable it wins over [`Self::price_per_kwh`].
  */
 price_entity: string | null, 
+/**
+ * Read-only: the price `HCDB_PRICE_PER_KWH` sets, which wins over the stored one.
+ */
+price_from_env: string | null, 
 /**
  * Appliance slug → its energy meter (`sensor.washer_plug_energy`, kWh or Wh).
  */

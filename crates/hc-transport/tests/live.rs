@@ -25,9 +25,9 @@ use hc_transport::{TransportError, aes_ws};
 #[ignore = "live: contacts the real hob, a cooktop; run deliberately via `just live`"]
 async fn live_aes_hob_handshake_no_403() {
     // Real key material and host come from the appliance profile, supplied through the environment.
-    let host = std::env::var("KESSEL_HOB_HOST").expect("KESSEL_HOB_HOST holds the hob address");
-    let psk64 = std::env::var("KESSEL_HOB_PSK64").expect("KESSEL_HOB_PSK64 holds the hob psk64");
-    let iv64 = std::env::var("KESSEL_HOB_IV64").expect("KESSEL_HOB_IV64 holds the hob iv64");
+    let host = std::env::var("HCDB_HOB_HOST").expect("HCDB_HOB_HOST holds the hob address");
+    let psk64 = std::env::var("HCDB_HOB_PSK64").expect("HCDB_HOB_PSK64 holds the hob psk64");
+    let iv64 = std::env::var("HCDB_HOB_IV64").expect("HCDB_HOB_IV64 holds the hob iv64");
     let keys = SessionKeys::from_base64(&psk64, &iv64).expect("hob key material decodes");
 
     // Fixed client identity constants, never per-connection random.

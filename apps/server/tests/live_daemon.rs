@@ -10,7 +10,7 @@
 //! Two gates must both be open:
 //!
 //! 1. `#[ignore]`: only `just live` (which passes `--ignored`) runs it;
-//! 2. `KESSEL_LIVE_PROFILE_DIR` pointing at a directory of profile ZIPs outside the repo.
+//! 2. `HCDB_LIVE_PROFILE_DIR` pointing at a directory of profile ZIPs outside the repo.
 //!
 //! Every skip prints why.
 //!
@@ -51,17 +51,17 @@ use server::onboarding::{ConnectionTester, role_for_type, target_for};
 use server::state::{AppState, DeviceEntry};
 
 /// The directory holding the appliance profile ZIPs. Never a path inside the repo.
-const PROFILE_DIR_ENV: &str = "KESSEL_LIVE_PROFILE_DIR";
+const PROFILE_DIR_ENV: &str = "HCDB_LIVE_PROFILE_DIR";
 
 /// How long the appliance is left alone between two connections, so the previous session is fully
 /// torn down before the next dial: never two concurrent sessions.
 const SETTLE: Duration = Duration::from_secs(1);
 
-/// The address to dial for `role`, from `KESSEL_LIVE_HOST_<ROLE>` (e.g. `KESSEL_LIVE_HOST_OVEN`).
+/// The address to dial for `role`, from `HCDB_LIVE_HOST_<ROLE>` (e.g. `HCDB_LIVE_HOST_OVEN`).
 /// There is no default: a role without one is skipped.
 fn host_for(role: &DeviceRole) -> Option<String> {
     std::env::var(format!(
-        "KESSEL_LIVE_HOST_{}",
+        "HCDB_LIVE_HOST_{}",
         role.label().to_ascii_uppercase()
     ))
     .ok()
@@ -191,7 +191,7 @@ async fn exercise_one(zip: &Path) -> Option<Row> {
 }
 
 #[tokio::test]
-#[ignore = "live: contacts the real appliances. READ ONLY. Needs KESSEL_LIVE_PROFILE_DIR; run it deliberately, never in a gate sweep."]
+#[ignore = "live: contacts the real appliances. READ ONLY. Needs HCDB_LIVE_PROFILE_DIR; run it deliberately, never in a gate sweep."]
 async fn live_daemon_connection_test_reaches_connected() {
     // The profile-directory gate — the only one there is, besides `#[ignore]`.
     let Ok(dir) = std::env::var(PROFILE_DIR_ENV) else {

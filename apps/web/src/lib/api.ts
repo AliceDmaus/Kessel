@@ -30,6 +30,7 @@ import type {
   Preset,
   Run,
   ConsumptionSettings,
+  ConsumptionChoices,
   WriteRequest,
 } from '$lib/api-types';
 import {
@@ -126,6 +127,8 @@ export interface ApiClient {
   runs(slug: string): Promise<Run[]>;
   /** Which Home Assistant meter belongs to which appliance, and where the price is. */
   consumption(): Promise<ConsumptionSettings>;
+  /** The energy meters and per-kWh prices Home Assistant has, to choose from. */
+  consumptionChoices(): Promise<ConsumptionChoices>;
   /** Replaces the meters and the price entity. */
   saveConsumption(settings: ConsumptionSettings): Promise<ConsumptionSettings>;
   /** The stored configuration. Never carries the broker password — see `ConfigView`. */

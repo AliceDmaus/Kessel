@@ -163,7 +163,7 @@ describe('ConfigForm feedback', () => {
 
   it('names the environment variables that override what is stored', () => {
     const { container } = render(ConfigForm, {
-      view: { ...STORED, overridden_by_env: ['KESSEL_MQTT_HOST'] },
+      view: { ...STORED, overridden_by_env: ['HCDB_MQTT_HOST'] },
       save: vi.fn(),
       restart: vi.fn(),
       health: vi.fn(),
@@ -172,7 +172,7 @@ describe('ConfigForm feedback', () => {
     // explain the difference.
     expect(
       container.querySelector('[data-testid="config-env-override"]')?.textContent ?? '',
-    ).toContain('KESSEL_MQTT_HOST');
+    ).toContain('HCDB_MQTT_HOST');
   });
 });
 

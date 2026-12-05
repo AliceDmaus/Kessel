@@ -18,8 +18,8 @@ use std::path::{Path, PathBuf};
 use hc_profile::Profile;
 use serde::{Deserialize, Serialize};
 
-/// The environment variable naming the profile directory, following the `KESSEL_*` prefix.
-pub const PROFILE_DIR_ENV: &str = "KESSEL_PROFILE_DIR";
+/// The environment variable naming the profile directory, following the `HCDB_*` prefix.
+pub const PROFILE_DIR_ENV: &str = "HCDB_PROFILE_DIR";
 
 /// Where profiles live when [`PROFILE_DIR_ENV`] is unset.
 ///
@@ -27,7 +27,7 @@ pub const PROFILE_DIR_ENV: &str = "KESSEL_PROFILE_DIR";
 /// equally sensitive and a developer running from a checkout finds all three in one gitignored place.
 ///
 /// This default is not a persisted path in the add-on image: the image sets [`PROFILE_DIR_ENV`] to
-/// `/data/profiles` explicitly, as it does `KESSEL_TOKEN_FILE` and `KESSEL_CONFIG_FILE`.
+/// `/data/profiles` explicitly, as it does `HCDB_TOKEN_FILE` and `HCDB_CONFIG_FILE`.
 pub const DEFAULT_PROFILE_DIR: &str = "secrets/profiles";
 
 /// The longest slug the store accepts.

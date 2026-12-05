@@ -73,7 +73,7 @@ jobs:
           docker buildx create --use --name kessel
           docker buildx build \
             --platform "${{ matrix.platform }}" \
-            --build-arg "KESSEL_VERSION=${{ inputs.version }}" \
+            --build-arg "HCDB_VERSION=${{ inputs.version }}" \
             --label "org.opencontainers.image.version=${{ inputs.version }}" \
             --label "org.opencontainers.image.revision=${{ github.sha }}" \
             --cache-from "type=registry,ref=${image}:buildcache" \

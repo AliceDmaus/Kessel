@@ -2,7 +2,7 @@
 //!
 //! An explicitly set environment variable wins over the file: the container's environment is how an
 //! operator escapes a bad stored value (a wrong broker host saved through the UI cannot lock them
-//! out), and the `KESSEL_*` variables remain a documented way to configure the daemon. The file is
+//! out), and the `HCDB_*` variables remain a documented way to configure the daemon. The file is
 //! what the UI writes.
 //!
 //! The broker password is stored because the daemon has to authenticate with it, but:
@@ -19,8 +19,8 @@ use ts_rs::TS;
 
 use crate::mqtt::MqttSettings;
 
-/// The environment variable naming the config file, following the `KESSEL_*` prefix.
-pub const CONFIG_FILE_ENV: &str = "KESSEL_CONFIG_FILE";
+/// The environment variable naming the config file, following the `HCDB_*` prefix.
+pub const CONFIG_FILE_ENV: &str = "HCDB_CONFIG_FILE";
 
 /// Where the config lives when [`CONFIG_FILE_ENV`] is unset.
 ///
@@ -148,7 +148,7 @@ fn staging_path(path: &Path) -> PathBuf {
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 #[serde(rename_all = "lowercase")]
 pub enum MqttSource {
-    /// `KESSEL_MQTT_*` on the container; the top of the precedence order.
+    /// `HCDB_MQTT_*` on the container; the top of the precedence order.
     Environment,
     /// The settings page's own file.
     Stored,
@@ -211,7 +211,7 @@ pub struct ConfigView {
     pub log_level: Option<String>,
     /// Whether mutating requests must present the API token (or a session cookie exchanged for it).
     ///
-    /// The stored value; [`Self::overridden_by_env`] names `KESSEL_REQUIRE_AUTH` when the environment
+    /// The stored value; [`Self::overridden_by_env`] names `HCDB_REQUIRE_AUTH` when the environment
     /// decides instead.
     pub require_auth: bool,
     /// The environment variables currently overriding stored settings, by name.
@@ -343,7 +343,7 @@ pub fn view(stored: &StoredConfig, lookup: impl Fn(&str) -> Option<String>) -> C
 ///
 /// "No" is the default because the add-on is reached through Home Assistant's ingress, which has
 /// already authenticated the browser. Anyone running the daemon elsewhere, or behind a proxy that
-/// does not authenticate, should turn it on. `KESSEL_REQUIRE_AUTH=false` also unlocks a daemon whose
+/// does not authenticate, should turn it on. `HCDB_REQUIRE_AUTH=false` also unlocks a daemon whose
 /// token file was lost.
 #[must_use]
 pub fn effective_require_auth(stored: &StoredConfig) -> bool {

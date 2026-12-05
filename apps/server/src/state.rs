@@ -619,7 +619,7 @@ impl AppState {
 
     /// The file the config routes read and write.
     ///
-    /// State rather than an ambient read of `KESSEL_CONFIG_FILE`, so tests can point it at a temp
+    /// State rather than an ambient read of `HCDB_CONFIG_FILE`, so tests can point it at a temp
     /// file instead of a developer's real configuration (`std::env::set_var` is `unsafe` and these
     /// crates forbid unsafe code). The environment is consulted only in [`Self::new`]'s default.
     #[must_use]

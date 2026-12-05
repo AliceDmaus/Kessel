@@ -15,7 +15,7 @@
 //! * the synthetic corpus identifiers and `key.psk64`/`key.iv64` from
 //!   `fixtures/aes/hob-session.json`;
 //! * the scrubbed hob profile's own haId / serial / mac;
-//! * the real identifiers from `secrets/`, when `KESSEL_RAW_PROFILES` points at them, otherwise a
+//! * the real identifiers from `secrets/`, when `HCDB_RAW_PROFILES` points at them, otherwise a
 //!   logged skip.
 //!
 //! A leak is reported by needle source and surface name only, never by value. SSE frames are swept
@@ -434,7 +434,7 @@ fn announce(message: &str) {
     let _ = err.flush();
 }
 
-/// The real appliance identifiers from `secrets/`, if `KESSEL_RAW_PROFILES` points at them.
+/// The real appliance identifiers from `secrets/`, if `HCDB_RAW_PROFILES` points at them.
 /// Returns `None`, with an announced skip, otherwise.
 fn secrets_needles() -> Option<Vec<Needle>> {
     let dir = raw_profiles_dir()?;
@@ -488,16 +488,14 @@ fn hob_identity_needles_named(profile: &Profile, source: &'static str) -> Vec<Ne
     needles
 }
 
-/// Resolves the `secrets/` directory from `KESSEL_RAW_PROFILES`: `1`/`true` →
+/// Resolves the `secrets/` directory from `HCDB_RAW_PROFILES`: `1`/`true` →
 /// `<workspace>/secrets`; any other non-empty value → that directory. Unset and empty are the same
 /// case, and both are announced as a skip.
 fn raw_profiles_dir() -> Option<PathBuf> {
-    let value = std::env::var("KESSEL_RAW_PROFILES")
-        .ok()
-        .unwrap_or_default();
+    let value = std::env::var("HCDB_RAW_PROFILES").ok().unwrap_or_default();
     if value.is_empty() {
         announce(
-            "SKIP full_session_emits_no_secret_values (secrets subset): KESSEL_RAW_PROFILES is \
+            "SKIP full_session_emits_no_secret_values (secrets subset): HCDB_RAW_PROFILES is \
              not set, so secrets/-derived needles were not swept (synthetic + profile identity needles were)",
         );
         return None;
@@ -571,7 +569,7 @@ async fn drive_session(bus: &Arc<TraceBus>) -> FakeBroker {
     broker
 }
 
-/// With `KESSEL_RAW_PROFILES` unset, the `secrets/` skip is announced.
+/// With `HCDB_RAW_PROFILES` unset, the `secrets/` skip is announced.
 ///
 /// The announcement goes to the real stderr (see [`announce`]), so this re-runs the test binary as
 /// a child with the variable removed and asserts over the child's stderr.
@@ -580,7 +578,7 @@ fn an_unset_raw_profiles_gate_announces_its_skip() {
     let exe = std::env::current_exe().expect("this test binary's own path");
     let output = std::process::Command::new(exe)
         .args(["--exact", "full_session_emits_no_secret_values"])
-        .env_remove("KESSEL_RAW_PROFILES")
+        .env_remove("HCDB_RAW_PROFILES")
         .output()
         .expect("re-running this test binary as a child");
     assert!(
@@ -592,10 +590,10 @@ fn an_unset_raw_profiles_gate_announces_its_skip() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         stderr.contains(
-            "SKIP full_session_emits_no_secret_values (secrets subset): KESSEL_RAW_PROFILES is not \
+            "SKIP full_session_emits_no_secret_values (secrets subset): HCDB_RAW_PROFILES is not \
              set"
         ),
-        "with KESSEL_RAW_PROFILES unset the sweep must ANNOUNCE that it skipped the secrets/ \
+        "with HCDB_RAW_PROFILES unset the sweep must ANNOUNCE that it skipped the secrets/ \
          subset (a skip must never be silent), but no such line reached stderr. Child stderr \
          was: {stderr:?}"
     );
@@ -686,7 +684,7 @@ fn full_session_emits_no_secret_values() {
         announce(&format!(
             "NOTE full_session_emits_no_secret_values: swept {} needles (synthetic corpus, hob \
              profile identity). secrets/ real identifiers NOT swept — set \
-             KESSEL_RAW_PROFILES to include them.",
+             HCDB_RAW_PROFILES to include them.",
             needles.len()
         ));
     }

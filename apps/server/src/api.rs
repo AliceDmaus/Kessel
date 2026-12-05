@@ -52,6 +52,7 @@ pub fn app(state: AppState) -> Router {
             "/api/consumption",
             get(consumption_settings).put(save_consumption_settings),
         )
+        .route("/api/consumption/choices", get(consumption_choices))
         .route("/api/events", get(crate::sse::events))
         .route("/api/config", get(config).put(save_config))
         .route("/api/restart", post(restart))
@@ -640,6 +641,19 @@ async fn consumption_settings(
     Json(state.runs().settings())
 }
 
+/// `GET /api/consumption/choices` — the energy meters and per-kWh prices Home Assistant has. Empty
+/// outside the add-on, where there is no Home Assistant to ask.
+async fn consumption_choices() -> Json<crate::types::ConsumptionChoices> {
+    Json(
+        crate::hassio::fetch_consumption_choices()
+            .await
+            .unwrap_or_else(|error| {
+                tracing::debug!(%error, "no consumption choices from Home Assistant");
+                crate::types::ConsumptionChoices::default()
+            }),
+    )
+}
+
 /// `PUT /api/consumption` — replaces the meters and the price entity. Empty entries are dropped;
 /// anything that is not an entity id is refused.
 async fn save_consumption_settings(
@@ -652,6 +666,18 @@ async fn save_consumption_settings(
                 .chars()
                 .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '.')
     };
+    settings.price_per_kwh = settings
+        .price_per_kwh
+        .map(|text| text.trim().to_owned())
+        .filter(|text| !text.is_empty());
+    if let Some(text) = &settings.price_per_kwh
+        && crate::runs::parse_price(text).is_none()
+    {
+        return Err(ApiFailure::bad_request(format!(
+            "'{text}' is not a price; write it like 0,2735 or 0.2735"
+        )));
+    }
+    settings.price_from_env = None;
     settings.price_entity = settings
         .price_entity
         .map(|id| id.trim().to_owned())
@@ -674,9 +700,9 @@ async fn save_consumption_settings(
     }
     state
         .runs()
-        .set_settings(settings.clone())
+        .set_settings(settings)
         .map_err(|error| ApiFailure::bad_request(error.to_string()))?;
-    Ok(Json(settings))
+    Ok(Json(state.runs().settings()))
 }
 
 /// `POST /api/devices/{slug}/program/stop` — abort whatever the appliance runs, **through the guard**.

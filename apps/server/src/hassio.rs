@@ -35,13 +35,13 @@ pub const TOKEN_ENV: &str = "SUPERVISOR_TOKEN";
 
 /// Overrides [`DEFAULT_BASE_URL`], for test harnesses and for running beside a Supervisor rather than
 /// under one.
-pub const BASE_URL_ENV: &str = "KESSEL_SUPERVISOR_URL";
+pub const BASE_URL_ENV: &str = "HCDB_SUPERVISOR_URL";
 
 /// Where the Supervisor answers, from inside an add-on container.
 pub const DEFAULT_BASE_URL: &str = "http://supervisor";
 
 /// The add-on option, as the entrypoint exports it. Absent means on; see [`autodiscovery_enabled`].
-pub const AUTODISCOVER_ENV: &str = "KESSEL_MQTT_AUTODISCOVER";
+pub const AUTODISCOVER_ENV: &str = "HCDB_MQTT_AUTODISCOVER";
 
 /// The MQTT service descriptor.
 const MQTT_SERVICE_PATH: &str = "/services/mqtt";
@@ -258,7 +258,7 @@ pub fn autodiscovery_enabled(lookup: impl Fn(&str) -> Option<String>) -> bool {
 ///
 /// Autodiscovery fills a gap; it never overrules the operator. The precedence is:
 ///
-/// 1. `KESSEL_MQTT_HOST` and friends;
+/// 1. `HCDB_MQTT_HOST` and friends;
 /// 2. the stored broker the settings page saved;
 /// 3. the Supervisor.
 #[must_use]
@@ -436,6 +436,63 @@ pub fn parse_numeric_state(body: &[u8]) -> Option<NumericState> {
             .attributes
             .and_then(|attributes| attributes.unit_of_measurement),
     })
+}
+
+/// Every energy meter and every entity priced per kWh Home Assistant has, for the consumption
+/// settings to choose from.
+///
+/// # Errors
+///
+/// [`HassioError::NotAnAddon`] outside the add-on; [`HassioError::Refused`] when Home Assistant
+/// does not answer.
+pub async fn fetch_consumption_choices() -> Result<crate::types::ConsumptionChoices, HassioError> {
+    let token = token().ok_or(HassioError::NotAnAddon)?;
+    let (status, body) = send(&base_url(), &token, http::Method::GET, "/core/api/states").await?;
+    if !status.is_success() {
+        return Err(HassioError::Refused {
+            status: status.as_u16(),
+            message: format!("states: HTTP {}", status.as_u16()),
+        });
+    }
+    Ok(parse_consumption_choices(&body))
+}
+
+/// Picks the energy meters and the per-kWh prices out of a `/api/states` body, sorted by name.
+#[must_use]
+pub fn parse_consumption_choices(body: &[u8]) -> crate::types::ConsumptionChoices {
+    use crate::types::{ConsumptionChoices, EntityChoice};
+    let states: Vec<serde_json::Value> = serde_json::from_slice(body).unwrap_or_default();
+    let mut choices = ConsumptionChoices::default();
+    for state in &states {
+        let Some(entity_id) = state.get("entity_id").and_then(serde_json::Value::as_str) else {
+            continue;
+        };
+        let attributes = state.get("attributes");
+        let attribute = |key: &str| {
+            attributes
+                .and_then(|attributes| attributes.get(key))
+                .and_then(serde_json::Value::as_str)
+        };
+        let unit = attribute("unit_of_measurement");
+        let choice = EntityChoice {
+            entity_id: entity_id.to_owned(),
+            name: attribute("friendly_name").unwrap_or(entity_id).to_owned(),
+            unit: unit.map(str::to_owned),
+        };
+        let energy = attribute("device_class") == Some("energy")
+            && unit.is_some_and(|unit| {
+                unit.eq_ignore_ascii_case("kwh") || unit.eq_ignore_ascii_case("wh")
+            });
+        let priced = unit.is_some_and(|unit| unit.to_ascii_lowercase().ends_with("/kwh"));
+        if energy {
+            choices.meters.push(choice);
+        } else if priced {
+            choices.prices.push(choice);
+        }
+    }
+    choices.meters.sort_by(|a, b| a.name.cmp(&b.name));
+    choices.prices.sort_by(|a, b| a.name.cmp(&b.name));
+    choices
 }
 
 /// Restarts this add-on through the Supervisor.

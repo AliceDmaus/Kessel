@@ -147,7 +147,7 @@ fn the_autodiscovery_option_is_offered_and_validated() {
          appliances in Home Assistant having typed nothing at all. Remove it and the switch \
          disappears from the add-on's Configuration tab: `docker/entrypoint.sh`'s `read_option \
          mqtt_autodiscovery true` then always falls through to its default, so discovery stays on \
-         and the operator's only way to turn it off is setting `KESSEL_MQTT_AUTODISCOVER` on the \
+         and the operator's only way to turn it off is setting `HCDB_MQTT_AUTODISCOVER` on the \
          container by hand. Found: {options:?} in {}",
         path.display()
     );

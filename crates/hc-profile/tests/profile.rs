@@ -1,7 +1,7 @@
 //! Profile parsing tests.
 //!
 //! Every test runs against the committed, scrubbed fixtures. Some additionally run against the
-//! real ZIPs when `KESSEL_RAW_PROFILES` is set, and announce a skip when it is not.
+//! real ZIPs when `HCDB_RAW_PROFILES` is set, and announce a skip when it is not.
 
 #![allow(
     clippy::unwrap_used,

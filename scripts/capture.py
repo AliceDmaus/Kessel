@@ -303,7 +303,7 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument(
         "--secrets-dir",
         type=Path,
-        default=Path(os.environ.get("KESSEL_SECRETS_DIR", "secrets")),
+        default=Path(os.environ.get("HCDB_SECRETS_DIR", "secrets")),
     )
     parser.add_argument("--hcpy", type=Path, default=Path("reference/hcpy"))
     parser.add_argument(

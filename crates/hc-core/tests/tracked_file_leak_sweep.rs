@@ -1,7 +1,7 @@
 //! Tracked-file leak sweep: no real appliance identifier appears in any tracked file. Any hit is
 //! a failure.
 //!
-//! Needles are the real identifiers from `secrets/`, loaded at runtime when `KESSEL_RAW_PROFILES`
+//! Needles are the real identifiers from `secrets/`, loaded at runtime when `HCDB_RAW_PROFILES`
 //! points at them; otherwise the sweep announces a skip on stderr. The grep itself is proven by
 //! [`a_planted_needle_is_reported_as_a_violation`], which needs no secrets. Violations are reported
 //! by file and line only, never by value.
@@ -57,17 +57,15 @@ fn announce(message: &str) {
     let _ = err.flush();
 }
 
-/// Resolves the `secrets/` directory from `KESSEL_RAW_PROFILES`: `1`/`true` → `<workspace>/secrets`;
+/// Resolves the `secrets/` directory from `HCDB_RAW_PROFILES`: `1`/`true` → `<workspace>/secrets`;
 /// any other non-empty value → that directory.
 ///
 /// Unset and empty are the same case, and both are announced as a skip.
 fn raw_profiles_dir() -> Option<PathBuf> {
-    let value = std::env::var("KESSEL_RAW_PROFILES")
-        .ok()
-        .unwrap_or_default();
+    let value = std::env::var("HCDB_RAW_PROFILES").ok().unwrap_or_default();
     if value.is_empty() {
         announce(
-            "SKIP no_real_identifier_in_tracked_files (secrets subset): KESSEL_RAW_PROFILES is not \
+            "SKIP no_real_identifier_in_tracked_files (secrets subset): HCDB_RAW_PROFILES is not \
              set, so secrets/ real identifiers were not swept for",
         );
         return None;
@@ -155,7 +153,7 @@ fn scan_tracked_tree(needles: &[Needle]) -> Vec<Hit> {
     hits
 }
 
-/// With `KESSEL_RAW_PROFILES` unset, the sweep announces its skip.
+/// With `HCDB_RAW_PROFILES` unset, the sweep announces its skip.
 ///
 /// The announcement goes to the real stderr ([`announce`]), so this re-runs this test binary as a
 /// child with the variable removed and asserts over the child's stderr.
@@ -164,7 +162,7 @@ fn an_unset_raw_profiles_gate_announces_its_skip() {
     let exe = std::env::current_exe().expect("this test binary's own path");
     let output = Command::new(exe)
         .args(["--exact", "no_real_identifier_in_tracked_files"])
-        .env_remove("KESSEL_RAW_PROFILES")
+        .env_remove("HCDB_RAW_PROFILES")
         .output()
         .expect("re-running this test binary as a child");
     assert!(
@@ -176,10 +174,10 @@ fn an_unset_raw_profiles_gate_announces_its_skip() {
     let stderr = String::from_utf8_lossy(&output.stderr);
     assert!(
         stderr.contains(
-            "SKIP no_real_identifier_in_tracked_files (secrets subset): KESSEL_RAW_PROFILES is not \
+            "SKIP no_real_identifier_in_tracked_files (secrets subset): HCDB_RAW_PROFILES is not \
              set"
         ),
-        "with KESSEL_RAW_PROFILES unset the sweep must ANNOUNCE that it skipped the secrets/ \
+        "with HCDB_RAW_PROFILES unset the sweep must ANNOUNCE that it skipped the secrets/ \
          subset (a skip must never be silent), but no such line reached stderr. Child stderr \
          was: {stderr:?}"
     );
@@ -220,7 +218,7 @@ fn no_real_identifier_in_tracked_files() {
     };
     assert!(
         !needles.is_empty(),
-        "KESSEL_RAW_PROFILES resolved to a directory that yielded no identifiers. An empty needle \
+        "HCDB_RAW_PROFILES resolved to a directory that yielded no identifiers. An empty needle \
          set makes this gate pass by sweeping for nothing, which is the one outcome it must never \
          reach quietly — point the variable at the real profiles or unset it and take the announced \
          skip"

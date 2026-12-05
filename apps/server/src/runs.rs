@@ -23,6 +23,32 @@ use serde::{Deserialize, Serialize};
 
 use crate::types::{ConsumptionSettings, Run};
 
+/// Overrides the stored price per kWh: `0.2735` or `0,2735`, in the currency's main unit.
+pub const PRICE_ENV: &str = "HCDB_PRICE_PER_KWH";
+
+/// A price as an operator writes it: a decimal comma or point, surrounding spaces and a trailing
+/// currency sign allowed (`0,2735`, `0.2735 €`). `None` for anything else or a negative price.
+#[must_use]
+pub fn parse_price(text: &str) -> Option<f64> {
+    let cleaned: String = text
+        .trim()
+        .trim_end_matches(['€', '$'])
+        .trim()
+        .replace(',', ".");
+    let price: f64 = cleaned.parse().ok()?;
+    (price.is_finite() && price >= 0.0).then_some(price)
+}
+
+/// A price entity's value in the main unit: `ct/kWh` is divided by 100.
+#[must_use]
+pub fn price_in_main_unit(value: f64, unit: Option<&str>) -> f64 {
+    let cents = unit.is_some_and(|unit| {
+        let unit = unit.trim().to_ascii_lowercase();
+        unit.starts_with("ct") || unit.starts_with("cent")
+    });
+    if cents { value / 100.0 } else { value }
+}
+
 /// How many finished runs are kept per appliance.
 pub const MAX_RUNS: usize = 200;
 
@@ -130,10 +156,25 @@ impl RunStore {
             .join("runs.json")
     }
 
-    /// The meters and the price entity.
+    /// The meters and the price, with the price `HCDB_PRICE_PER_KWH` sets.
     #[must_use]
     pub fn settings(&self) -> ConsumptionSettings {
-        self.file.lock().settings.clone()
+        let mut settings = self.file.lock().settings.clone();
+        settings.price_from_env = std::env::var(PRICE_ENV)
+            .ok()
+            .filter(|text| parse_price(text).is_some());
+        settings
+    }
+
+    /// The fixed price per kWh: the environment's, else the stored one.
+    #[must_use]
+    pub fn fixed_price(&self) -> Option<f64> {
+        let settings = self.settings();
+        settings
+            .price_from_env
+            .or(settings.price_per_kwh)
+            .as_deref()
+            .and_then(parse_price)
     }
 
     /// Replaces the meters and the price entity.
@@ -354,9 +395,11 @@ async fn on_event(state: &crate::state::AppState, event: &hc_core::trace::TraceE
         Transition::Closes { finished } => {
             let program = current(state, slug, "Root.ActiveProgram");
             let meter_end = read_meter(state, slug).await;
+            // The entity wins when it reads; otherwise the fixed price.
             let price = read_number(runs.settings().price_entity)
                 .await
-                .map(|price| price.value);
+                .map(|price| price_in_main_unit(price.value, price.unit.as_deref()))
+                .or_else(|| runs.fixed_price());
             let closed = runs.close(
                 slug,
                 RunEnd {
@@ -399,6 +442,16 @@ async fn attach_dosing_later(state: crate::state::AppState, slug: String) {
 #[cfg(test)]
 mod tests {
     use super::{OpenRun, RunEnd, RunStore, Transition, transition};
+
+    #[test]
+    fn a_price_is_read_with_a_comma_or_a_point() {
+        assert_eq!(super::parse_price("0,2735"), Some(0.2735));
+        assert_eq!(super::parse_price(" 0.2735 € "), Some(0.2735));
+        assert_eq!(super::parse_price("-1"), None);
+        assert_eq!(super::parse_price("cheap"), None);
+        assert!((super::price_in_main_unit(27.35, Some("ct/kWh")) - 0.2735).abs() < 1e-9);
+        assert!((super::price_in_main_unit(0.2735, Some("EUR/kWh")) - 0.2735).abs() < 1e-9);
+    }
 
     #[test]
     fn a_run_opens_on_run_and_closes_on_finished_or_an_abort() {

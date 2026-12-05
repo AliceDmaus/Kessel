@@ -17,8 +17,8 @@ use tokio::net::TcpListener;
 /// 8099 is the port Home Assistant add-ons conventionally use for an ingress web UI.
 pub const DEFAULT_PORT: u16 = 8099;
 
-/// The environment variable that overrides [`DEFAULT_PORT`], following the `KESSEL_*` prefix.
-pub const PORT_ENV: &str = "KESSEL_PORT";
+/// The environment variable that overrides [`DEFAULT_PORT`], following the `HCDB_*` prefix.
+pub const PORT_ENV: &str = "HCDB_PORT";
 
 /// The address the API is served on: all IPv4 interfaces (`0.0.0.0`), at `port`.
 ///
@@ -28,7 +28,7 @@ pub const fn api_address(port: u16) -> SocketAddr {
     SocketAddr::new(IpAddr::V4(Ipv4Addr::UNSPECIFIED), port)
 }
 
-/// The configured port: `KESSEL_PORT` when it parses, [`DEFAULT_PORT`] otherwise.
+/// The configured port: `HCDB_PORT` when it parses, [`DEFAULT_PORT`] otherwise.
 ///
 /// A malformed value logs a warning and falls back rather than aborting, so a typo in an add-on
 /// option does not leave the user with no UI.

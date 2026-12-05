@@ -42,15 +42,15 @@ fn mqtt_settings_are_absent_until_a_broker_host_is_set() {
     // half-configured broker cannot look configured.
     assert!(
         MqttSettings::from_lookup(lookup(&[
-            ("KESSEL_MQTT_PORT", "1884"),
-            ("KESSEL_MQTT_USERNAME", "kessel"),
-            ("KESSEL_MQTT_BASE", "somewhere"),
+            ("HCDB_MQTT_PORT", "1884"),
+            ("HCDB_MQTT_USERNAME", "kessel"),
+            ("HCDB_MQTT_BASE", "somewhere"),
         ]))
         .is_none(),
         "a port and a username without a host is not a broker"
     );
 
-    let settings = MqttSettings::from_lookup(lookup(&[("KESSEL_MQTT_HOST", "192.0.2.2")]))
+    let settings = MqttSettings::from_lookup(lookup(&[("HCDB_MQTT_HOST", "192.0.2.2")]))
         .expect("a host alone is enough to configure a broker");
     assert_eq!(settings.host, "192.0.2.2");
 }
@@ -60,9 +60,9 @@ fn the_password_never_appears_in_a_debug_rendering() {
     // A credential, and the daemon renders its configuration into the log at startup, so it is
     // wrapped in `hc_crypto::Secret<T>`, whose `Debug` redacts.
     let settings = MqttSettings::from_lookup(lookup(&[
-        ("KESSEL_MQTT_HOST", "192.0.2.2"),
-        ("KESSEL_MQTT_USERNAME", "kessel"),
-        ("KESSEL_MQTT_PASSWORD", "s3cret-do-not-print"),
+        ("HCDB_MQTT_HOST", "192.0.2.2"),
+        ("HCDB_MQTT_USERNAME", "kessel"),
+        ("HCDB_MQTT_PASSWORD", "s3cret-do-not-print"),
     ]))
     .expect("configured");
 
@@ -88,7 +88,7 @@ fn the_password_never_appears_in_a_debug_rendering() {
 #[test]
 fn defaults_apply_when_only_a_host_is_given() {
     let settings =
-        MqttSettings::from_lookup(lookup(&[("KESSEL_MQTT_HOST", "broker")])).expect("configured");
+        MqttSettings::from_lookup(lookup(&[("HCDB_MQTT_HOST", "broker")])).expect("configured");
     assert_eq!(
         settings.port,
         MqttSettings::DEFAULT_PORT,
@@ -108,12 +108,12 @@ fn defaults_apply_when_only_a_host_is_given() {
 #[test]
 fn an_unparseable_port_is_refused_rather_than_defaulted() {
     // Silently falling back to 1883 would leave a working-looking daemon talking to the wrong port.
-    // `serve.rs`'s `configured_port` falls back for KESSEL_PORT, where a bad bind fails visibly;
+    // `serve.rs`'s `configured_port` falls back for HCDB_PORT, where a bad bind fails visibly;
     // here the failure would be a silent non-connection.
     assert!(
         MqttSettings::from_lookup(lookup(&[
-            ("KESSEL_MQTT_HOST", "broker"),
-            ("KESSEL_MQTT_PORT", "not-a-port"),
+            ("HCDB_MQTT_HOST", "broker"),
+            ("HCDB_MQTT_PORT", "not-a-port"),
         ]))
         .is_none(),
         "a broker host with an unparseable port must not silently become the default port"

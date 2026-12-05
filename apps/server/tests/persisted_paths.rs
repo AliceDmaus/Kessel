@@ -24,17 +24,17 @@ mod common;
 /// add-on update.
 const PERSISTED: [(&str, &str, &str); 3] = [
     (
-        "KESSEL_TOKEN_FILE",
+        "HCDB_TOKEN_FILE",
         "/data/kessel.token",
         "the API token regenerates on every restart and reaches the operator as an opaque 401",
     ),
     (
-        "KESSEL_CONFIG_FILE",
+        "HCDB_CONFIG_FILE",
         "/data/kessel-config.json",
         "the operator's broker settings vanish on restart with no error anywhere",
     ),
     (
-        "KESSEL_PROFILE_DIR",
+        "HCDB_PROFILE_DIR",
         "/data/profiles",
         "every onboarded appliance is lost on restart",
     ),

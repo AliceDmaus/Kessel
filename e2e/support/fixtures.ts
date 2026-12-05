@@ -22,7 +22,7 @@ export interface Stack {
 }
 
 async function control(action: 'start' | 'stop'): Promise<void> {
-  const response = await fetch(`${required('KESSEL_E2E_CONTROL_URL')}/sim/${action}`, {
+  const response = await fetch(`${required('HCDB_E2E_CONTROL_URL')}/sim/${action}`, {
     method: 'POST',
   });
   if (!response.ok) {
@@ -84,9 +84,9 @@ export const test = base.extend<{ device: string; broker: Recorder }, { stack: S
     // oxlint-disable-next-line no-empty-pattern -- Playwright requires the destructuring form
     async ({}, use) => {
       await use({
-        baseUrl: required('KESSEL_E2E_BASE_URL'),
-        mqttPort: Number(required('KESSEL_E2E_MQTT_PORT')),
-        simPort: Number(required('KESSEL_E2E_SIM_PORT')),
+        baseUrl: required('HCDB_E2E_BASE_URL'),
+        mqttPort: Number(required('HCDB_E2E_MQTT_PORT')),
+        simPort: Number(required('HCDB_E2E_SIM_PORT')),
         stopSim: () => control('stop'),
         startSim: () => control('start'),
       });

@@ -5,7 +5,7 @@
 //! * **Committed**: scrubbed copies of four real profile ZIPs in `tests/fixtures/`, with every
 //!   identifier replaced by a synthetic value of the same length and character class (see
 //!   `tests/fixtures/scrub.py`). These always run.
-//! * **Raw**: the real ZIPs, opt-in via `KESSEL_RAW_PROFILES`. When unset, the gated assertions
+//! * **Raw**: the real ZIPs, opt-in via `HCDB_RAW_PROFILES`. When unset, the gated assertions
 //!   announce the skip on stderr rather than passing quietly.
 
 #![allow(
@@ -31,9 +31,9 @@ use hc_profile::Profile;
 
 /// The env var that opts the suite into the real, unscrubbed profile ZIPs.
 ///
-/// `KESSEL_RAW_PROFILES=1` looks in `<workspace>/secrets`; any other value is taken as the
+/// `HCDB_RAW_PROFILES=1` looks in `<workspace>/secrets`; any other value is taken as the
 /// directory to look in (useful from a git worktree, which has no `secrets/` of its own).
-pub(crate) const RAW_PROFILES_ENV: &str = "KESSEL_RAW_PROFILES";
+pub(crate) const RAW_PROFILES_ENV: &str = "HCDB_RAW_PROFILES";
 
 /// The four committed fixtures.
 pub(crate) const FIXTURES: [Fixture; 4] = [

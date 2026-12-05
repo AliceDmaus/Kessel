@@ -11,7 +11,7 @@ use kessel_sim::{AccessCase, Options, Simulator};
 use tracing_subscriber::EnvFilter;
 
 /// Environment variable that sets the log filter (default `info`).
-const LOG_ENV: &str = "KESSEL_SIM_LOG";
+const LOG_ENV: &str = "HCDB_SIM_LOG";
 
 #[derive(Debug, Clone, Copy, ValueEnum)]
 enum AccessWords {

@@ -230,12 +230,40 @@ pub struct Preset {
 /// Where consumption is read from in Home Assistant (see `crate::runs`).
 #[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct ConsumptionSettings {
-    /// The entity holding the price per kWh (`input_number.price_per_kwh`), if any.
+    /// The price per kWh in the currency's main unit (`0.2735` for 27.35 ct). `HCDB_PRICE_PER_KWH`
+    /// overrides it; see [`Self::price_from_env`].
+    #[serde(default)]
+    pub price_per_kwh: Option<String>,
+    /// An entity holding the price per kWh (`input_number.price_per_kwh`, a tariff sensor). When set
+    /// and readable it wins over [`Self::price_per_kwh`].
     #[serde(default)]
     pub price_entity: Option<String>,
+    /// Read-only: the price `HCDB_PRICE_PER_KWH` sets, which wins over the stored one.
+    #[serde(default, skip_deserializing)]
+    pub price_from_env: Option<String>,
     /// Appliance slug → its energy meter (`sensor.washer_plug_energy`, kWh or Wh).
     #[serde(default)]
     pub meters: BTreeMap<String, String>,
+}
+
+/// A Home Assistant entity offered in the consumption settings.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct EntityChoice {
+    /// `sensor.washer_plug_energy`.
+    pub entity_id: String,
+    /// Its friendly name.
+    pub name: String,
+    /// Its unit (`kWh`, `Wh`, `EUR/kWh`).
+    pub unit: Option<String>,
+}
+
+/// What the consumption settings can choose from: energy meters, and entities priced per kWh.
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ConsumptionChoices {
+    /// Energy sensors (`device_class: energy`, kWh or Wh).
+    pub meters: Vec<EntityChoice>,
+    /// Entities whose unit is a price per kWh (`EUR/kWh`, `ct/kWh`).
+    pub prices: Vec<EntityChoice>,
 }
 
 /// One programme run of an appliance, as the history lists it.
@@ -764,9 +792,11 @@ pub fn export_api_types(dir: &Path) -> Result<Vec<String>, ExportError> {
         crate::config::ConfigView,
         CommitRequest,
         ConnectionTest,
+        ConsumptionChoices,
         ConsumptionSettings,
         DeviceConnectionState,
         DeviceSummary,
+        EntityChoice,
         EntityDescriptor,
         Health,
         HostSource,

@@ -3,16 +3,16 @@
 #
 #   cache-guard.sh [--force] [--report]
 #
-# The cargo target dir is pruned when it grows past KESSEL_CACHE_MAX_GB (default 15) or when the
-# disk holding it has less than KESSEL_MIN_FREE_GB (default 5) left. Pruning drops incremental
+# The cargo target dir is pruned when it grows past HCDB_CACHE_MAX_GB (default 15) or when the
+# disk holding it has less than HCDB_MIN_FREE_GB (default 5) left. Pruning drops incremental
 # state, docs and stale scratch first, and clears the whole target dir only if that is not enough.
-# The bun package cache is cleared when it grows past KESSEL_BUN_CACHE_MAX_GB (default 4).
+# The bun package cache is cleared when it grows past HCDB_BUN_CACHE_MAX_GB (default 4).
 set -euo pipefail
 
 target_dir="${CARGO_TARGET_DIR:?CARGO_TARGET_DIR must be set (just sets it)}"
-max_gb="${KESSEL_CACHE_MAX_GB:-15}"
-min_free_gb="${KESSEL_MIN_FREE_GB:-5}"
-bun_max_gb="${KESSEL_BUN_CACHE_MAX_GB:-4}"
+max_gb="${HCDB_CACHE_MAX_GB:-15}"
+min_free_gb="${HCDB_MIN_FREE_GB:-5}"
+bun_max_gb="${HCDB_BUN_CACHE_MAX_GB:-4}"
 bun_cache="${BUN_INSTALL_CACHE_DIR:-$HOME/.bun/install/cache}"
 
 force=0

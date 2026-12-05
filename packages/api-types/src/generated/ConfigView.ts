@@ -36,7 +36,7 @@ log_level: string | null,
 /**
  * Whether mutating requests must present the API token (or a session cookie exchanged for it).
  *
- * The stored value; [`Self::overridden_by_env`] names `KESSEL_REQUIRE_AUTH` when the environment
+ * The stored value; [`Self::overridden_by_env`] names `HCDB_REQUIRE_AUTH` when the environment
  * decides instead.
  */
 require_auth: boolean, 

@@ -25,7 +25,7 @@ Usage::
     scrub-capture.py audit fixtures/ docs/ scripts/          # leak check over tracked files
     scrub-capture.py identifiers                             # print the SYNTHETIC set only
 
-Every mode takes ``--secrets-dir`` (default: ``$KESSEL_SECRETS_DIR`` or ``<repo>/secrets``).
+Every mode takes ``--secrets-dir`` (default: ``$HCDB_SECRETS_DIR`` or ``<repo>/secrets``).
 """
 
 from __future__ import annotations
@@ -230,7 +230,7 @@ def _mac_variants(scope: str, real_compact: str, synth_compact: str) -> list[Sub
 
 
 def default_secrets_dir() -> Path:
-    env = os.environ.get("KESSEL_SECRETS_DIR")
+    env = os.environ.get("HCDB_SECRETS_DIR")
     if env:
         return Path(env)
     return Path(__file__).resolve().parents[1] / "secrets"
@@ -242,7 +242,7 @@ def load_profiles(secrets_dir: Path) -> list[dict]:
     if not secrets_dir.is_dir():
         raise FileNotFoundError(
             f"secrets directory {secrets_dir} not found; pass --secrets-dir or set "
-            f"KESSEL_SECRETS_DIR (a git worktree does not contain it)"
+            f"HCDB_SECRETS_DIR (a git worktree does not contain it)"
         )
     profiles: list[dict] = []
     for path in sorted(secrets_dir.glob("*.zip")):

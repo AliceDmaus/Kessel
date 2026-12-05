@@ -6,8 +6,8 @@
 //! Signal disposition is process-global, so this is an end-to-end test: it spawns the real binary
 //! (`CARGO_BIN_EXE_kessel`), signals it and reads the exit status, which is what a Supervisor sees.
 //!
-//! Touches no device: `KESSEL_PROFILE_DIR` is an empty temporary directory, so no device task
-//! starts; `KESSEL_MQTT_AUTODISCOVER=false` and no `KESSEL_MQTT_HOST` mean no broker connection. The
+//! Touches no device: `HCDB_PROFILE_DIR` is an empty temporary directory, so no device task
+//! starts; `HCDB_MQTT_AUTODISCOVER=false` and no `HCDB_MQTT_HOST` mean no broker connection. The
 //! only socket is the daemon's own listener on an ephemeral port.
 
 #![cfg(unix)]
@@ -46,14 +46,14 @@ fn sigterm_shuts_the_daemon_down_gracefully() {
     let port = free_port();
 
     let mut child = Command::new(env!("CARGO_BIN_EXE_kessel"))
-        .env("KESSEL_PORT", port.to_string())
+        .env("HCDB_PORT", port.to_string())
         // Empty: nothing is restored, so no appliance is contacted (see the module docs).
-        .env("KESSEL_PROFILE_DIR", workspace.path().join("profiles"))
-        .env("KESSEL_CONFIG_FILE", workspace.path().join("config.json"))
-        .env("KESSEL_TOKEN_FILE", workspace.path().join("kessel.token"))
+        .env("HCDB_PROFILE_DIR", workspace.path().join("profiles"))
+        .env("HCDB_CONFIG_FILE", workspace.path().join("config.json"))
+        .env("HCDB_TOKEN_FILE", workspace.path().join("kessel.token"))
         // No Supervisor to ask, and asking would cost this test the 10 s timeout in `hassio::send`.
-        .env("KESSEL_MQTT_AUTODISCOVER", "false")
-        .env("KESSEL_LOG", "info")
+        .env("HCDB_MQTT_AUTODISCOVER", "false")
+        .env("HCDB_LOG", "info")
         .stdout(Stdio::null())
         .stderr(Stdio::piped())
         .spawn()

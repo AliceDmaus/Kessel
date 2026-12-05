@@ -70,7 +70,7 @@ export type UncoveredSource = Exclude<TraceSource, (typeof TRACE_SOURCES)[number
  *
  * Applied server-side: it is rendered into the `EventSource` URL's query string, so excluded events
  * are never serialised, never cross the ingress proxy and never parsed in the tab. The bus carries
- * everything down to `trace` regardless of `KESSEL_LOG`, which is why the wire needs a volume knob.
+ * everything down to `trace` regardless of `HCDB_LOG`, which is why the wire needs a volume knob.
  */
 export interface FrameFilter {
   /** The least severe level to receive: `'warn'` means warn and error. */

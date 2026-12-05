@@ -19,7 +19,7 @@ just cache      # build cache size and limits
 
 `just` builds into `.cache/target`, shared by the checkout and all of its git worktrees. Before
 each build it prunes the cache if it has grown past 15 GiB or the disk has less than 5 GiB free.
-Set `KESSEL_CACHE_MAX_GB` / `KESSEL_MIN_FREE_GB` to change the limits, or run `just cache-prune`
+Set `HCDB_CACHE_MAX_GB` / `HCDB_MIN_FREE_GB` to change the limits, or run `just cache-prune`
 to clear it.
 
 To try the full flow, run both, open http://localhost:8099, choose **Add appliance**, drop

@@ -1,7 +1,7 @@
 //! The frame inspector does not depend on log verbosity.
 //!
 //! An `EnvFilter` on the `tracing` registry would filter every sink at once, so the inspector would
-//! show nothing unless the operator raised `KESSEL_LOG`. The filters are therefore per-layer, and
+//! show nothing unless the operator raised `HCDB_LOG`. The filters are therefore per-layer, and
 //! this asserts the property: with the stderr filter clamped to `error`, a `debug!` and a `trace!`
 //! event still reach the bus the SSE route reads from.
 //!
@@ -48,7 +48,7 @@ fn inspector_filter_is_independent_of_log_verbosity() {
     assert!(
         messages.iter().any(|message| message == "a debug event"),
         "a `debug!` event must reach the frame inspector even with stderr clamped to `error` — \
-         otherwise the inspector is gated behind KESSEL_LOG. Bus held: {messages:?}"
+         otherwise the inspector is gated behind HCDB_LOG. Bus held: {messages:?}"
     );
     assert!(
         messages.iter().any(|message| message == "a trace event"),

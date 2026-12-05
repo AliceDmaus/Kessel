@@ -1,8 +1,8 @@
 //! `tracing` wiring: the stderr `fmt` layer and the trace-bus layer behind the frame inspector,
 //! each with its own filter.
 //!
-//! The filters are per layer so the inspector does not depend on log verbosity: `KESSEL_LOG`
-//! governs stderr only, and the bus takes everything down to `TRACE` unless `KESSEL_INSPECTOR_LOG`
+//! The filters are per layer so the inspector does not depend on log verbosity: `HCDB_LOG`
+//! governs stderr only, and the bus takes everything down to `TRACE` unless `HCDB_INSPECTOR_LOG`
 //! says otherwise. The bus is bounded, so that costs a fixed amount of memory.
 
 use std::sync::Arc;
@@ -17,10 +17,10 @@ use tracing_subscriber::util::SubscriberInitExt as _;
 pub const TRACE_BUFFER_CAPACITY: usize = 2048;
 
 /// Controls stderr log verbosity.
-pub const LOG_ENV: &str = "KESSEL_LOG";
+pub const LOG_ENV: &str = "HCDB_LOG";
 
 /// Controls what reaches the frame inspector. Independent of [`LOG_ENV`] by design.
-pub const INSPECTOR_ENV: &str = "KESSEL_INSPECTOR_LOG";
+pub const INSPECTOR_ENV: &str = "HCDB_INSPECTOR_LOG";
 
 /// Builds the composed subscriber and the bus it feeds.
 ///
@@ -29,7 +29,7 @@ pub const INSPECTOR_ENV: &str = "KESSEL_INSPECTOR_LOG";
 #[must_use]
 pub fn subscriber(bus: &Arc<TraceBus>) -> impl tracing::Subscriber + Send + Sync + use<> {
     let stderr_filter = EnvFilter::try_from_env(LOG_ENV).unwrap_or_else(|_| EnvFilter::new("info"));
-    // The inspector's own filter, `trace` by default, independent of `KESSEL_LOG`.
+    // The inspector's own filter, `trace` by default, independent of `HCDB_LOG`.
     let inspector_filter =
         EnvFilter::try_from_env(INSPECTOR_ENV).unwrap_or_else(|_| EnvFilter::new("trace"));
     subscriber_with_filters(bus, stderr_filter, inspector_filter)

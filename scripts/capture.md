@@ -51,7 +51,7 @@ it.
 
 * The appliance profile ZIP in `secrets/`, and `secrets/IP.md` mapping alias to address.
   A git worktree does **not** contain `secrets/` — pass `--secrets-dir` pointing at the main
-  checkout, or set `KESSEL_SECRETS_DIR`.
+  checkout, or set `HCDB_SECRETS_DIR`.
 
 If your Python cannot create a venv (`ensurepip` missing on some distributions), install into
 a directory and put it on `PYTHONPATH`:

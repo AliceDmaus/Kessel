@@ -107,7 +107,7 @@ fn a_save_is_atomic_so_a_concurrent_read_never_sees_a_torn_file() {
 
 /// **The config route reads and writes the path its state names, not an ambient one.**
 ///
-/// Reading `KESSEL_CONFIG_FILE` inside the route would make `cargo test` write to the developer's
+/// Reading `HCDB_CONFIG_FILE` inside the route would make `cargo test` write to the developer's
 /// real configuration, and make every parallel test binary share one mutable file. Integration tests
 /// cannot set the env var (`set_var` is `unsafe` in edition 2024), so the path lives on `AppState`;
 /// `main` still resolves it from `config_file()`.

@@ -36,6 +36,11 @@ Siemens-Spülmaschine) und weicht in folgenden Punkten vom Original ab:
   - Start- oder Endzeit, Temperaturen.
   - Beim Kühlschrank Karten für Modi, Einstellungen und Beleuchtung.
 - **i-DOS-Karte:** Inhalt, Nutzung im Programm, Dosiermenge und Hinweis zum Nachfüllen.
+- **Eigene Vorlagen:** Programm mit allen Optionen unter einem Namen speichern und mit einem Tipp
+  starten, auch als Knopf in Home Assistant.
+- **Verbrauch pro Lauf:** Start, Ende, Dauer, kWh und Kosten jedes Programms, gemessen mit dem
+  Energiezähler der Mess-Steckdose aus Home Assistant; beim Waschtrockner auch Waschmittel und
+  Weichspüler.
 - **Deutsche Gerätekataloge** für Bosch WNC254AS0, Siemens KG49NSBBF und Siemens SN63EX14VE: Namen
   wie in der App, sinnvoll vorsortiert.
 - **Nur noch ein Add-on.** Es wird bei jedem Stand auf `main` gebaut, der die Tests besteht.
@@ -106,18 +111,19 @@ zurück. Der Grund steht dann im Log und in der Oberfläche.
 ## Konfiguration
 
 Einstellungen werden in der Oberfläche unter **Einstellungen** vorgenommen; ein Neustart übernimmt
-sie. Umgebungsvariablen haben Vorrang. Ihre Namen stammen aus dem Original:
+sie. Umgebungsvariablen haben Vorrang:
 
 | Variable | Standard | |
 |---|---|---|
-| `KESSEL_PORT` | `8099` | HTTP-Port |
-| `KESSEL_LOG` | `info` | Log-Filter (`debug`, `info,hc_transport=debug`, …) |
-| `KESSEL_MQTT_HOST` / `_PORT` / `_USERNAME` / `_PASSWORD` | — | MQTT-Broker |
-| `KESSEL_MQTT_BASE` | `homeconnect` | Topic-Wurzel |
-| `KESSEL_MQTT_DISCOVERY` | `full` | `full` oder `curated` |
-| `KESSEL_CONFIGURATION_URL` | das Add-on-Panel | Link „Besuchen“ auf der Geräteseite in Home Assistant |
-| `KESSEL_REQUIRE_AUTH` | `false` | API-Token für Schreibzugriffe verlangen |
-| `KESSEL_CONFIG_FILE`, `KESSEL_PROFILE_DIR`, `KESSEL_TOKEN_FILE` | unter `/data` im Container | Speicherorte |
+| `HCDB_PORT` | `8099` | HTTP-Port |
+| `HCDB_LOG` | `info` | Log-Filter (`debug`, `info,hc_transport=debug`, …) |
+| `HCDB_MQTT_HOST` / `_PORT` / `_USERNAME` / `_PASSWORD` | — | MQTT-Broker |
+| `HCDB_MQTT_BASE` | `homeconnect` | Topic-Wurzel |
+| `HCDB_MQTT_DISCOVERY` | `full` | `full` oder `curated` |
+| `HCDB_CONFIGURATION_URL` | das Add-on-Panel | Link „Besuchen“ auf der Geräteseite in Home Assistant |
+| `HCDB_PRICE_PER_KWH` | — | Strompreis pro kWh in Euro, mit Komma oder Punkt (`0,2735` oder `0.2735`); hat Vorrang vor dem Wert in den Einstellungen |
+| `HCDB_REQUIRE_AUTH` | `false` | API-Token für Schreibzugriffe verlangen |
+| `HCDB_CONFIG_FILE`, `HCDB_PROFILE_DIR`, `HCDB_TOKEN_FILE` | unter `/data` im Container | Speicherorte |
 
 Als Add-on braucht MQTT normalerweise keine Einrichtung: Mit `mqtt_autodiscovery` fragt die Bridge
 den Supervisor nach dem Broker von Home Assistant. Ein in den Einstellungen oder per Umgebung
@@ -130,7 +136,7 @@ docker run -d --name homeconnect-bridge -p 8099:8099 -v homeconnect-data:/data \
   ghcr.io/alicedmaus/homeconnect-docker-bridge-amd64:beta
 ```
 
-Die API ist ohne `KESSEL_REQUIRE_AUTH=true` nicht abgesichert. Den Port nicht über das Heimnetz
+Die API ist ohne `HCDB_REQUIRE_AUTH=true` nicht abgesichert. Den Port nicht über das Heimnetz
 hinaus freigeben.
 
 ## Entwicklung

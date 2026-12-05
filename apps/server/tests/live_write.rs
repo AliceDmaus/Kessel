@@ -16,7 +16,7 @@
 //! # Gates
 //!
 //! 1. `#[ignore]`: `just live` passes `--ignored`, and nothing else runs this;
-//! 2. `KESSEL_LIVE_PROFILE_DIR` pointing at a directory of appliance profile ZIPs (the gitignored
+//! 2. `HCDB_LIVE_PROFILE_DIR` pointing at a directory of appliance profile ZIPs (the gitignored
 //!    `secrets/` tree), supplied through the environment and never committed.
 //!
 //! Every skip prints why.
@@ -74,7 +74,7 @@ use server::onboarding::{role_for_type, target_for};
 use server::state::{AppState, DeviceEntry};
 
 /// The directory holding the appliance profile ZIPs. Never a path inside the repo.
-const PROFILE_DIR_ENV: &str = "KESSEL_LIVE_PROFILE_DIR";
+const PROFILE_DIR_ENV: &str = "HCDB_LIVE_PROFILE_DIR";
 
 /// The token this test authorises its own requests with. Not a secret and not a real one.
 const TEST_TOKEN: &str = "test-token-not-a-real-one";
@@ -89,10 +89,10 @@ const PUMP: Duration = Duration::from_secs(12);
 /// down before the next dial.
 const SETTLE: Duration = Duration::from_secs(2);
 
-/// The address to dial for `slug`, from `KESSEL_LIVE_HOST_<SLUG>`, or `None`, which is a refusal
+/// The address to dial for `slug`, from `HCDB_LIVE_HOST_<SLUG>`, or `None`, which is a refusal
 /// to dial, not a default.
 fn host_for(slug: &str) -> Option<String> {
-    std::env::var(format!("KESSEL_LIVE_HOST_{}", slug.to_ascii_uppercase())).ok()
+    std::env::var(format!("HCDB_LIVE_HOST_{}", slug.to_ascii_uppercase())).ok()
 }
 
 /// The `.zip` profiles in `dir`, in a deterministic order so a run is reproducible.
@@ -132,7 +132,7 @@ struct Target {
 
 #[tokio::test]
 #[ignore = "CONTACTS AND WRITES TO real appliances (dishwasher and fridge only); needs \
-            KESSEL_LIVE_PROFILE_DIR. There is no gate left: running this performs a real write."]
+            HCDB_LIVE_PROFILE_DIR. There is no gate left: running this performs a real write."]
 async fn live_no_op_write_to_the_dishwasher_and_the_fridge() {
     let Ok(dir) = std::env::var(PROFILE_DIR_ENV) else {
         eprintln!(

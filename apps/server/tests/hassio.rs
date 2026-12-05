@@ -125,7 +125,7 @@ fn an_environment_broker_is_never_replaced_by_the_supervisor() {
         !hassio::should_autodiscover(&StoredConfig::default(), |key| {
             (key == server::mqtt::MqttSettings::HOST_ENV).then(|| "192.0.2.7".to_owned())
         }),
-        "`KESSEL_MQTT_HOST` is the escape hatch from a bad stored value (`server::config`'s module \
+        "`HCDB_MQTT_HOST` is the escape hatch from a bad stored value (`server::config`'s module \
          docs); autodiscovery must not close it"
     );
 }
@@ -231,4 +231,29 @@ fn a_self_info_without_a_slug_is_refused() {
             "{body} was accepted"
         );
     }
+}
+
+#[test]
+fn consumption_choices_are_energy_meters_and_per_kwh_prices() {
+    let body = br#"[
+        {"entity_id":"sensor.washer_plug_energy","state":"188.87",
+         "attributes":{"device_class":"energy","unit_of_measurement":"kWh","friendly_name":"Washer plug energy"}},
+        {"entity_id":"sensor.washer_plug_power","state":"2",
+         "attributes":{"device_class":"power","unit_of_measurement":"W","friendly_name":"Washer plug power"}},
+        {"entity_id":"input_number.price_per_kwh","state":"0.2735",
+         "attributes":{"unit_of_measurement":"EUR/kWh","friendly_name":"Price per kWh"}}
+    ]"#;
+    let choices = server::hassio::parse_consumption_choices(body);
+    let meters: Vec<_> = choices
+        .meters
+        .iter()
+        .map(|choice| choice.entity_id.as_str())
+        .collect();
+    let prices: Vec<_> = choices
+        .prices
+        .iter()
+        .map(|choice| choice.entity_id.as_str())
+        .collect();
+    assert_eq!(meters, ["sensor.washer_plug_energy"]);
+    assert_eq!(prices, ["input_number.price_per_kwh"]);
 }

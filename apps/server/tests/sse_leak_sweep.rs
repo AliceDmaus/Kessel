@@ -7,11 +7,11 @@
 //!   `fixtures/aes/hob-session.json`;
 //! * the scrubbed hob profile's own haId / serial / mac / psk / iv, from the fixture the session is
 //!   driven with;
-//! * the real appliance identifiers from `secrets/` when `KESSEL_RAW_PROFILES` points at them, and a
+//! * the real appliance identifiers from `secrets/` when `HCDB_RAW_PROFILES` points at them, and a
 //!   loud stderr skip otherwise.
 //!
 //! The real server is driven: the real `observability::subscriber` (which also proves the inspector
-//! receives `info`/`debug`/`trace` with `KESSEL_LOG` unset), the onboarding route with a real
+//! receives `info`/`debug`/`trace` with `HCDB_LOG` unset), the onboarding route with a real
 //! profile ZIP, `hc_core::supervisor::run_device` over a fake link, and the SSE route over HTTP. The
 //! swept surface is the response bytes, so `event:`/`id:` metadata is swept too. The link and the
 //! connection tester are in-process fakes; no socket is opened to any appliance.
@@ -141,7 +141,7 @@ fn profile_needles(needles: &mut Vec<Needle>, profile: &Profile, source: &'stati
     }
 }
 
-/// The real appliance identifiers from `secrets/`, when `KESSEL_RAW_PROFILES` points at them.
+/// The real appliance identifiers from `secrets/`, when `HCDB_RAW_PROFILES` points at them.
 ///
 /// A loud stderr skip otherwise: `secrets/` is gitignored and absent from a fresh checkout and
 /// from CI, and a skip is never silent.
@@ -174,14 +174,12 @@ fn secrets_needles(needles: &mut Vec<Needle>) {
     }
 }
 
-/// Resolves `KESSEL_RAW_PROFILES` the way `hc-core`'s sweep does: `1`/`true` → `<workspace>/secrets`.
+/// Resolves `HCDB_RAW_PROFILES` the way `hc-core`'s sweep does: `1`/`true` → `<workspace>/secrets`.
 fn raw_profiles_dir() -> Option<PathBuf> {
-    let value = std::env::var("KESSEL_RAW_PROFILES")
-        .ok()
-        .unwrap_or_default();
+    let value = std::env::var("HCDB_RAW_PROFILES").ok().unwrap_or_default();
     if value.is_empty() {
         announce(
-            "SKIP sse_frames_emit_no_secret_values (secrets subset): KESSEL_RAW_PROFILES is not \
+            "SKIP sse_frames_emit_no_secret_values (secrets subset): HCDB_RAW_PROFILES is not \
              set, so secrets/-derived needles were not swept (the corpus, the driven profile's own \
              identity, and the profile identity needles were)",
         );
@@ -410,7 +408,7 @@ fn sse_frames_emit_no_secret_values() {
     assert!(
         surface.iter().any(|line| line.contains("parsed a profile")),
         "the onboarding trace events must be in the swept surface — this is also the proof that \
-         the inspector sees `info` events with KESSEL_LOG unset:\n{body}"
+         the inspector sees `info` events with HCDB_LOG unset:\n{body}"
     );
 
     let mut needles = Vec::new();

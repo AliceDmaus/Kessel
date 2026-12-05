@@ -12,7 +12,7 @@ just sim profile=crates/hc-profile/tests/fixtures/oven-tls.zip
 cargo run -p kessel-sim -- --profile <zip> [--bind 127.0.0.1] [--port 8443] [--seed 1] [--access-words upper|camel]
 ```
 
-TLS-PSK profiles only; an AES profile is refused. Logs go to stderr (`KESSEL_SIM_LOG=debug` for
+TLS-PSK profiles only; an AES profile is refused. Logs go to stderr (`HCDB_SIM_LOG=debug` for
 more): connections, every request (action and resource), and every write with whether it was
 accepted or refused.
 
@@ -48,8 +48,8 @@ Run the daemon with state in a throwaway directory, so it never sees a real prof
 
 ```sh
 dir=$(mktemp -d) && cd "$dir"
-KESSEL_PROFILE_DIR=$dir/profiles KESSEL_CONFIG_FILE=$dir/config.toml \
-KESSEL_TOKEN_FILE=$dir/kessel.token \
+HCDB_PROFILE_DIR=$dir/profiles HCDB_CONFIG_FILE=$dir/config.toml \
+HCDB_TOKEN_FILE=$dir/kessel.token \
   cargo run --manifest-path <repo>/Cargo.toml -p server --features tls-psk
 ```
 

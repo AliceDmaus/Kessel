@@ -1,6 +1,6 @@
 //! `sse_stream_filters_by_level_and_source`: `GET /api/events` filters on the server.
 //!
-//! The bus takes everything down to `TRACE` so the inspector is not gated behind `KESSEL_LOG`.
+//! The bus takes everything down to `TRACE` so the inspector is not gated behind `HCDB_LOG`.
 //! Filtering in the browser would still push every event over the wire, so level and subsystem are
 //! applied here, before serialisation.
 //!

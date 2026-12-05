@@ -8,7 +8,7 @@ import { type Managed, freePort, scratchDir, startBroker, startDaemon, startSim 
 // stack through `process.env`, which the workers inherit, and restart the simulator through a small
 // HTTP control endpoint so the runner keeps ownership of every child process.
 export default async function globalSetup(_config: FullConfig): Promise<() => Promise<void>> {
-  const logDir = process.env.KESSEL_E2E_LOGS ?? scratchDir('kessel-e2e-logs-');
+  const logDir = process.env.HCDB_E2E_LOGS ?? scratchDir('kessel-e2e-logs-');
   mkdirSync(logDir, { recursive: true });
 
   const broker = await startBroker();
@@ -38,11 +38,11 @@ export default async function globalSetup(_config: FullConfig): Promise<() => Pr
     control.listen(controlPort, '127.0.0.1', resolve);
   });
 
-  process.env.KESSEL_E2E_BASE_URL = daemon.baseUrl;
-  process.env.KESSEL_E2E_MQTT_PORT = String(broker.port);
-  process.env.KESSEL_E2E_SIM_PORT = String(simPort);
-  process.env.KESSEL_E2E_CONTROL_URL = `http://127.0.0.1:${controlPort}`;
-  process.env.KESSEL_E2E_LOGS = logDir;
+  process.env.HCDB_E2E_BASE_URL = daemon.baseUrl;
+  process.env.HCDB_E2E_MQTT_PORT = String(broker.port);
+  process.env.HCDB_E2E_SIM_PORT = String(simPort);
+  process.env.HCDB_E2E_CONTROL_URL = `http://127.0.0.1:${controlPort}`;
+  process.env.HCDB_E2E_LOGS = logDir;
   process.stdout.write(`e2e: daemon ${daemon.baseUrl}, logs in ${path.resolve(logDir)}\n`);
 
   return async () => {

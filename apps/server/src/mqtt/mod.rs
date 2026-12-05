@@ -32,19 +32,19 @@ pub struct MqttSettings {
 
 impl MqttSettings {
     /// The variable whose presence enables MQTT.
-    pub const HOST_ENV: &'static str = "KESSEL_MQTT_HOST";
+    pub const HOST_ENV: &'static str = "HCDB_MQTT_HOST";
     /// Broker port.
-    pub const PORT_ENV: &'static str = "KESSEL_MQTT_PORT";
+    pub const PORT_ENV: &'static str = "HCDB_MQTT_PORT";
     /// Username.
-    pub const USERNAME_ENV: &'static str = "KESSEL_MQTT_USERNAME";
+    pub const USERNAME_ENV: &'static str = "HCDB_MQTT_USERNAME";
     /// Password.
-    pub const PASSWORD_ENV: &'static str = "KESSEL_MQTT_PASSWORD";
+    pub const PASSWORD_ENV: &'static str = "HCDB_MQTT_PASSWORD";
     /// Topic root.
-    pub const BASE_ENV: &'static str = "KESSEL_MQTT_BASE";
+    pub const BASE_ENV: &'static str = "HCDB_MQTT_BASE";
     /// Discovery width (`full` | `curated`).
-    pub const DISCOVERY_ENV: &'static str = "KESSEL_MQTT_DISCOVERY";
+    pub const DISCOVERY_ENV: &'static str = "HCDB_MQTT_DISCOVERY";
     /// Where Kessel's web UI is reachable, for the device page's link (`http://…:8099/`).
-    pub const CONFIGURATION_URL_ENV: &'static str = "KESSEL_CONFIGURATION_URL";
+    pub const CONFIGURATION_URL_ENV: &'static str = "HCDB_CONFIGURATION_URL";
 
     /// Plain MQTT. TLS to the broker is not offered; the broker is expected on the local network.
     pub const DEFAULT_PORT: u16 = 1883;

@@ -69,9 +69,18 @@ export const deControls = {
   'runs.unknownProgramme': 'Programm',
   'runs.settingsTitle': 'Verbrauch',
   'runs.settingsHint':
-    'Der Energiezähler jedes Geräts in Home Assistant (Energie-Sensor einer Mess-Steckdose, kWh oder Wh) und die Entität mit dem Preis pro kWh. Dann zeigt jeder Lauf Energie und Kosten.',
-  'runs.priceEntity': 'Preis pro kWh (Entität)',
+    'Für jedes Gerät mit Programmen die Steckdose, an der es hängt; dann der Preis pro kWh. Jeder Lauf zeigt dann Energie und Kosten.',
+  'runs.priceEntity': 'Oder Preis aus einer Entität nehmen',
   'runs.meterFor': 'Energiezähler: {name}',
   'runs.save': 'Speichern',
   'runs.settingsSaved': 'Gespeichert. Gilt ab dem nächsten Lauf.',
+  'runs.devicesHeading': 'Geräte',
+  'runs.noMeterOption': 'Kein Zähler',
+  'runs.priceHeading': 'Preis pro kWh',
+  'runs.priceFixed': 'Fester Preis pro kWh',
+  'runs.priceFormat': 'In Euro, mit Komma oder Punkt: 0,2735 oder 0.2735 (= 27,35 ct).',
+  'runs.priceFromEnv': 'Festgelegt durch HCDB_PRICE_PER_KWH: {price}',
+  'runs.noPriceEntity': 'Keine, festen Preis verwenden',
+  'runs.priceEntityHint':
+    'Ist eine Entität gewählt, hat sie Vorrang (z. B. ein dynamischer Tarif); ct/kWh wird in Euro umgerechnet.',
 } satisfies Record<keyof typeof enControls, string>;
