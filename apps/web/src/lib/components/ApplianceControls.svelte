@@ -58,6 +58,7 @@
   const others = $derived(settingSwitches(entities));
   const load = $derived(loadRecommendation(entities));
   const blocked = $derived(remoteStartBlocked(entities));
+  const off = $derived(power !== null && !power.on);
   const anyOption = $derived(
     options.choices.length +
       options.steps.length +
@@ -179,171 +180,185 @@
   </section>
 {/if}
 
-{#if anyOption}
-  <section class={CARD} data-testid="programme-options" in:enter|global={{ index: index + 1 }}>
-    {#if load !== null}
-      <p class="bg-primary/10 text-primary rounded-2xl px-4 py-3 text-sm" data-testid="load">
-        {controlText('controls.load')}:
-        <span class="font-semibold"
-          >{controlText('controls.loadValue', { kg: load.toLocaleString() })}</span
+<!-- Switched off: only the power card; nothing else can be set until it is on. -->
+{#if !off}
+  {#if anyOption}
+    <section class={CARD} data-testid="programme-options" in:enter|global={{ index: index + 1 }}>
+      {#if load !== null}
+        <p class="bg-primary/10 text-primary rounded-2xl px-4 py-3 text-sm" data-testid="load">
+          {controlText('controls.load')}:
+          <span class="font-semibold"
+            >{controlText('controls.loadValue', { kg: load.toLocaleString() })}</span
+          >
+        </p>
+      {/if}
+
+      {#each options.choices as option (option.uid)}
+        <div
+          class="flex flex-col gap-2"
+          data-testid="programme-option"
+          data-key={option.feature_key}
         >
-      </p>
-    {/if}
+          <span class="text-muted-foreground text-xs font-medium">{option.label}</span>
+          <div class="flex flex-wrap gap-2">
+            {#each option.options as member (member)}
+              {@const chosen = option.value === member}
+              <button
+                type="button"
+                data-testid="programme-option-value"
+                data-value={member}
+                aria-pressed={chosen}
+                disabled={gate.busy || chosen}
+                onclick={() => send(option, member)}
+                class={`${CHIP} ${
+                  chosen
+                    ? 'border-primary bg-primary/15 text-primary'
+                    : 'bg-surface-strong hover:bg-card'
+                }`}
+              >
+                {memberName(option, member)}
+              </button>
+            {/each}
+          </div>
+        </div>
+      {/each}
 
-    {#each options.choices as option (option.uid)}
-      <div class="flex flex-col gap-2" data-testid="programme-option" data-key={option.feature_key}>
-        <span class="text-muted-foreground text-xs font-medium">{option.label}</span>
-        <div class="flex flex-wrap gap-2">
-          {#each option.options as member (member)}
-            {@const chosen = option.value === member}
-            <button
-              type="button"
-              data-testid="programme-option-value"
-              data-value={member}
-              aria-pressed={chosen}
-              disabled={gate.busy || chosen}
-              onclick={() => send(option, member)}
-              class={`${CHIP} ${
-                chosen
-                  ? 'border-primary bg-primary/15 text-primary'
-                  : 'bg-surface-strong hover:bg-card'
-              }`}
-            >
-              {memberName(option, member)}
-            </button>
+      {#each options.steps as option (option.uid)}
+        <Stepper
+          label={option.label}
+          shown={memberText(option)}
+          down={stepMember(option, -1)}
+          up={stepMember(option, 1)}
+          busy={gate.busy}
+          onstep={(value) => send(option, value)}
+          testid="programme-option-step"
+        />
+      {/each}
+
+      {#if options.toggles.length > 0}
+        <div class="flex flex-col gap-2">
+          <span class="text-lg font-semibold tracking-tight">{controlText('controls.options')}</span
+          >
+          <div class="flex flex-wrap gap-2">
+            {#each options.toggles as option (option.uid)}
+              {@render toggle(option, 'programme-option-toggle')}
+            {/each}
+          </div>
+        </div>
+      {/if}
+
+      {#if options.switched.length + options.more.length > 0}
+        <div class="flex flex-col gap-3">
+          <span class="text-lg font-semibold tracking-tight">{controlText('controls.more')}</span>
+          {#each options.switched as option (option.uid)}
+            <AdvancedOption {option} busy={gate.busy} {send} />
+          {/each}
+          {#each options.more as option (option.uid)}
+            <Stepper
+              label={option.label}
+              shown={memberText(option)}
+              down={stepMember(option, -1)}
+              up={stepMember(option, 1)}
+              busy={gate.busy}
+              onstep={(value) => send(option, value)}
+              testid="programme-option-more"
+            />
           {/each}
         </div>
-      </div>
-    {/each}
+      {/if}
+    </section>
+  {/if}
 
-    {#each options.steps as option (option.uid)}
+  <DosingCard {entities} busy={gate.busy} {send} index={index + 2} />
+
+  {#if time !== null}
+    {@const control = time}
+    <section class={CARD} data-testid="programme-time" in:enter|global={{ index: index + 2 }}>
+      <span class="text-lg font-semibold tracking-tight">{controlText('controls.time')}</span>
       <Stepper
-        label={option.label}
-        shown={memberText(option)}
-        down={stepMember(option, -1)}
-        up={stepMember(option, 1)}
+        label={control.kind === 'start'
+          ? controlText('controls.startTime')
+          : controlText('controls.endTime')}
+        shown={timeText(control)}
+        down={timeStep(control.entity, -1)}
+        up={timeStep(control.entity, 1)}
         busy={gate.busy}
-        onstep={(value) => send(option, value)}
-        testid="programme-option-step"
+        onstep={(value) =>
+          send(
+            control.entity,
+            value,
+            timeText({ ...control, entity: { ...control.entity, value } }),
+          )}
+        testid="programme-time-step"
       />
-    {/each}
+    </section>
+  {/if}
 
-    {#if options.toggles.length > 0}
-      <div class="flex flex-col gap-2">
-        <span class="text-lg font-semibold tracking-tight">{controlText('controls.options')}</span>
-        <div class="flex flex-wrap gap-2">
-          {#each options.toggles as option (option.uid)}
-            {@render toggle(option, 'programme-option-toggle')}
-          {/each}
-        </div>
-      </div>
-    {/if}
-
-    {#if options.switched.length + options.more.length > 0}
-      <div class="flex flex-col gap-3">
-        <span class="text-lg font-semibold tracking-tight">{controlText('controls.more')}</span>
-        {#each options.switched as option (option.uid)}
-          <AdvancedOption {option} busy={gate.busy} {send} />
-        {/each}
-        {#each options.more as option (option.uid)}
-          <Stepper
-            label={option.label}
-            shown={memberText(option)}
-            down={stepMember(option, -1)}
-            up={stepMember(option, 1)}
-            busy={gate.busy}
-            onstep={(value) => send(option, value)}
-            testid="programme-option-more"
-          />
+  {#if switches.length > 0}
+    <section class={CARD} data-testid="modes" in:enter|global={{ index: index + 2 }}>
+      <span class="text-lg font-semibold tracking-tight">{controlText('controls.modes')}</span>
+      <div class="flex flex-wrap gap-2">
+        {#each switches as option (option.uid)}
+          {@render toggle(option, 'mode-toggle')}
         {/each}
       </div>
-    {/if}
-  </section>
-{/if}
+    </section>
+  {/if}
 
-<DosingCard {entities} busy={gate.busy} {send} index={index + 2} />
+  {#if others.length > 0}
+    <section class={CARD} data-testid="setting-switches" in:enter|global={{ index: index + 2 }}>
+      <span class="text-lg font-semibold tracking-tight">{controlText('controls.settings')}</span>
+      <div class="flex flex-wrap gap-2">
+        {#each others as option (option.uid)}
+          {@render toggle(option, 'setting-toggle')}
+        {/each}
+      </div>
+    </section>
+  {/if}
 
-{#if time !== null}
-  {@const control = time}
-  <section class={CARD} data-testid="programme-time" in:enter|global={{ index: index + 2 }}>
-    <span class="text-lg font-semibold tracking-tight">{controlText('controls.time')}</span>
-    <Stepper
-      label={control.kind === 'start'
-        ? controlText('controls.startTime')
-        : controlText('controls.endTime')}
-      shown={timeText(control)}
-      down={timeStep(control.entity, -1)}
-      up={timeStep(control.entity, 1)}
-      busy={gate.busy}
-      onstep={(value) =>
-        send(control.entity, value, timeText({ ...control, entity: { ...control.entity, value } }))}
-      testid="programme-time-step"
-    />
-  </section>
-{/if}
-
-{#if switches.length > 0}
-  <section class={CARD} data-testid="modes" in:enter|global={{ index: index + 2 }}>
-    <span class="text-lg font-semibold tracking-tight">{controlText('controls.modes')}</span>
-    <div class="flex flex-wrap gap-2">
-      {#each switches as option (option.uid)}
-        {@render toggle(option, 'mode-toggle')}
+  {#if lights.switches.length + lights.levels.length > 0}
+    <section class={CARD} data-testid="lighting" in:enter|global={{ index: index + 2 }}>
+      <span class="text-lg font-semibold tracking-tight">{controlText('controls.lighting')}</span>
+      <div class="flex flex-wrap gap-2">
+        {#each lights.switches as option (option.uid)}
+          {@render toggle(option, 'light-toggle')}
+        {/each}
+      </div>
+      {#each lights.levels as level (level.uid)}
+        <Stepper
+          label={level.label}
+          shown={`${level.value ?? '—'} ${level.unit ?? ''}`.trim()}
+          down={stepNumber({ ...level, step: Math.max(level.step ?? 1, 10) }, -1)}
+          up={stepNumber({ ...level, step: Math.max(level.step ?? 1, 10) }, 1)}
+          busy={gate.busy}
+          onstep={(value) => send(level, value, value)}
+          testid="light-level"
+        />
       {/each}
-    </div>
-  </section>
-{/if}
+    </section>
+  {/if}
 
-{#if others.length > 0}
-  <section class={CARD} data-testid="setting-switches" in:enter|global={{ index: index + 2 }}>
-    <span class="text-lg font-semibold tracking-tight">{controlText('controls.settings')}</span>
-    <div class="flex flex-wrap gap-2">
-      {#each others as option (option.uid)}
-        {@render toggle(option, 'setting-toggle')}
+  {#if temperatures.length > 0}
+    <section class={CARD} data-testid="setpoints" in:enter|global={{ index: index + 2 }}>
+      <span class="text-lg font-semibold tracking-tight"
+        >{controlText('controls.temperatures')}</span
+      >
+      {#each temperatures as setpoint (setpoint.uid)}
+        <Stepper
+          label={setpoint.label}
+          shown={setpoint.value === null ? '—' : `${setpoint.value} ${setpoint.unit ?? ''}`.trim()}
+          down={stepNumber(setpoint, -1)}
+          up={stepNumber(setpoint, 1)}
+          busy={gate.busy}
+          onstep={(value) => send(setpoint, value, `${value} ${setpoint.unit ?? ''}`.trim())}
+          testid="setpoint-step"
+        />
       {/each}
-    </div>
-  </section>
-{/if}
+    </section>
+  {/if}
 
-{#if lights.switches.length + lights.levels.length > 0}
-  <section class={CARD} data-testid="lighting" in:enter|global={{ index: index + 2 }}>
-    <span class="text-lg font-semibold tracking-tight">{controlText('controls.lighting')}</span>
-    <div class="flex flex-wrap gap-2">
-      {#each lights.switches as option (option.uid)}
-        {@render toggle(option, 'light-toggle')}
-      {/each}
-    </div>
-    {#each lights.levels as level (level.uid)}
-      <Stepper
-        label={level.label}
-        shown={`${level.value ?? '—'} ${level.unit ?? ''}`.trim()}
-        down={stepNumber({ ...level, step: Math.max(level.step ?? 1, 10) }, -1)}
-        up={stepNumber({ ...level, step: Math.max(level.step ?? 1, 10) }, 1)}
-        busy={gate.busy}
-        onstep={(value) => send(level, value, value)}
-        testid="light-level"
-      />
-    {/each}
-  </section>
+  <QuickActions {entities} {slug} {role} {write} index={index + 3} />
 {/if}
-
-{#if temperatures.length > 0}
-  <section class={CARD} data-testid="setpoints" in:enter|global={{ index: index + 2 }}>
-    <span class="text-lg font-semibold tracking-tight">{controlText('controls.temperatures')}</span>
-    {#each temperatures as setpoint (setpoint.uid)}
-      <Stepper
-        label={setpoint.label}
-        shown={setpoint.value === null ? '—' : `${setpoint.value} ${setpoint.unit ?? ''}`.trim()}
-        down={stepNumber(setpoint, -1)}
-        up={stepNumber(setpoint, 1)}
-        busy={gate.busy}
-        onstep={(value) => send(setpoint, value, `${value} ${setpoint.unit ?? ''}`.trim())}
-        testid="setpoint-step"
-      />
-    {/each}
-  </section>
-{/if}
-
-<QuickActions {entities} {slug} {role} {write} index={index + 3} />
 
 {#if confirmFirst}
   <WriteConfirmation {gate} {slug} {role} {write} />

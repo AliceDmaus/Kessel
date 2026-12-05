@@ -2,7 +2,10 @@
  * The reference catalogue: every word the interface shows, in English. Keys are grouped by where
  * they appear. `{name}` is a placeholder filled by `t()`; `{app}` is the application's name.
  */
+import { enControls } from './en-controls';
+
 export const en = {
+  ...enControls,
   // Shell and navigation
   'nav.home': 'Home',
   'nav.frames': 'Frames',
@@ -113,37 +116,6 @@ export const en = {
   'programme.duration': 'Duration',
   'programme.list': 'Programmes',
 
-  'controls.power': 'Power',
-  'controls.on': 'On',
-  'controls.off': 'Off',
-  'controls.turnOn': 'Switch on',
-  'controls.turnOff': 'Switch off',
-  'controls.options': 'Options',
-  'controls.more': 'More',
-  'controls.time': 'Time',
-  'controls.startTime': 'Start time',
-  'controls.endTime': 'Ready at',
-  'controls.now': 'now',
-  'controls.earlier': 'Earlier',
-  'controls.later': 'Later',
-  'controls.less': 'Less',
-  'controls.moreStep': 'More',
-  'controls.load': 'Recommended load',
-  'controls.loadValue': '{kg} kg',
-  'controls.remoteStart': 'Switch on remote start at the appliance',
-  'controls.temperatures': 'Temperatures',
-  'controls.modes': 'Modes',
-  'controls.lighting': 'Lighting',
-  'controls.settings': 'Settings',
-  'dosing.title': 'i-DOS',
-  'dosing.container': 'Container {n}',
-  'dosing.detergent': 'Detergent',
-  'dosing.amount': 'Dose',
-  'dosing.ml': '{ml} ml',
-  'dosing.on': 'Active',
-  'dosing.off': 'Not used',
-  'dosing.fillOk': 'Filled',
-  'dosing.fillLow': 'Refill',
   // Quick actions and writes
   'quick.title': 'Quick actions',
   'write.sendQuestion': 'Send to the appliance?',

@@ -2,7 +2,8 @@
   import { t } from '$lib/i18n.svelte';
   import { link } from '$lib/links';
   import { Activity, Plus, RefreshCw, Settings, TriangleAlert } from '$lib/icons';
-  import type { DeviceSummary } from '$lib/api-types';
+  import type { DeviceSummary, EntityDescriptor } from '$lib/api-types';
+  import { applianceStatus } from '$lib/device-status';
   import { createApiClient } from '$lib/api';
   import { debounce, RESYNC_DEBOUNCE_MS, subscribeLive } from '$lib/live-shell';
   import { Skeleton } from '$lib/components/ui/skeleton';
@@ -18,6 +19,35 @@
   // prefers not to open a session) and the session cookie. See `makeAuthHeaders` for the precedence.
   const api = createApiClient({ token: () => getToken(), hasSession: () => session.authenticated });
   let devices = $state<DeviceSummary[]>([]);
+  /** Each appliance's features, by slug: the source of its status line, kept live below. */
+  let features = $state<Record<string, EntityDescriptor[]>>({});
+  const statuses = $derived(
+    Object.fromEntries(
+      Object.entries(features).map(([slug, entities]) => [slug, applianceStatus(entities)]),
+    ),
+  );
+
+  /** Every appliance's features at once; one that fails keeps its card without a status. */
+  async function loadFeatures(list: readonly DeviceSummary[]): Promise<void> {
+    const settled = await Promise.allSettled(list.map((device) => api.entities(device.slug)));
+    const next: Record<string, EntityDescriptor[]> = {};
+    for (const [index, result] of settled.entries()) {
+      const slug = list[index]?.slug;
+      if (slug !== undefined && result.status === 'fulfilled') next[slug] = result.value;
+    }
+    features = next;
+  }
+
+  function applyValue(slug: string, uid: number, value: string): void {
+    const list = features[slug];
+    if (list === undefined) return;
+    const at = list.findIndex((entity) => entity.uid === uid);
+    const current = list[at];
+    if (current === undefined) return;
+    const updated = [...list];
+    updated[at] = { ...current, value };
+    features = { ...features, [slug]: updated };
+  }
   let failure = $state<string | null>(null);
   let loading = $state(true);
   const sheet = $state({ open: false });
@@ -40,6 +70,7 @@
     failure = null;
     try {
       devices = await api.devices();
+      void loadFeatures(devices);
     } catch (error) {
       failure = error instanceof Error ? error.message : 'the daemon could not be reached';
     } finally {
@@ -55,6 +86,9 @@
   $effect(() => {
     const resync = debounce(() => void load(), RESYNC_DEBOUNCE_MS);
     const unsubscribe = subscribeLive({
+      onValue: (update) => {
+        applyValue(update.slug, update.uid, update.value);
+      },
       onResync: () => {
         resync.call();
       },
@@ -155,7 +189,7 @@
           </ul>
         {:else}
           <div in:enter>
-            <DeviceList {devices} onadd={() => (sheet.open = true)} />
+            <DeviceList {devices} {statuses} onadd={() => (sheet.open = true)} />
           </div>
         {/if}
       </div>

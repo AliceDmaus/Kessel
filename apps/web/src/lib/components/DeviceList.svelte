@@ -23,7 +23,26 @@
   import { flip } from 'svelte/animate';
   import { cn } from '$lib/utils.js';
 
-  const { devices, onadd }: { devices: DeviceSummary[]; onadd?: () => void } = $props();
+  const {
+    devices,
+    statuses = {},
+    onadd,
+  }: {
+    devices: DeviceSummary[];
+    /** What each appliance is doing (`$lib/device-status`), by slug; absent while unknown. */
+    statuses?: Record<
+      string,
+      { text: string; tone: 'running' | 'attention' | 'on' | 'off' } | null
+    >;
+    onadd?: () => void;
+  } = $props();
+
+  const STATUS_TONE = {
+    running: 'text-primary',
+    attention: 'text-warning',
+    on: 'text-foreground',
+    off: 'text-muted-foreground',
+  } as const;
 
   const TONE: Record<Tone, string> = {
     live: 'text-success',
@@ -77,6 +96,15 @@
                 data-testid="device-connection-state"
                 >{connectionStateLabel(device.connection_state)}</span
               >
+              {#if device.connection_state === 'connected' && statuses[device.slug]}
+                {@const status = statuses[device.slug]}
+                {#if status}
+                  <span
+                    class={cn('truncate font-semibold', STATUS_TONE[status.tone])}
+                    data-testid="device-status">· {status.text}</span
+                  >
+                {/if}
+              {/if}
               {#if detail !== null}
                 <span
                   class="text-muted-foreground truncate text-xs"
