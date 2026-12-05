@@ -423,6 +423,9 @@ fn allowed_members(
     let high = revision.max.unwrap_or(i64::MAX);
     let allowed: Vec<String> = options
         .iter()
+        // `Ul…` members (`UlMedium`, `UlHot`) are another market's scale sharing the numbers; the
+        // range is the appliance's own scale, so they would sit between its steps.
+        .filter(|name| !is_other_scale(name))
         .filter(|name| {
             enum_type
                 .members
@@ -438,6 +441,13 @@ fn allowed_members(
     } else {
         allowed
     }
+}
+
+/// A member of the `Ul…` scale a laundry appliance declares beside its own (`UlLow`, `UlHot`).
+fn is_other_scale(name: &str) -> bool {
+    name.strip_prefix("Ul")
+        .and_then(|rest| rest.chars().next())
+        .is_some_and(char::is_uppercase)
 }
 
 fn numeric_bound(
