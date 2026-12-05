@@ -1,0 +1,274 @@
+# SIEMENS SN63EX14VE (SIEMENS Dishwasher) – deutsche Namen und Auswahl für Marcos HA.
+# Erzeugt von homeassistant/kessel/katalog_bauen.py, nicht von Hand ändern.
+
+[features."BSH.Common.Command.AbortProgram"]
+label = "Abbrechen"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Event.AquaStopOccured"]
+label = "AquaStop Aufgetreten"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Event.LowWaterPressure"]
+label = "Niedriger Wasserdruck"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Event.ProgramAborted"]
+label = "Programm abgebrochen"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Event.ProgramFinished"]
+label = "Programm beendet"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Option.EnergyForecast"]
+label = "Energieverbrauch Schätzung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Option.ProgramProgress"]
+label = "Programmfortschritt"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.RemainingProgramTime"]
+label = "Verbleibende Programmlaufzeit"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.SmartEnergyService.SmartStartEnabled"]
+label = "SmartStart"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.StartInRelative"]
+label = "Starten in"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.WaterForecast"]
+label = "Wasserverbrauch Schätzung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Setting.PowerState"]
+label = "Status"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Setting.RemoteControlLevel"]
+label = "Fernbedienung"
+enabled_by_default = true
+entity_category = "config"
+
+[features."BSH.Common.Setting.SmartEnergyService.AutoSmartStartEnabled"]
+label = "SmartStart automatisch"
+enabled_by_default = true
+entity_category = "config"
+
+[features."BSH.Common.Status.DoorState"]
+label = "Tür"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Status.OperationState"]
+label = "Betriebszustand"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Status.Program.All.Count.Started"]
+label = "Startanzahl"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Status.ProgramRunDetail.EndTrigger"]
+label = "Programmende-Bedingung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Status.RemoteControlStartAllowed"]
+label = "Fernstart erlaubt"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.CheckFilterSystem"]
+label = "Filtersystem prüfen"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.DrainPumpBlocked"]
+label = "Ablaufpumpe blockiert"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.DrainingNotPossible"]
+label = "Abpumpen nicht möglich"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.LowVoltage"]
+label = "Niederspannung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.MachineCareAndFilterCleaningReminder"]
+label = "Maschinenreinigung Filter"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.MachineCareReminder"]
+label = "Maschinenreinigung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.RinseAidLack"]
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Event.RinseAidNearlyEmpty"]
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Event.SaltLack"]
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Event.SaltNearlyEmpty"]
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Event.SmartFilterCleaningReminder"]
+label = "Smarte Filterreinigung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Event.WaterheaterCalcified"]
+label = "Wasserheizung verkalkt"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Dishcare.Dishwasher.Option.HalfLoad"]
+label = "Halbe Ladung"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Option.IntensivZone"]
+label = "Intensivzone"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Option.SilenceOnDemand"]
+label = "Leise auf Knopfdruck"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Option.VarioSpeedPlus"]
+label = "Variospeed Plus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Setting.DryingAssistantAllPrograms"]
+label = "Trocknungsassistent Alle Programme"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.EcoAsDefault"]
+label = "Standardprogramm"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.ExtraDry"]
+label = "Extra Trocken"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.HotWater"]
+label = "Wassertemperatur"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.InfoLight"]
+label = "Info-Licht"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.RinseAid"]
+label = "Klarspüler"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.SensitivityTurbidity"]
+label = "Trübungssensor-Empfindlichkeit"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.SilenceOnDemandDefaultTime"]
+label = "Leise auf Knopfdruck Dauer"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.SoundLevelSignal"]
+label = "Signaltonlautstärke"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.SpeedOnDemand"]
+label = "Schnell auf Knopfdruck"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.WaterHardness"]
+label = "Wasserhärte"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Dishcare.Dishwasher.Status.EcoDryActive"]
+label = "EcoDry Aktiv"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Status.MachineCareReminder.RemainingProgramRuns"]
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Status.ProgramPhase"]
+label = "Programmphase"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Dishcare.Dishwasher.Status.SilenceOnDemandRemainingTime"]
+label = "Leise auf Knopfdruck Restzeit"
+enabled_by_default = true
+entity_category = "primary"
+
+[programs."BSH.Common.Program.Favorite.001"]
+label = "Favorit 1"
+
+[programs."Dishcare.Dishwasher.Program.Auto2"]
+label = "Auto 45-65°C"
+
+[programs."Dishcare.Dishwasher.Program.Eco50"]
+label = "Eco 50°C"
+
+[programs."Dishcare.Dishwasher.Program.Intensiv70"]
+label = "Intensiv 70°C"
+
+[programs."Dishcare.Dishwasher.Program.MachineCare"]
+label = "Maschinenpflege"
+
+[programs."Dishcare.Dishwasher.Program.MaxEfficient"]
+label = "Max Efficient"
+
+[programs."Dishcare.Dishwasher.Program.PreRinse"]
+label = "Vorspülen"
+
+[programs."Dishcare.Dishwasher.Program.Quick45"]
+label = "Schnell 45°C"
+
+[programs."Dishcare.Dishwasher.Program.Quick65"]
+label = "Schnell 65°C"

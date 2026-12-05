@@ -1,9 +1,9 @@
-name: Kessel (beta)
+name: Kessel (Marco)
 version: "0.4.1-beta.1"
 slug: kessel_beta
-description: Pre-release builds of Kessel from the main branch. Expect rough edges.
-url: https://github.com/ediiiz/Kessel
-image: ghcr.io/ediiiz/kessel-{arch}
+description: Kessel mit deutschen Katalogen für Marcos Geräte (Fork von ediiiz/Kessel).
+url: https://github.com/AliceDmaus/Kessel
+image: ghcr.io/alicedmaus/kessel-{arch}
 arch:
   - amd64
   - aarch64
@@ -16,7 +16,7 @@ homeassistant: "2025.10.0"
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:washing-machine
-panel_title: Kessel (beta)
+panel_title: Kessel
 
 # Supervisor API access is used to discover the MQTT broker and to restart after a settings change.
 hassio_api: true

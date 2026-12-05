@@ -1,0 +1,102 @@
+# SIEMENS KG49NSBBF (SIEMENS FridgeFreezer) – deutsche Namen und Auswahl für Marcos HA.
+# Erzeugt von homeassistant/kessel/katalog_bauen.py, nicht von Hand ändern.
+
+[features."BSH.Common.Setting.PowerState"]
+label = "Status"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Status.DoorState"]
+label = "Tür"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Status.WiFiSignalStrength"]
+label = "WLAN Signalstärke"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Refrigeration.Common.Event.ApplianceError"]
+label = "Gerätefehler"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Refrigeration.Common.Event.Door.AlarmFreezer"]
+label = "Türalarm Gefrierschrank"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Refrigeration.Common.Event.Door.AlarmRefrigerator"]
+label = "Türalarm Kühlschank"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Refrigeration.Common.Event.Freezer.TemperatureAlarm"]
+label = "Temperaturalarm Gefrierschrank"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."Refrigeration.Common.Setting.EcoMode"]
+label = "Eco Modus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.Freezer.SetpointTemperature"]
+label = "Temperatur Gefrierschrank"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.Freezer.SuperMode"]
+label = "Super Modus Gefrierschrank"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.FreshMode"]
+label = "Frische-Modus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.Light.Internal.EnableTheaterMode"]
+label = "Innenbeleuchtung Theatermodus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.Light.Internal.Power"]
+label = "Innenbeleuchtung"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.Refrigerator.SetpointTemperature"]
+label = "Temperature Kühlschank"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.Refrigerator.SuperMode"]
+label = "Super Modus Kühlschrank"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Setting.SabbathMode"]
+label = "Sabbat-Modus"
+enabled_by_default = true
+entity_category = "config"
+
+[features."Refrigeration.Common.Setting.VacationMode"]
+label = "Urlaubsmodus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Status.Door.Freezer"]
+label = "Gefrierschranktür"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Status.Door.Refrigerator"]
+label = "Kühlschranktür"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."Refrigeration.Common.Status.Freezer.MemoryTemperature"]
+label = "Speichertemperatur Gefrierschrank"
+enabled_by_default = true
+entity_category = "primary"

@@ -1,0 +1,467 @@
+# BOSCH WNC254AS0 (BOSCH WasherDryer) – deutsche Namen und Auswahl für Marcos HA.
+# Erzeugt von homeassistant/kessel/katalog_bauen.py, nicht von Hand ändern.
+
+[features."BSH.Common.Command.AbortProgram"]
+label = "Abbrechen"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Command.PauseProgram"]
+label = "Pause"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Command.ResumeProgram"]
+label = "Fortsetzen"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Event.AquaStopOccured"]
+label = "AquaStop Aufgetreten"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Event.LowWaterPressure"]
+label = "Niedriger Wasserdruck"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Event.ProgramAborted"]
+label = "Programm abgebrochen"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Event.ProgramFinished"]
+label = "Programm beendet"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Option.Duration"]
+label = "Dauer"
+enabled_by_default = false
+
+[features."BSH.Common.Option.EnergyForecast"]
+label = "Energieverbrauch Schätzung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Option.EstimatedTotalProgramTime"]
+label = "Geschätzte Verbleibende Programmlaufzeit"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.FinishInRelative"]
+label = "Fertig in"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.ProgramProgress"]
+label = "Programmfortschritt"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.RemainingProgramTime"]
+label = "Verbleibende Programmlaufzeit"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Option.WaterForecast"]
+label = "Wasserverbrauch Schätzung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Setting.ChildLock"]
+label = "Kindersicherung"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Setting.PowerState"]
+label = "Status"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Status.DoorState"]
+label = "Tür"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Status.OperationState"]
+label = "Betriebszustand"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."BSH.Common.Status.Program.All.Count.Completed"]
+label = "Beendet-Zähler"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Status.Program.All.Count.Started"]
+label = "Startanzahl"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Status.ProgramRunDetail.EndTrigger"]
+label = "Programmende-Bedingung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."BSH.Common.Status.RemoteControlStartAllowed"]
+label = "Fernstart erlaubt"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Event.DoorLock.WaterLevelTooHigh"]
+label = "Wasserstand zu hoch"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Event.DoorNotLockable"]
+label = "Tür nicht verriegelbar"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Event.DoorNotUnlockable"]
+label = "Tür nicht entriegelbar"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Event.FatalErrorOccured"]
+label = "Schwerwiegender Fehler"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Event.FoamDetection"]
+label = "Schaumerkennung"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Event.SupplyPower.SupplyVoltageTooLow"]
+label = "Versorgungsspannung niedrig"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Option.LoadRecommendation"]
+label = "Beladungsempfehlung"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Common.Option.ProcessPhase"]
+label = "Prozessphase"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Common.Option.SilentMode"]
+label = "Ruhemodus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Common.Option.SpeedPerfect"]
+label = "SpeedPerfect"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Common.Setting.AutoPowerOff"]
+label = "Automatische Abschaltung"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.Brightness"]
+label = "Helligkeit"
+enabled_by_default = true
+entity_category = "config"
+
+[features."LaundryCare.Common.Setting.BrightnessLevel"]
+label = "Helligkeit"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.DoorLightRing.Active"]
+label = "Tür Ringlicht"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.DoorLightRing.ActiveMode"]
+label = "Tür Ringlicht Modus"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.DoorLightRing.Brightness"]
+label = "Tür Ringlicht Helligkeit"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.DoorLightRing.BrightnessLevel"]
+label = "Tür Ringlicht Helligkeit"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.DrumLight.Active"]
+label = "Trommellicht"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.EndSignal"]
+label = "Beendet-Ton"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.EndSignalVolume"]
+label = "Lautstärke Beendet-Ton"
+enabled_by_default = true
+entity_category = "config"
+
+[features."LaundryCare.Common.Setting.KeySignalVolume"]
+label = "Lautstärke Tastenton"
+enabled_by_default = true
+entity_category = "config"
+
+[features."LaundryCare.Common.Setting.Sound.Mute"]
+label = "Stummschaltung"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.Sound.Volume"]
+label = "Lautstärke Tastenton"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.SupplyPower.PowerRating"]
+label = "Netzversorgung"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Setting.TimeLight.Active"]
+label = "Zeit Licht"
+enabled_by_default = false
+
+[features."LaundryCare.Common.Status.Laundry.Reload"]
+label = "Nachlegemöglichkeit"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Event.DrumCleanReminder"]
+label = "Trommelreinigung empfohlen"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.IDos.IDosOpenTray"]
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.IDos1FillLevelPoor"]
+label = "i-DOS 1 niedrig"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.IDos2FillLevelPoor"]
+label = "i-DOS 2 niedrig"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.IDosUnitDefect"]
+label = "i-DOS Defekt"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.PumpError"]
+label = "Pumpenfehler"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.ReleaseRinseHoldPending"]
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.Spin.SpinAbort"]
+label = "Schleudern abgebrochen"
+enabled_by_default = true
+entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Option.IDos1Active"]
+label = "i-DOS Flüssigwaschmittel (Behälter 1)"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.IDos2Active"]
+label = "i-DOS Flüssigwaschmittel (Behälter 2)"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.IntensivePlus"]
+label = "Intensiv Plus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.LessIroning"]
+label = "Weniger Bügeln"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.MultipleSoak"]
+label = "Mehrfach-Einweichen"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.Prewash"]
+label = "Vorwäsche"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.RinseHold"]
+label = "Spülstopp"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.RinsePlus"]
+label = "Spülen Plus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.RinsePlus1"]
+label = "Spülen Plus 1"
+enabled_by_default = false
+
+[features."LaundryCare.Washer.Option.RinsePlus3"]
+label = "Spülen Plus 3"
+enabled_by_default = false
+
+[features."LaundryCare.Washer.Option.Soak"]
+label = "Einweichen"
+enabled_by_default = false
+
+[features."LaundryCare.Washer.Option.SpinSpeed"]
+label = "Schleudergeschwindigkeit"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.Stains"]
+label = "Flecken"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.Temperature"]
+label = "Waschtemperatur"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.WaterAndRinsePlus"]
+label = "Wasser und Spülen Plus"
+enabled_by_default = false
+
+[features."LaundryCare.Washer.Option.WaterAndRinsePlus1"]
+label = "Wasser und Spülen Plus 1"
+enabled_by_default = false
+
+[features."LaundryCare.Washer.Option.WaterPlus"]
+label = "Wasser Plus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Setting.IDos1BaseLevel"]
+label = "i-DOS Dosiervolumen: Waschmittel"
+enabled_by_default = true
+entity_category = "config"
+
+[features."LaundryCare.Washer.Setting.IDos2BaseLevel"]
+label = "i-DOS Dosiervolumen: Waschmittel oder Weichspüler"
+enabled_by_default = true
+entity_category = "config"
+
+[features."LaundryCare.Washer.Setting.IDos2Content"]
+label = "i-DOS 2 Content"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Status.Detergent.All.Consumed"]
+label = "Waschmittel gesamt"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Status.Detergent.Last.Consumed"]
+label = "Waschmittel letztes Programm"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Status.IDos1FillLevel"]
+label = "i-DOS 1 Fill Level"
+enabled_by_default = false
+
+[features."LaundryCare.Washer.Status.IDos2FillLevel"]
+label = "i-DOS 2 Fill Level"
+enabled_by_default = false
+
+[features."LaundryCare.Washer.Status.Softener.All.Consumed"]
+label = "Weichspüler gesamt"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.Washer.Status.Softener.Last.Consumed"]
+label = "Weichspüler letztes Programm"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.WasherDryer.Option.DryingTarget"]
+label = "Trockenziel"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.WasherDryer.Option.LowTemperatureHygiene"]
+label = "Niedrigtemperatur-Hygiene"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.WasherDryer.Option.ProgramMode"]
+label = "Programmmodus"
+enabled_by_default = true
+entity_category = "primary"
+
+[features."LaundryCare.WasherDryer.Option.WrinkleGuardBoost"]
+label = "Knitterschutz Boost"
+enabled_by_default = true
+entity_category = "primary"
+
+[programs."BSH.Common.Program.Favorite.001"]
+label = "Favorit 1"
+
+[programs."LaundryCare.WasherDryer.Program.Automatic30.Auto30.Auto30"]
+label = "Automatik Sanft"
+
+[programs."LaundryCare.WasherDryer.Program.Automatic4060.Auto40.Auto40"]
+label = "Automatik 40 °C"
+
+[programs."LaundryCare.WasherDryer.Program.Cotton.Cotton.Cotton"]
+label = "Baumwolle"
+
+[programs."LaundryCare.WasherDryer.Program.DelicatesSilk.DelicatesSilk.DelicatesSilk"]
+label = "Fein/Seide"
+
+[programs."LaundryCare.WasherDryer.Program.DrumCleanDry.DrumCare.DrumCare"]
+label = "Trommelreinigung & Trocknen"
+
+[programs."LaundryCare.WasherDryer.Program.EasyCare.HHSynthetics.HHSynthetics"]
+label = "Pflegeleicht"
+
+[programs."LaundryCare.WasherDryer.Program.FastWashDry.WD45.WD45"]
+label = "Waschen & Trocknen 45'"
+
+[programs."LaundryCare.WasherDryer.Program.HygieneDryLaundry.FastHygiene.FastHygiene"]
+label = "Fast Hygiene"
+
+[programs."LaundryCare.WasherDryer.Program.LabelEU19.LabelEU19.Eco4060"]
+label = "Eco 40-60"
+
+[programs."LaundryCare.WasherDryer.Program.LaundryWarming.LaundryWarming.LaundryWarming"]
+label = "Wäsche erwärmen"
+
+[programs."LaundryCare.WasherDryer.Program.Mix.HHMix.HHMix"]
+label = "Schnell/Mix"
+
+[programs."LaundryCare.WasherDryer.Program.MoistRemove.DrumDry.DrumDry"]
+label = "Feuchtigkeit entfernen"
+
+[programs."LaundryCare.WasherDryer.Program.RefreshWD.Refresh.Refresh"]
+label = "Auffrischen"
+
+[programs."LaundryCare.WasherDryer.Program.Rinse.Rinse.Rinse"]
+label = "Spülen"
+
+[programs."LaundryCare.WasherDryer.Program.ShirtsBlouses.ShirtsBlouses.ShirtsBlouses"]
+label = "Blusen/Hemden"
+
+[programs."LaundryCare.WasherDryer.Program.Spin.Spin.SpinDrain"]
+label = "Schleudern und Abpumpen"
+
+[programs."LaundryCare.WasherDryer.Program.SportFitness.SportFitness.SportFitness"]
+label = "Sportbekleidung"
+
+[programs."LaundryCare.WasherDryer.Program.Wool.Wool.Wool"]
+label = "Wolle"
