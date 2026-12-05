@@ -280,11 +280,17 @@ impl DeviceEntry {
                 // The appliance's live word on access and availability wins over its archive's.
                 let has_value =
                     shadow.is_some_and(|shadow| shadow.lock().get(u64::from(entry.uid)).is_some());
+                let revision = self.live.revision(entry.uid);
                 let entity = self
                     .model
                     .entity(entry.uid)
                     .map(|entity| self.live.overlay(entity))
+                    .map(|entity| current_access(entity, revision))
                     .map(|entity| programme_access(entity, selected, has_value));
+                let options = entity.as_deref().map_or_else(
+                    || entry.options.clone(),
+                    |entity| allowed_members(&self.model, entity, revision, &entry.options),
+                );
                 // A keyless entity has nothing to look a name up by, so it falls back to its uid
                 // path (`hc_core::mapping::relative_key`) rather than a blank.
                 let label = entry.key.as_deref().map_or_else(
@@ -323,7 +329,7 @@ impl DeviceEntry {
                             .get(u64::from(entry.uid))
                             .map(|held| rendered_value(&self.model, entry.uid, held.value()))
                     }),
-                    options: entry.options.clone(),
+                    options,
                     label: label.text,
                     label_source: LabelOrigin::from(label.source),
                     description: label.description,
@@ -358,7 +364,10 @@ fn programme_access<'e>(
 ) -> std::borrow::Cow<'e, hc_profile::Entity> {
     let writable =
         |access: Option<&hc_profile::Access>| access.is_some_and(hc_profile::Access::is_writable);
-    if !has_value || entity.available != Some(true) || writable(entity.access.as_ref()) {
+    // Only where the appliance said nothing: an explicit `read` (an option a programme fixes, like
+    // the spin speed of an automatic programme) stands.
+    let unspecified = matches!(entity.access, None | Some(hc_profile::Access::None));
+    if !has_value || entity.available != Some(true) || !unspecified {
         return entity;
     }
     let declared = selected.and_then(|program| {
@@ -374,6 +383,60 @@ fn programme_access<'e>(
             std::borrow::Cow::Owned(patched)
         }
         _ => entity,
+    }
+}
+
+/// The access the appliance reported last, even where [`hc_core::mapping::LiveDescriptions::overlay`]
+/// keeps an option writable for Home Assistant's sake: a washer-dryer reports its programme mode
+/// `read` in a programme that cannot dry, and the operator must not be offered it there.
+fn current_access<'e>(
+    entity: std::borrow::Cow<'e, hc_profile::Entity>,
+    revision: Option<&hc_proto::DescriptionUpdate>,
+) -> std::borrow::Cow<'e, hc_profile::Entity> {
+    let Some(access) = revision.and_then(|revision| revision.access.as_deref()) else {
+        return entity;
+    };
+    let access = hc_profile::Access::parse(access);
+    if entity.access.as_ref() == Some(&access) {
+        return entity;
+    }
+    let mut patched = entity.into_owned();
+    patched.access = Some(access);
+    std::borrow::Cow::Owned(patched)
+}
+
+/// An enumeration's members inside the range the appliance reported for the selected programme
+/// (`min`/`max` are member values): a spin speed that stops at 1400 rpm in one programme.
+fn allowed_members(
+    model: &hc_profile::EntityModel,
+    entity: &hc_profile::Entity,
+    revision: Option<&hc_proto::DescriptionUpdate>,
+    options: &[String],
+) -> Vec<String> {
+    let (Some(revision), Some(enum_type)) = (revision, model.enum_type_of(entity)) else {
+        return options.to_vec();
+    };
+    if revision.min.is_none() && revision.max.is_none() {
+        return options.to_vec();
+    }
+    let low = revision.min.unwrap_or(i64::MIN);
+    let high = revision.max.unwrap_or(i64::MAX);
+    let allowed: Vec<String> = options
+        .iter()
+        .filter(|name| {
+            enum_type
+                .members
+                .iter()
+                .find(|(_, member)| member == name)
+                .is_none_or(|(value, _)| (low..=high).contains(value))
+        })
+        .cloned()
+        .collect();
+    // A range that matches nothing describes another enumeration; keep what was declared.
+    if allowed.is_empty() {
+        options.to_vec()
+    } else {
+        allowed
     }
 }
 

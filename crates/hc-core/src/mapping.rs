@@ -849,6 +849,13 @@ impl LiveDescriptions {
         changed
     }
 
+    /// The appliance's latest word on one uid, verbatim: what [`Self::overlay`] smooths over for
+    /// a stable Home Assistant entity, for a caller that wants what the appliance accepts right now.
+    #[must_use]
+    pub fn revision(&self, uid: u16) -> Option<&hc_proto::DescriptionUpdate> {
+        self.by_uid.get(&uid)
+    }
+
     /// The entity as the appliance describes it now: the archive's, with any revision applied.
     /// Borrowed when nothing applies.
     ///
