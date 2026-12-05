@@ -1,0 +1,154 @@
+/**
+ * What an operator changes on the appliance itself, arranged the way the Home Connect app does:
+ * power, the selected programme's options (choices, steps, on/off), the start or end time, and
+ * setpoints such as a fridge's temperatures. Pure functions over the entity list;
+ * `ApplianceControls.svelte` renders them.
+ *
+ * Everything follows what the appliance says *now*: an option the selected programme does not use
+ * is reported unavailable or read-only and is left out rather than offered and refused.
+ */
+import type { EntityDescriptor } from './api-types';
+import { t } from './i18n.svelte';
+import type { MessageKey } from './i18n/en';
+
+/** The member that switches the appliance off, in the order appliances usually declare them. */
+const OFF_MEMBERS = ['Off', 'Standby', 'MainsOff'] as const;
+
+export interface PowerControl {
+  readonly entity: EntityDescriptor;
+  readonly on: boolean;
+  /** The member a press sends: `On` while off, the appliance's own off word while on. */
+  readonly next: string;
+}
+
+function byKey(
+  entities: readonly EntityDescriptor[],
+  suffix: string,
+): EntityDescriptor | undefined {
+  return entities.find((entity) => entity.feature_key?.endsWith(suffix) === true);
+}
+
+/** The power switch, when the appliance has a writable one with an `On` and an off member. */
+export function powerControl(entities: readonly EntityDescriptor[]): PowerControl | null {
+  const entity = byKey(entities, 'Setting.PowerState');
+  if (entity === undefined || !entity.writable || !entity.options.includes('On')) {
+    return null;
+  }
+  const off = OFF_MEMBERS.find((member) => entity.options.includes(member));
+  if (off === undefined) {
+    return null;
+  }
+  const on = entity.value === 'On';
+  return { entity, on, next: on ? off : 'On' };
+}
+
+function isBooleanValue(value: string | null): boolean {
+  return value === 'true' || value === 'false';
+}
+
+/** Writable now: offered by the appliance and accepting writes. */
+function changeable(entity: EntityDescriptor): boolean {
+  return entity.available && entity.writable && entity.access === 'readWrite';
+}
+
+/** Steps shown first, in this order; the rest of the steps are "more". */
+const LEADING_STEPS = ['Option.Temperature', 'Option.SpinSpeed'];
+
+export interface ProgrammeOptions {
+  /** Two or three members, shown side by side (`Washing` / `WashingAndDrying` / `Drying`). */
+  readonly choices: EntityDescriptor[];
+  /** Temperature and spin speed: many ordered members, stepped with − and +. */
+  readonly steps: EntityDescriptor[];
+  /** On/off options, one button each. */
+  readonly toggles: EntityDescriptor[];
+  /** Every other many-member option, stepped like `steps` under "More". */
+  readonly more: EntityDescriptor[];
+}
+
+/** The selected programme's options an operator can change now, sorted by name in each group. */
+export function programmeOptions(entities: readonly EntityDescriptor[]): ProgrammeOptions {
+  const options = entities
+    .filter((entity) => entity.feature_key?.includes('.Option.') === true && changeable(entity))
+    .toSorted((a, b) => a.label.localeCompare(b.label));
+  const leading = (entity: EntityDescriptor) =>
+    LEADING_STEPS.some((suffix) => entity.feature_key?.endsWith(suffix) === true);
+  const many = options.filter((entity) => entity.options.length > 3);
+  return {
+    choices: options.filter((entity) => entity.options.length >= 2 && entity.options.length <= 3),
+    steps: LEADING_STEPS.flatMap((suffix) =>
+      many.filter((entity) => entity.feature_key?.endsWith(suffix) === true),
+    ),
+    toggles: options.filter(
+      (entity) => entity.options.length === 0 && isBooleanValue(entity.value),
+    ),
+    more: many.filter((entity) => !leading(entity)),
+  };
+}
+
+/** The member one step down (`-1`) or up (`+1`) from the current one, or `null` at the end. */
+export function stepMember(entity: EntityDescriptor, direction: -1 | 1): string | null {
+  const at = entity.value === null ? -1 : entity.options.indexOf(entity.value);
+  const next = at + direction;
+  return at === -1 || next < 0 || next >= entity.options.length
+    ? null
+    : (entity.options[next] ?? null);
+}
+
+/** A number one step down or up, inside its bounds; `null` when that leaves them. */
+export function stepNumber(
+  entity: EntityDescriptor,
+  direction: -1 | 1,
+  fallbackStep = 1,
+): string | null {
+  const current = Number(entity.value);
+  if (entity.value === null || !Number.isFinite(current)) return null;
+  const next = current + direction * (entity.step ?? fallbackStep);
+  if ((entity.min !== null && next < entity.min) || (entity.max !== null && next > entity.max)) {
+    return null;
+  }
+  return String(next);
+}
+
+export interface TimeControl {
+  readonly entity: EntityDescriptor;
+  /** `start`: a delayed start (`StartInRelative`); `end`: when it should finish (`FinishInRelative`). */
+  readonly kind: 'start' | 'end';
+}
+
+/** The start or end time a programme can be shifted by, when the appliance offers one now. */
+export function timeControl(entities: readonly EntityDescriptor[]): TimeControl | null {
+  const end = byKey(entities, 'Option.FinishInRelative');
+  if (end !== undefined && changeable(end)) return { entity: end, kind: 'end' };
+  const start = byKey(entities, 'Option.StartInRelative');
+  if (start !== undefined && changeable(start)) return { entity: start, kind: 'start' };
+  return null;
+}
+
+/** Writable temperature setpoints, such as a fridge's and a freezer's. */
+export function setpoints(entities: readonly EntityDescriptor[]): EntityDescriptor[] {
+  return entities.filter(
+    (entity) =>
+      entity.feature_key?.endsWith('SetpointTemperature') === true &&
+      entity.writable &&
+      entity.options.length === 0,
+  );
+}
+
+/** The recommended load in kilograms, when the appliance reports one. */
+export function loadRecommendation(entities: readonly EntityDescriptor[]): number | null {
+  const grams = Number(byKey(entities, 'Option.LoadRecommendation')?.value);
+  return Number.isFinite(grams) && grams > 0 ? grams / 1000 : null;
+}
+
+/** Whether the appliance refuses a start from here until remote start is switched on at it. */
+export function remoteStartBlocked(entities: readonly EntityDescriptor[]): boolean {
+  return byKey(entities, 'Status.RemoteControlStartAllowed')?.value === 'false';
+}
+
+/** The appliance controls' own words, for the controls component (`controls.*` keys only). */
+export function controlText(
+  key: Extract<MessageKey, `controls.${string}`>,
+  params?: Record<string, string | number>,
+): string {
+  return t(key, params);
+}

@@ -211,7 +211,11 @@ impl DeviceEntry {
             .entries()
             .iter()
             .map(|entry| {
-                let entity = self.model.entity(entry.uid);
+                // The appliance's live word on access and availability wins over its archive's.
+                let entity = self
+                    .model
+                    .entity(entry.uid)
+                    .map(|entity| self.live.overlay(entity));
                 // A keyless entity has nothing to look a name up by, so it falls back to its uid
                 // path (`hc_core::mapping::relative_key`) rather than a blank.
                 let label = entry.key.as_deref().map_or_else(
@@ -238,6 +242,7 @@ impl DeviceEntry {
                         .or(entry.command_topic.as_deref())
                         .map(strip_suffix_segment),
                     access: entity
+                        .as_deref()
                         .and_then(|entity| entity.access.as_ref())
                         .map(access_label),
                     writable: entry.command_topic.is_some(),
@@ -254,6 +259,14 @@ impl DeviceEntry {
                     label_source: LabelOrigin::from(label.source),
                     description: label.description,
                     option_labels,
+                    min: numeric_bound(entity.as_deref(), |range| range.min),
+                    max: numeric_bound(entity.as_deref(), |range| range.max),
+                    step: numeric_bound(entity.as_deref(), |range| range.step),
+                    unit: entry.unit.map(str::to_owned),
+                    available: entity
+                        .as_deref()
+                        .and_then(|entity| entity.available)
+                        .unwrap_or(true),
                     prominent: {
                         let presented = hc_core::presentation::present(entry, &naming);
                         presented.enabled_by_default && presented.entity_category.is_none()
@@ -261,6 +274,17 @@ impl DeviceEntry {
                 }
             })
             .collect()
+    }
+}
+
+/// One of a numeric entity's bounds, or `None` for anything else.
+fn numeric_bound(
+    entity: Option<&hc_profile::Entity>,
+    bound: impl Fn(&hc_profile::NumericRange) -> Option<i64>,
+) -> Option<i64> {
+    match &entity?.value_type {
+        hc_profile::ValueType::Numeric(range) => bound(range),
+        _ => None,
     }
 }
 

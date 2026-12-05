@@ -36,7 +36,7 @@
   import ProgramList from '$lib/components/ProgramList.svelte';
   import ProgrammeCard from '$lib/components/ProgrammeCard.svelte';
   import { programmeWriter } from '$lib/programme';
-  import QuickActions from '$lib/components/QuickActions.svelte';
+  import ApplianceControls from '$lib/components/ApplianceControls.svelte';
   import SessionControl from '$lib/components/SessionControl.svelte';
   import { APP_NAME } from '$lib/index.js';
   import { isHeating, roleHue } from '$lib/appliance';
@@ -236,7 +236,7 @@
 
           {#if device !== null && device.ever_writable}
             <SessionControl {api} />
-            <QuickActions {entities} {slug} role={device.role} {write} index={3} />
+            <ApplianceControls {entities} {slug} role={device.role} {write} index={3} />
           {/if}
 
           <EntityOverview {entities} {programs} exclude={PROGRAMME_KEYS} index={4} />

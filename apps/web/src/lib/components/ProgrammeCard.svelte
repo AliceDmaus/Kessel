@@ -14,7 +14,13 @@
   import { CircleStop, Play, Timer } from '$lib/icons';
   import { isHeating } from '$lib/appliance';
   import * as Select from '$lib/components/ui/select';
-  import { ACTIVE_PROGRAM, NO_PROGRAMME, SELECTED_PROGRAM, programmeRuns } from '$lib/programme';
+  import {
+    ACTIVE_PROGRAM,
+    NO_PROGRAMME,
+    SELECTED_PROGRAM,
+    offeredProgrammes,
+    programmeRuns,
+  } from '$lib/programme';
   import { displayValue, programFor, progressPercent } from '$lib/value';
   import { enter, flash } from '$lib/motion';
   import { WriteGate, type ProposedWrite, type Writer } from '$lib/write.svelte';
@@ -61,7 +67,12 @@
   );
 
   /** The programmes this profile names by key: the only ones a write can address. */
-  const named = $derived(programs.filter((program) => program.feature_key !== null));
+  const named = $derived(
+    offeredProgrammes(
+      programs.filter((program) => program.feature_key !== null),
+      entities,
+    ),
+  );
   /** The selected programme, when the appliance reports one this profile names by key. */
   const current = $derived(
     named.find((program) => program === programFor(selected?.value ?? null, programs)) ?? null,

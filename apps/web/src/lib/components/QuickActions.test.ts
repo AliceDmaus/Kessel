@@ -39,6 +39,11 @@ function entity(overrides: Partial<EntityDescriptor> = {}): EntityDescriptor {
     label: 'Power',
     label_source: 'prefix',
     prominent: true,
+    available: true,
+    min: null,
+    max: null,
+    step: null,
+    unit: null,
     description: null,
     option_labels: {},
     value: 'Off',
@@ -130,6 +135,11 @@ describe('quick_actions_show_only_prominent_features', () => {
         options: ['24Hours', '12Hours'],
         value: '24Hours',
         prominent: false,
+        available: true,
+        min: null,
+        max: null,
+        step: null,
+        unit: null,
       }),
     ]);
     expect(view.queryAll('quick-action')).toHaveLength(1);
