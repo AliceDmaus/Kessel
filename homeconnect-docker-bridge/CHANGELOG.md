@@ -1,7 +1,9 @@
-# 0.4.1-beta.15
+# 0.4.1-beta.16
 
-Pre-release built from `b909241`. Changes since the first commit:
+Pre-release built from `e727b1e`. Changes since the first commit:
 
+- feat(web): bei laufendem Programm alles gesperrt außer Stopp und Pause/Fortsetzen
+- fix(web): Vorlage startet nicht ins Leere – gesperrt bei Fernstart aus oder offener Tür, mit Hinweis
 - fix(web): Auswahlmenüs auf den verfügbaren Platz begrenzt und scrollbar
 - fix(web): Verbrauchs-Einstellungen unter statt über dem Formular, gleiche Optik
 - feat: Verbrauchs-Einstellungen mit Auswahl, fester Preis, Umgebungsvariablen HCDB_*
