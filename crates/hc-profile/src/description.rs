@@ -274,6 +274,7 @@ impl Walker {
             available: attr_bool(element, b"available"),
             execution: attr(element, b"execution"),
             group: self.parent(),
+            position: self.programs.len(),
             options: Vec::new(),
         });
         if self_closing {

@@ -9,7 +9,7 @@ import {
   stepMember,
   stepNumber,
 } from './controls';
-import { offeredProgrammes } from './programme';
+import { offeredProgrammes, programmeSections } from './programme';
 
 function entity(overrides: Partial<EntityDescriptor>): EntityDescriptor {
   return {
@@ -191,5 +191,29 @@ describe('switched options', () => {
     });
     expect(modes([childLock])).toEqual([]);
     expect(settingSwitches([childLock, sabbath]).map((one) => one.label)).toEqual(['Child lock']);
+  });
+});
+
+describe('programmeSections', () => {
+  it('keeps the appliance order and cuts it into runs of one group', () => {
+    const list = [
+      { uid: 1, group: 'Favourites' },
+      { uid: 2, group: 'Regular' },
+      { uid: 3, group: 'Regular' },
+      { uid: 4, group: 'From the app' },
+    ];
+    expect(
+      programmeSections(list).map((section) => [
+        section.group,
+        section.programmes.map((p) => p.uid),
+      ]),
+    ).toEqual([
+      ['Favourites', [1]],
+      ['Regular', [2, 3]],
+      ['From the app', [4]],
+    ]);
+    expect(programmeSections([{ uid: 9, group: null }])).toEqual([
+      { group: null, programmes: [{ uid: 9, group: null }] },
+    ]);
   });
 });

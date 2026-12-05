@@ -1012,6 +1012,15 @@ label = "Knitterschutz Boost"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.ProgramGroup.Favorites"]
+label = "Favoriten"
+
+[features."LaundryCare.Common.ProgramGroup.AdditionalHCPrograms"]
+label = "Weitere Programme (App)"
+
+[features."LaundryCare.Common.ProgramGroup.Regular"]
+label = "Programme"
+
 [programs."BSH.Common.Program.Favorite.001"]
 label = "Favorit 1"
 

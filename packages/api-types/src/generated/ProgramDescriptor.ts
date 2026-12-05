@@ -35,4 +35,10 @@ description: string | null,
  *
  * Sent unchanged, for the operator to read; Kessel does not gate a start on it.
  */
-execution: string | null, };
+execution: string | null, 
+/**
+ * The name of the programme group it belongs to (`Favourites`, `Additional programmes`), or
+ * `null` directly under the appliance's root group. Programmes arrive in the appliance's own
+ * order, so a group's members are contiguous only where the appliance declares them so.
+ */
+group: string | null, };

@@ -20,6 +20,7 @@
     SELECTED_PROGRAM,
     offeredProgrammes,
     programmeRuns,
+    programmeSections,
   } from '$lib/programme';
   import { displayValue, programFor, progressPercent } from '$lib/value';
   import { enter, flash } from '$lib/motion';
@@ -82,6 +83,8 @@
       entities,
     ),
   );
+  /** The choices cut into the appliance's programme groups, in its own order. */
+  const sections = $derived(programmeSections(named));
   /** The selected programme, when the appliance reports one this profile names by key. */
   const current = $derived(
     named.find((program) => program === programFor(selected?.value ?? null, programs)) ?? null,
@@ -155,13 +158,18 @@
               {current?.label ?? t('programme.choose')}
             </Select.Trigger>
             <Select.Content>
-              <Select.Group>
-                {#each named as program (program.uid)}
-                  <Select.Item value={program.feature_key ?? ''} label={program.label}>
-                    {program.label}
-                  </Select.Item>
-                {/each}
-              </Select.Group>
+              {#each sections as section, index (index)}
+                <Select.Group>
+                  {#if sections.length > 1 && section.group !== null}
+                    <Select.GroupHeading>{section.group}</Select.GroupHeading>
+                  {/if}
+                  {#each section.programmes as program (program.uid)}
+                    <Select.Item value={program.feature_key ?? ''} label={program.label}>
+                      {program.label}
+                    </Select.Item>
+                  {/each}
+                </Select.Group>
+              {/each}
             </Select.Content>
           </Select.Root>
         {/if}

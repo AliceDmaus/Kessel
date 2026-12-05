@@ -33,6 +33,7 @@ const ECO: ProgramDescriptor = {
   label_source: 'prefix',
   description: null,
   execution: 'selectAndStart',
+  group: null,
 };
 
 describe('the_overview_names_the_selected_programme', () => {

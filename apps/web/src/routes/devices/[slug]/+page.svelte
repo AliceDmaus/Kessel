@@ -33,9 +33,8 @@
   import DeviceHeader from '$lib/components/DeviceHeader.svelte';
   import EntityOverview from '$lib/components/EntityOverview.svelte';
   import FeatureSheet from '$lib/components/FeatureSheet.svelte';
-  import ProgramList from '$lib/components/ProgramList.svelte';
   import ProgrammeCard from '$lib/components/ProgrammeCard.svelte';
-  import { offeredProgrammes, programmeWriter } from '$lib/programme';
+  import { programmeWriter } from '$lib/programme';
   import ApplianceControls from '$lib/components/ApplianceControls.svelte';
   import SessionControl from '$lib/components/SessionControl.svelte';
   import { APP_NAME } from '$lib/index.js';
@@ -253,8 +252,6 @@
               : PROGRAMME_KEYS}
             index={4}
           />
-
-          <ProgramList programs={offeredProgrammes(programs, entities)} index={5} />
 
           <div in:enter|global={{ index: 6 }}>
             <button

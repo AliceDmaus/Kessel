@@ -39,7 +39,6 @@ export { default as House } from '@lucide/svelte/icons/house';
 export { default as Info } from '@lucide/svelte/icons/info';
 export { default as KeyRound } from '@lucide/svelte/icons/key-round';
 export { default as Lightbulb } from '@lucide/svelte/icons/lightbulb';
-export { default as ListOrdered } from '@lucide/svelte/icons/list-ordered';
 export { default as LoaderCircle } from '@lucide/svelte/icons/loader-circle';
 export { default as Lock } from '@lucide/svelte/icons/lock';
 export { default as LogIn } from '@lucide/svelte/icons/log-in';

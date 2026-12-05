@@ -170,9 +170,15 @@ impl DeviceEntry {
     pub fn program_descriptors(&self) -> Vec<ProgramDescriptor> {
         let identity = self.profile.identity();
         let names = labels::embedded().for_device(&identity.brand, &identity.vib);
-        self.mapping
-            .programs()
-            .iter()
+        let mut programs: Vec<_> = self.mapping.programs().iter().collect();
+        // The appliance's own order: the one on its selector.
+        programs.sort_by_key(|program| {
+            self.model
+                .program(program.uid)
+                .map_or(usize::MAX, |declared| declared.position)
+        });
+        programs
+            .into_iter()
             .map(|program| {
                 // An unnamed programme is still listed and still called something. The fallback
                 // spelling comes from `hc_core::presentation` so Home Assistant uses the same one.
@@ -193,9 +199,18 @@ impl DeviceEntry {
                     // The appliance's own word, passed through; `start` is gated on it, so it is not
                     // reduced to a boolean.
                     execution: program.execution.clone(),
+                    group: self.program_group(program.uid, &names),
                 }
             })
             .collect()
+    }
+
+    /// The display name of the group a programme sits in; `None` under the root group.
+    fn program_group(&self, uid: u16, names: &labels::DeviceLabels<'_>) -> Option<String> {
+        let group = self.model.entity(self.model.program(uid)?.group?)?;
+        // The root group holds everything; naming it would put one header over the whole list.
+        group.parent?;
+        group.key.as_deref().map(|key| names.feature(key).text)
     }
 
     /// The programme the appliance has selected now, from the shadow's `Root.SelectedProgram`.

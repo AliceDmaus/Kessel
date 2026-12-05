@@ -400,6 +400,9 @@ pub struct Program {
     pub execution: Option<String>,
     /// The `uid` of the enclosing `<programGroup>`.
     pub group: Option<u16>,
+    /// Where the description declares it among the programmes, from 0. Appliances list them in the
+    /// order of their own selector (a washer's dial, a dishwasher's buttons); the uid order is not.
+    pub position: usize,
     /// The options this program accepts, in declaration order.
     pub options: Vec<ProgramOption>,
 }

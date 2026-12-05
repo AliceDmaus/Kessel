@@ -1005,3 +1005,24 @@ fn access_words_parse_in_either_spelling() {
         assert_eq!(Access::parse(wire), access, "{wire}");
     }
 }
+
+// ---------------------------------------------------------------------------------------------
+// Programme order: the description's own, which is the appliance's selector order.
+// ---------------------------------------------------------------------------------------------
+
+#[test]
+fn programmes_carry_their_declaration_order() {
+    let profile = fixture_profile("dishwasher-tls.zip");
+    let model = profile.model();
+    let mut positions: Vec<usize> = model
+        .programs()
+        .values()
+        .map(|program| program.position)
+        .collect();
+    positions.sort_unstable();
+    assert_eq!(
+        positions,
+        (0..model.programs().len()).collect::<Vec<_>>(),
+        "every programme has a distinct position, counted from 0 in declaration order"
+    );
+}

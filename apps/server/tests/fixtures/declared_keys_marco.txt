@@ -37,6 +37,7 @@ BSH.Common.Option.SmartEnergyService.SmartStartEnabled
 BSH.Common.Option.StartInRelative
 BSH.Common.Option.WaterForecast
 BSH.Common.Program.Favorite.001
+BSH.Common.ProgramGroup.Favorites
 BSH.Common.Root.ActiveProgram
 BSH.Common.Root.SelectedProgram
 BSH.Common.Setting.AllowBackendConnection
@@ -131,6 +132,8 @@ LaundryCare.Common.Option.LoadRecommendation
 LaundryCare.Common.Option.ProcessPhase
 LaundryCare.Common.Option.SilentMode
 LaundryCare.Common.Option.SpeedPerfect
+LaundryCare.Common.ProgramGroup.AdditionalHCPrograms
+LaundryCare.Common.ProgramGroup.Regular
 LaundryCare.Common.Setting.AutoPowerOff
 LaundryCare.Common.Setting.Brightness
 LaundryCare.Common.Setting.BrightnessLevel

@@ -76,3 +76,29 @@ export function offeredProgrammes<P extends { feature_key: string | null }>(
       : functionality.value === 'Program';
   });
 }
+
+export interface ProgrammeSection<P> {
+  /** The group's name, or `null` for programmes directly under the appliance. */
+  readonly group: string | null;
+  readonly programmes: P[];
+}
+
+/**
+ * Programmes in the appliance's order, cut into runs of the same group: `Favourites`, then the
+ * regular ones, then those offered only from the app. The order is kept as it arrives; consecutive
+ * programmes of one group share a section.
+ */
+export function programmeSections<P extends { group: string | null }>(
+  programs: readonly P[],
+): ProgrammeSection<P>[] {
+  const sections: { group: string | null; programmes: P[] }[] = [];
+  for (const program of programs) {
+    const last = sections.at(-1);
+    if (last !== undefined && last.group === program.group) {
+      last.programmes.push(program);
+    } else {
+      sections.push({ group: program.group, programmes: [program] });
+    }
+  }
+  return sections;
+}

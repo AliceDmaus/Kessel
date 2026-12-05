@@ -73,6 +73,7 @@ function programme(uid: number, key: string, label: string): ProgramDescriptor {
     label_source: 'prefix',
     description: null,
     execution: null,
+    group: null,
   };
 }
 
