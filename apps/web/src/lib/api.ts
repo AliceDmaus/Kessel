@@ -28,6 +28,8 @@ import type {
   StartProgramRequest,
   WriteOutcome,
   Preset,
+  Run,
+  ConsumptionSettings,
   WriteRequest,
 } from '$lib/api-types';
 import {
@@ -43,6 +45,7 @@ import {
 } from '$lib/api-http';
 import { onboardingRoutes } from '$lib/api-onboarding';
 import { presetRoutes } from '$lib/api-presets';
+import { consumptionRoutes } from '$lib/api-consumption';
 import { sessionRoutes } from '$lib/api-session';
 
 // Re-exported so components and tests import from `$lib/api` alone.
@@ -119,6 +122,12 @@ export interface ApiClient {
   deletePreset(slug: string, id: string): Promise<void>;
   /** Starts a preset's programme with its options; the appliance's answer is the outcome. */
   startPreset(slug: string, id: string): Promise<WriteOutcome>;
+  /** The appliance's recorded runs, newest first. */
+  runs(slug: string): Promise<Run[]>;
+  /** Which Home Assistant meter belongs to which appliance, and where the price is. */
+  consumption(): Promise<ConsumptionSettings>;
+  /** Replaces the meters and the price entity. */
+  saveConsumption(settings: ConsumptionSettings): Promise<ConsumptionSettings>;
   /** The stored configuration. Never carries the broker password — see `ConfigView`. */
   config(): Promise<ConfigView>;
   /**
@@ -251,6 +260,7 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
     ...onboardingRoutes(doFetch, authHeaders),
     ...deviceRoutes(doFetch, authHeaders),
     ...presetRoutes(doFetch, authHeaders),
+    ...consumptionRoutes(doFetch, authHeaders),
     ...configRoute(doFetch, authHeaders),
     ...sessionRoutes(doFetch),
   };

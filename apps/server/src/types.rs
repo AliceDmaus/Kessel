@@ -227,6 +227,38 @@ pub struct Preset {
     pub options: BTreeMap<String, String>,
 }
 
+/// Where consumption is read from in Home Assistant (see `crate::runs`).
+#[derive(Debug, Clone, Default, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct ConsumptionSettings {
+    /// The entity holding the price per kWh (`input_number.price_per_kwh`), if any.
+    #[serde(default)]
+    pub price_entity: Option<String>,
+    /// Appliance slug → its energy meter (`sensor.washer_plug_energy`, kWh or Wh).
+    #[serde(default)]
+    pub meters: BTreeMap<String, String>,
+}
+
+/// One programme run of an appliance, as the history lists it.
+#[derive(Debug, Clone, PartialEq, Serialize, Deserialize, TS)]
+pub struct Run {
+    /// When it started, milliseconds since the Unix epoch.
+    pub started_ms: u64,
+    /// When it ended.
+    pub ended_ms: u64,
+    /// The programme's key, when the appliance reported it.
+    pub program: Option<String>,
+    /// `true` when it finished, `false` when it was aborted.
+    pub finished: bool,
+    /// Energy from the meter, start to end, in kWh.
+    pub energy_kwh: Option<f64>,
+    /// `energy_kwh` times the price.
+    pub cost: Option<f64>,
+    /// Detergent a washer dosed, in ml.
+    pub detergent_ml: Option<f64>,
+    /// Softener a washer dosed, in ml.
+    pub softener_ml: Option<f64>,
+}
+
 /// `POST /api/devices/{slug}/presets`: save what the appliance holds now under `name`.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
 pub struct PresetRequest {
@@ -732,6 +764,7 @@ pub fn export_api_types(dir: &Path) -> Result<Vec<String>, ExportError> {
         crate::config::ConfigView,
         CommitRequest,
         ConnectionTest,
+        ConsumptionSettings,
         DeviceConnectionState,
         DeviceSummary,
         EntityDescriptor,
@@ -747,6 +780,7 @@ pub fn export_api_types(dir: &Path) -> Result<Vec<String>, ExportError> {
         ProfilePreview,
         ProgramDescriptor,
         RestartOutcome,
+        Run,
         SessionView,
         SseEventKind,
         StartProgramRequest,

@@ -55,4 +55,20 @@ export const enControls = {
   'presets.refused': 'Not started: {reason}',
   'presets.delete': 'Delete {name}',
   'presets.confirmDelete': 'Delete?',
+  'runs.title': 'History',
+  'runs.empty': 'No runs recorded yet. They appear here when a programme ends.',
+  'runs.noMeter':
+    'No energy meter assigned: set one under Settings → Consumption to see kWh and cost.',
+  'runs.month': 'This month: {runs} runs',
+  'runs.aborted': 'aborted',
+  'runs.detergent': 'Detergent {ml} ml',
+  'runs.softener': 'Softener {ml} ml',
+  'runs.unknownProgramme': 'Programme',
+  'runs.settingsTitle': 'Consumption',
+  'runs.settingsHint':
+    "Each appliance's energy meter in Home Assistant (a metering plug's energy sensor, kWh or Wh) and the entity with the price per kWh. Every run then shows its energy and cost.",
+  'runs.priceEntity': 'Price per kWh (entity)',
+  'runs.meterFor': 'Energy meter: {name}',
+  'runs.save': 'Save',
+  'runs.settingsSaved': 'Saved. Applies from the next run.',
 } as const;

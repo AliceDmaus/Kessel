@@ -639,7 +639,7 @@ impl ValueEvents<'_> {
 }
 
 /// The trace target value events carry. Distinct from the supervisor's so a reader can filter them.
-const VALUE_TARGET: &str = "kessel::values";
+pub const VALUE_TARGET: &str = "kessel::values";
 
 impl hc_transport::NotificationSink for DecodingSink<'_> {
     fn accept(&mut self, notifications: &[hc_proto::IncomingMessage]) {

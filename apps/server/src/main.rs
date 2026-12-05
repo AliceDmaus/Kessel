@@ -101,6 +101,8 @@ async fn main() -> anyhow::Result<()> {
     // and reconciles every NOTIFY into the device's shadow. Devices onboarded later get their task
     // at onboarding time.
     let device_tasks = live_transport::spawn_device_tasks(&state, mqtt.as_ref());
+    // Consumption per run: follows every appliance's operation state, never writes to one.
+    let _tracker = server::runs::spawn_tracker(state.clone());
 
     // Cloned: shutdown is signalled through this same state after the router has taken its copy.
     let app = api::app(state.clone());

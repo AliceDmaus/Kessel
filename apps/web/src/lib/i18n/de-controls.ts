@@ -58,4 +58,20 @@ export const deControls = {
   'presets.refused': 'Nicht gestartet: {reason}',
   'presets.delete': '{name} löschen',
   'presets.confirmDelete': 'Löschen?',
+  'runs.title': 'Verlauf',
+  'runs.empty': 'Noch keine Läufe aufgezeichnet. Sie erscheinen hier, sobald ein Programm endet.',
+  'runs.noMeter':
+    'Kein Energiezähler zugeordnet: unter Einstellungen → Verbrauch festlegen, dann gibt es kWh und Kosten.',
+  'runs.month': 'Dieser Monat: {runs} Läufe',
+  'runs.aborted': 'abgebrochen',
+  'runs.detergent': 'Waschmittel {ml} ml',
+  'runs.softener': 'Weichspüler {ml} ml',
+  'runs.unknownProgramme': 'Programm',
+  'runs.settingsTitle': 'Verbrauch',
+  'runs.settingsHint':
+    'Der Energiezähler jedes Geräts in Home Assistant (Energie-Sensor einer Mess-Steckdose, kWh oder Wh) und die Entität mit dem Preis pro kWh. Dann zeigt jeder Lauf Energie und Kosten.',
+  'runs.priceEntity': 'Preis pro kWh (Entität)',
+  'runs.meterFor': 'Energiezähler: {name}',
+  'runs.save': 'Speichern',
+  'runs.settingsSaved': 'Gespeichert. Gilt ab dem nächsten Lauf.',
 } satisfies Record<keyof typeof enControls, string>;

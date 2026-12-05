@@ -47,6 +47,11 @@ pub fn app(state: AppState) -> Router {
             axum::routing::delete(delete_preset),
         )
         .route("/api/devices/{slug}/presets/{id}/start", post(start_preset))
+        .route("/api/devices/{slug}/runs", get(list_runs))
+        .route(
+            "/api/consumption",
+            get(consumption_settings).put(save_consumption_settings),
+        )
         .route("/api/events", get(crate::sse::events))
         .route("/api/config", get(config).put(save_config))
         .route("/api/restart", post(restart))
@@ -615,6 +620,63 @@ async fn start_preset(
     let verdict = guarded_write(&state, &slug, &command).await;
     tracing::info!(device = %slug, preset = %id, allowed = verdict.is_ok(), "preset start at the guard");
     Ok(outcome(verdict))
+}
+
+/// `GET /api/devices/{slug}/runs` — the appliance's recorded runs, newest first.
+async fn list_runs(
+    State(state): State<AppState>,
+    Path(slug): Path<String>,
+) -> Result<Json<Vec<crate::types::Run>>, ApiFailure> {
+    if state.devices().entry(&slug).is_none() {
+        return Err(ApiFailure::not_found("no such device"));
+    }
+    Ok(Json(state.runs().runs(&slug)))
+}
+
+/// `GET /api/consumption` — which meter belongs to which appliance, and where the price is.
+async fn consumption_settings(
+    State(state): State<AppState>,
+) -> Json<crate::types::ConsumptionSettings> {
+    Json(state.runs().settings())
+}
+
+/// `PUT /api/consumption` — replaces the meters and the price entity. Empty entries are dropped;
+/// anything that is not an entity id is refused.
+async fn save_consumption_settings(
+    State(state): State<AppState>,
+    Json(mut settings): Json<crate::types::ConsumptionSettings>,
+) -> Result<Json<crate::types::ConsumptionSettings>, ApiFailure> {
+    let entity_id = |id: &str| {
+        id.contains('.')
+            && id
+                .chars()
+                .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '.')
+    };
+    settings.price_entity = settings
+        .price_entity
+        .map(|id| id.trim().to_owned())
+        .filter(|id| !id.is_empty());
+    settings.meters = settings
+        .meters
+        .into_iter()
+        .map(|(slug, id)| (slug, id.trim().to_owned()))
+        .filter(|(_, id)| !id.is_empty())
+        .collect();
+    let invalid = settings
+        .price_entity
+        .iter()
+        .chain(settings.meters.values())
+        .find(|id| !entity_id(id));
+    if let Some(id) = invalid {
+        return Err(ApiFailure::bad_request(format!(
+            "'{id}' is not an entity id"
+        )));
+    }
+    state
+        .runs()
+        .set_settings(settings.clone())
+        .map_err(|error| ApiFailure::bad_request(error.to_string()))?;
+    Ok(Json(settings))
 }
 
 /// `POST /api/devices/{slug}/program/stop` — abort whatever the appliance runs, **through the guard**.

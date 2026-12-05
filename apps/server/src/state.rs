@@ -574,6 +574,8 @@ pub struct AppState {
     config_path: Arc<std::path::PathBuf>,
     /// The saved presets, kept beside the configuration file.
     presets: Arc<crate::presets::PresetStore>,
+    /// Consumption settings and every appliance's runs, kept beside the configuration file.
+    runs: Arc<crate::runs::RunStore>,
     /// Broadcasts "stop" to every device task (`hc_core::supervisor::DeviceConfig::shutdown`).
     ///
     /// The device tasks are detached (`crate::live_transport::spawn_device_task` drops the
@@ -611,6 +613,7 @@ impl AppState {
             // In memory until `main` (or a test) names the configuration file, beside which the
             // presets file lives; a test must never touch a developer's real data.
             presets: Arc::new(crate::presets::PresetStore::in_memory()),
+            runs: Arc::new(crate::runs::RunStore::in_memory()),
         }
     }
 
@@ -625,7 +628,16 @@ impl AppState {
         self.presets = Arc::new(crate::presets::PresetStore::at(
             crate::presets::PresetStore::beside(&self.config_path),
         ));
+        self.runs = Arc::new(crate::runs::RunStore::at(crate::runs::RunStore::beside(
+            &self.config_path,
+        )));
         self
+    }
+
+    /// Consumption settings and runs.
+    #[must_use]
+    pub fn runs(&self) -> &crate::runs::RunStore {
+        &self.runs
     }
 
     /// The saved presets.

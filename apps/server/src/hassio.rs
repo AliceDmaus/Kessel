@@ -372,6 +372,72 @@ pub async fn fetch_mqtt_broker() -> Result<DiscoveredBroker, HassioError> {
     parse_mqtt_service(&body)
 }
 
+/// A number from Home Assistant: an entity's state, and its unit when it has one.
+#[derive(Debug, Clone, PartialEq)]
+pub struct NumericState {
+    /// The state as a number.
+    pub value: f64,
+    /// `unit_of_measurement`, verbatim.
+    pub unit: Option<String>,
+}
+
+/// Reads one entity's numeric state from Home Assistant, through the Supervisor's core proxy.
+///
+/// Needs `homeassistant_api: true` in the add-on's configuration. Only an entity id made of
+/// `[a-z0-9_.]` is asked for, so nothing but an entity id reaches the path.
+///
+/// # Errors
+///
+/// [`HassioError::NotAnAddon`] outside the add-on; [`HassioError::Refused`] for an unknown entity,
+/// a state that is not a number, or an id that is not one.
+pub async fn fetch_numeric_state(entity_id: &str) -> Result<NumericState, HassioError> {
+    let valid = entity_id.contains('.')
+        && entity_id
+            .chars()
+            .all(|ch| ch.is_ascii_lowercase() || ch.is_ascii_digit() || ch == '_' || ch == '.');
+    if !valid {
+        return Err(HassioError::Refused {
+            status: 400,
+            message: format!("'{entity_id}' is not an entity id"),
+        });
+    }
+    let token = token().ok_or(HassioError::NotAnAddon)?;
+    let path = format!("/core/api/states/{entity_id}");
+    let (status, body) = send(&base_url(), &token, http::Method::GET, &path).await?;
+    if !status.is_success() {
+        return Err(HassioError::Refused {
+            status: status.as_u16(),
+            message: format!("{entity_id}: HTTP {}", status.as_u16()),
+        });
+    }
+    parse_numeric_state(&body).ok_or_else(|| HassioError::Refused {
+        status: 422,
+        message: format!("{entity_id} has no numeric state"),
+    })
+}
+
+/// Parses a `/api/states/<id>` body into a number and its unit.
+#[must_use]
+pub fn parse_numeric_state(body: &[u8]) -> Option<NumericState> {
+    #[derive(Deserialize)]
+    struct Attributes {
+        unit_of_measurement: Option<String>,
+    }
+    #[derive(Deserialize)]
+    struct State {
+        state: String,
+        attributes: Option<Attributes>,
+    }
+    let state: State = serde_json::from_slice(body).ok()?;
+    let value: f64 = state.state.trim().parse().ok()?;
+    value.is_finite().then(|| NumericState {
+        value,
+        unit: state
+            .attributes
+            .and_then(|attributes| attributes.unit_of_measurement),
+    })
+}
+
 /// Restarts this add-on through the Supervisor.
 ///
 /// This kills the caller's own container, so in practice it never returns `Ok`; the caller must have

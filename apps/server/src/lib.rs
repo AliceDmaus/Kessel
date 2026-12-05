@@ -62,6 +62,7 @@ pub mod mqtt;
 pub mod observability;
 pub mod onboarding;
 pub mod presets;
+pub mod runs;
 pub mod serve;
 pub mod spa;
 pub mod sse;

@@ -16,6 +16,7 @@
   import { Skeleton } from '$lib/components/ui/skeleton';
   import { enter, leave } from '$lib/motion';
   import ConfigForm from '$lib/components/ConfigForm.svelte';
+  import ConsumptionForm from '$lib/components/ConsumptionForm.svelte';
   import { createApiClient } from '$lib/api';
   import { session, refresh } from '$lib/session.svelte';
   import { getToken } from '$lib/token';
@@ -82,6 +83,9 @@
           restart={() => client.restart()}
           health={() => client.health()}
         />
+      </div>
+      <div class="mt-5" in:enter|global={{ index: 2 }}>
+        <ConsumptionForm api={client} />
       </div>
     {:catch error}
       <p

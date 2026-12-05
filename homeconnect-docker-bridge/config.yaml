@@ -20,6 +20,8 @@ panel_title: HomeConnect Bridge
 
 # Supervisor API access is used to discover the MQTT broker and to restart after a settings change.
 hassio_api: true
+# Home Assistant's own API: the energy meter and the price for consumption per run.
+homeassistant_api: true
 services:
   - mqtt:want
 
