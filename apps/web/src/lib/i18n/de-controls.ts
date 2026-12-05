@@ -83,4 +83,6 @@ export const deControls = {
   'runs.noPriceEntity': 'Keine, festen Preis verwenden',
   'runs.priceEntityHint':
     'Ist eine Entität gewählt, hat sie Vorrang (z. B. ein dynamischer Tarif); ct/kWh wird in Euro umgerechnet.',
+  'presets.remoteStartOff': 'Zum Starten den Fernstart am Gerät aktivieren.',
+  'presets.doorOpen': 'Zum Starten die Tür schließen.',
 } satisfies Record<keyof typeof enControls, string>;

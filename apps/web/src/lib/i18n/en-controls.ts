@@ -80,4 +80,6 @@ export const enControls = {
   'runs.noPriceEntity': 'None, use the fixed price',
   'runs.priceEntityHint':
     'When set, the entity wins (a dynamic tariff, say); ct/kWh is converted to euros.',
+  'presets.remoteStartOff': 'Starting needs remote start: switch it on at the appliance first.',
+  'presets.doorOpen': 'Close the door to start.',
 } as const;

@@ -222,6 +222,15 @@ export function loadRecommendation(entities: readonly EntityDescriptor[]): numbe
   return Number.isFinite(grams) && grams > 0 ? grams / 1000 : null;
 }
 
+/** Why the appliance would refuse a start from here now: remote start off, or its door open. */
+export type StartBlock = 'remoteStart' | 'doorOpen' | null;
+
+export function startBlock(entities: readonly EntityDescriptor[]): StartBlock {
+  if (remoteStartBlocked(entities)) return 'remoteStart';
+  const door = byKey(entities, 'Status.DoorState')?.value;
+  return door === 'Open' || door === 'Ajar' ? 'doorOpen' : null;
+}
+
 /** Whether the appliance refuses a start from here until remote start is switched on at it. */
 export function remoteStartBlocked(entities: readonly EntityDescriptor[]): boolean {
   return byKey(entities, 'Status.RemoteControlStartAllowed')?.value === 'false';

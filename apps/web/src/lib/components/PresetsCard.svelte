@@ -9,7 +9,7 @@
    */
   import type { ApiClient } from '$lib/api';
   import type { EntityDescriptor, Preset, ProgramDescriptor } from '$lib/api-types';
-  import { memberName } from '$lib/controls';
+  import { memberName, startBlock } from '$lib/controls';
   import { presetText } from '$lib/presets';
   import { Play, Plus, Star, X } from '$lib/icons';
   import { enter } from '$lib/motion';
@@ -39,6 +39,8 @@
       ?.value ?? null,
   );
   const canSave = $derived(selected !== null && selected !== '0' && name.trim() !== '');
+  /** Why the appliance would refuse a start now: remote start off, or the door open. */
+  const block = $derived(startBlock(entities));
 
   async function load(): Promise<void> {
     try {
@@ -128,6 +130,14 @@
     <p class="text-muted-foreground text-sm">{presetText('presets.empty')}</p>
   {/if}
 
+  {#if block !== null && presets.length > 0}
+    <p class="text-warning text-xs font-medium" data-testid="preset-blocked">
+      {block === 'remoteStart'
+        ? presetText('presets.remoteStartOff')
+        : presetText('presets.doorOpen')}
+    </p>
+  {/if}
+
   {#each presets as preset (preset.id)}
     <div
       class="bg-surface-strong/60 flex items-center gap-3 rounded-2xl border p-3"
@@ -137,7 +147,7 @@
       <button
         type="button"
         data-testid="preset-start"
-        disabled={busy}
+        disabled={busy || block !== null}
         onclick={() => void start(preset)}
         aria-label={presetText('presets.start', { name: preset.name })}
         class="press bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-full disabled:opacity-60"
