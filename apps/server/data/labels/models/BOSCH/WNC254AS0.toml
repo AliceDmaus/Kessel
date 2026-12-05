@@ -787,7 +787,7 @@ label = "Einweichtemperatur"
 "Max" = "Max"
 
 [features."LaundryCare.Washer.Option.SpinSpeed"]
-label = "Schleudergeschwindigkeit"
+label = "Drehzahl"
 enabled_by_default = true
 entity_category = "primary"
 
@@ -836,7 +836,7 @@ entity_category = "primary"
 "Orange" = "Orange"
 
 [features."LaundryCare.Washer.Option.Temperature"]
-label = "Waschtemperatur"
+label = "Temperatur"
 enabled_by_default = true
 entity_category = "primary"
 
@@ -896,7 +896,7 @@ enabled_by_default = true
 entity_category = "config"
 
 [features."LaundryCare.Washer.Setting.IDos2Content"]
-label = "i-DOS 2 Content"
+label = "i-DOS 2 Inhalt"
 enabled_by_default = true
 entity_category = "primary"
 
@@ -918,11 +918,11 @@ entity_category = "primary"
 label = "Dosiersystem"
 
 [features."LaundryCare.Washer.Status.IDos1FillLevel"]
-label = "i-DOS 1 Fill Level"
+label = "i-DOS 1 Füllstand"
 enabled_by_default = false
 
 [features."LaundryCare.Washer.Status.IDos2FillLevel"]
-label = "i-DOS 2 Fill Level"
+label = "i-DOS 2 Füllstand"
 enabled_by_default = false
 
 [features."LaundryCare.Washer.Status.ProcessingData.LaundryLoad"]
@@ -967,9 +967,9 @@ enabled_by_default = true
 entity_category = "primary"
 
 [features."LaundryCare.WasherDryer.Option.DryingTarget".values]
-"IronDry" = "Mangelfeucht"
+"IronDry" = "Bügeltrocken"
 "CupboardDry" = "Schranktrocken"
-"CupboardDryPlus" = "Schranktrocken Plus"
+"CupboardDryPlus" = "Schranktrocken plus"
 
 [features."LaundryCare.WasherDryer.Option.LowTemperatureHygiene"]
 label = "Niedrigtemperatur-Hygiene"
