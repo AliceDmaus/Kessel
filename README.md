@@ -1,137 +1,162 @@
-# Kessel
+<p align="center"><img src="homeconnect-docker-bridge/logo.png" alt="HomeConnect Docker Bridge" width="460"></p>
 
-Local control for **Home Connect** appliances (Bosch, Siemens, Neff, Gaggenau) — no cloud, no
-account at run time.
+# HomeConnect Docker Bridge
 
-Kessel talks to each appliance directly over your LAN, keeps a live connection open, and exposes it
-three ways:
+Lokale Steuerung von **Home-Connect-Geräten** (Bosch, Siemens, Neff, Gaggenau) für Home Assistant.
+Sie läuft ohne Cloud und braucht im Betrieb kein Konto.
 
-- **Home Assistant** via MQTT discovery: sensors, switches, selects, numbers and buttons appear on
-  their own, with stable entity ids you can build automations on;
-- a **web UI** for onboarding, live values, settings and controls;
-- a **frame inspector** that shows every protocol message in both directions, with secrets redacted.
+> **Inoffiziell.** Dieses Projekt steht in keiner Verbindung zur BSH Hausgeräte GmbH. Home Connect
+> ist eine Marke der BSH Hausgeräte GmbH.
 
-Both of the protocol's transports are supported: TLS-PSK (`wss://…:443`, most appliances) and the
-AES-encrypted WebSocket (`ws://…:80`).
+Die Bridge spricht jedes Gerät direkt im Heimnetz an und hält eine Verbindung offen. Sie stellt drei
+Dinge bereit:
 
-## Install as a Home Assistant add-on
+- **Home Assistant über MQTT-Discovery.** Sensoren, Schalter, Auswahlen, Zahlen und Knöpfe
+  erscheinen von selbst, mit stabilen Entity-IDs für Automationen.
+- **Eine Weboberfläche.** Sie ist auf Deutsch und auf Englisch verfügbar und ist wie die Home
+  Connect App aufgebaut. Dort werden Geräte eingebunden und Werte live angezeigt, und Programme,
+  Optionen und Einstellungen lassen sich bedienen.
+- **Einen Protokoll-Inspektor.** Er zeigt jede Nachricht in beide Richtungen, Schlüssel sind
+  geschwärzt.
 
-[![Add repository to Home Assistant](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2Fediiiz%2FKessel)
+Beide Übertragungswege des Protokolls werden unterstützt: TLS-PSK (`wss://…:443`, die meisten
+Geräte) und die AES-verschlüsselte WebSocket-Verbindung (`ws://…:80`).
 
-1. **Settings → Add-ons → Add-on store → ⋮ → Repositories**, add `https://github.com/ediiiz/Kessel`.
-2. Install **Kessel** and start it. For MQTT, install the **Mosquitto broker** add-on too — Kessel
-   finds it on its own.
-3. Open the web UI and onboard each appliance (see below).
+## Herkunft
 
-Two channels are published:
+Das hier ist ein Fork von **[Kessel](https://github.com/ediiiz/Kessel)** von Ediz Tefenlilioglu.
+Er ist auf den eigenen Haushalt zugeschnitten (Bosch-Waschtrockner, Siemens-Kühl-Gefrierkombination,
+Siemens-Spülmaschine) und weicht in folgenden Punkten vom Original ab:
 
-| Add-on | Updates | For |
-|---|---|---|
-| **Kessel** | tagged releases | everyone |
-| **Kessel (beta)** | every change on `main` that passes CI | trying fixes early |
+- **Name und Kennungen:** Add-on, MQTT-Basis `homeconnect/` und Geräte-IDs `homeconnect_<gerät>`.
+- **Bedienung wie in der Home Connect App:**
+  - Ein/Aus.
+  - Programmoptionen: Temperatur und Drehzahl mit − und +, Optionen als Schalter, „Erweitert“ mit
+    Auswahl (Flecken, Extra Spülen, Einweichen).
+  - Start- oder Endzeit, Temperaturen.
+  - Beim Kühlschrank Karten für Modi, Einstellungen und Beleuchtung.
+- **i-DOS-Karte:** Inhalt, Nutzung im Programm, Dosiermenge und Hinweis zum Nachfüllen.
+- **Deutsche Gerätekataloge** für Bosch WNC254AS0, Siemens KG49NSBBF und Siemens SN63EX14VE: Namen
+  wie in der App, sinnvoll vorsortiert.
+- **Nur noch ein Add-on.** Es wird bei jedem Stand auf `main` gebaut, der die Tests besteht.
 
-Run only one of them at a time: both would connect to the same appliances and publish the same
-entities.
+Allgemeine Verbesserungen gehen als Pull Request an das Original zurück.
 
-## Onboarding an appliance
+## Installation als Home-Assistant-Add-on
 
-Kessel needs each appliance's **profile ZIP** once. It contains the appliance's keys and its feature
-description. To get it:
+[![Repository zu Home Assistant hinzufügen](https://my.home-assistant.io/badges/supervisor_add_addon_repository.svg)](https://my.home-assistant.io/redirect/supervisor_add_addon_repository/?repository_url=https%3A%2F%2Fgithub.com%2FAliceDmaus%2Fhomeconnect-docker-bridge)
 
-1. On a computer, download
+1. **Einstellungen → Add-ons → Add-on-Store → ⋮ → Repositories**, dort
+   `https://github.com/AliceDmaus/homeconnect-docker-bridge` hinzufügen.
+2. **HomeConnect Docker Bridge** installieren und starten. Für MQTT zusätzlich das Add-on
+   **Mosquitto broker** installieren; die Bridge findet es selbst.
+3. Die Oberfläche über die Seitenleiste öffnen und die Geräte einbinden (siehe unten).
+
+## Gerät einbinden
+
+Die Bridge braucht pro Gerät einmalig dessen **Profil-ZIP**. Es enthält die Schlüssel des Geräts
+und seine Funktionsbeschreibung. So bekommst du es:
+
+1. Am Rechner den
    [Home Connect Profile Downloader](https://github.com/bruestel/homeconnect-profile-downloader/releases/latest)
-   for Windows, macOS or Linux. It is unsigned, so your system may warn before opening it.
-2. Sign in with the account you use in the Home Connect app.
-3. It saves one ZIP per appliance on that account.
+   für Windows, macOS oder Linux herunterladen. Er ist nicht signiert, das System warnt eventuell
+   vor dem Öffnen.
+2. Mit dem Konto anmelden, das du in der Home Connect App nutzt.
+3. Das Programm speichert ein ZIP pro Gerät.
 
-In the web UI choose **Add appliance**, drop the ZIP, check the detected model, and enter the
-appliance's IP address. Kessel tests the connection before saving it. Give appliances a fixed
-address in your router; Kessel does not discover them.
+In der Oberfläche auf **Gerät hinzufügen** gehen, das ZIP ablegen, das erkannte Modell prüfen und
+die IP-Adresse des Geräts eintragen. Die Bridge testet die Verbindung, bevor sie speichert. Gib den
+Geräten im Router eine feste Adresse; die Bridge sucht sie nicht selbst.
 
-The ZIP's keys are stored only in Kessel's data directory and never appear in logs, MQTT topics or
-the inspector.
+Die Schlüssel aus dem ZIP liegen nur im Datenverzeichnis des Add-ons. Sie tauchen nie in Logs,
+MQTT-Topics oder im Inspektor auf.
+
+**Nach einem Werksreset oder neuem Koppeln** bekommt das Gerät neue Schlüssel. Dann das Profil neu
+exportieren und unter demselben Namen erneut hochladen. Die Bridge erkennt das Gerät wieder, die
+Entity-IDs bleiben gleich. Anschließend das Add-on einmal neu starten.
 
 ## Home Assistant
 
-Each appliance becomes one device. Kessel publishes:
+Jedes Gerät wird ein Gerät in Home Assistant, angekündigt unter
+`homeassistant/device/homeconnect_<gerät>/config`. Die Bridge veröffentlicht:
 
-| Topic | Content |
+| Topic | Inhalt |
 |---|---|
-| `kessel/<device>/availability` | `online` / `offline` (with a broker last will) |
-| `kessel/<device>/connection_state` | connection state of the appliance |
-| `kessel/<device>/<Feature/Path>/state` | current value, retained |
-| `kessel/<device>/<Feature/Path>/set` | write a value (writable features only) |
-| `kessel/<device>/_control/start_program/set` | start a programme: the one named in the payload (`Dishcare.Dishwasher.Program.Eco50`), or the selected one for an empty payload or `true` |
-| `kessel/<device>/_control/stop_program/set` | abort the running programme |
+| `homeconnect/<gerät>/availability` | `online` / `offline` (mit Last Will am Broker) |
+| `homeconnect/<gerät>/connection_state` | Verbindungszustand des Geräts |
+| `homeconnect/<gerät>/<Feature/Pfad>/state` | aktueller Wert, retained |
+| `homeconnect/<gerät>/<Feature/Pfad>/set` | Wert schreiben (nur beschreibbare Funktionen) |
+| `homeconnect/<gerät>/_control/start_program/set` | Programm starten: das im Payload genannte (`Dishcare.Dishwasher.Program.Eco50`) oder bei leerem Payload bzw. `true` das ausgewählte |
+| `homeconnect/<gerät>/_control/stop_program/set` | laufendes Programm abbrechen |
 
-The everyday features (power, door, operation state, programme, remaining time, …) are enabled and
-prominent; the long tail is filed under *Configuration* and *Diagnostic* and starts disabled, one
-click away. Enumerations use the appliance's own names, so a select's options are what you write
-back.
+Die alltäglichen Funktionen sind aktiviert und stehen vorne: Ein/Aus, Tür, Betriebszustand,
+Programm, Restzeit und Ähnliches. Der Rest liegt unter *Konfiguration* und *Diagnose* und ist
+zunächst deaktiviert, einen Klick entfernt. Auswahllisten nutzen die Werte des Geräts, also genau
+das, was man zurückschreibt.
 
-When you change a setting, Home Assistant shows the new value once the appliance confirms it. If the
-appliance refuses a change (for example because it is not allowed in the current programme), the
-control snaps back and the reason is logged and shown in the web UI.
+Nach einer Änderung zeigt Home Assistant den neuen Wert, sobald das Gerät ihn bestätigt. Lehnt das
+Gerät ab, etwa weil die Option im aktuellen Programm nicht erlaubt ist, springt das Bedienelement
+zurück. Der Grund steht dann im Log und in der Oberfläche.
 
-> **Kessel can start programmes and change settings on any onboarded appliance, including cooktops
-> and ovens.** There is no read-only mode. Treat its MQTT topics and web UI like the appliance's
-> own control panel.
+> **Die Bridge kann auf jedem eingebundenen Gerät Programme starten und Einstellungen ändern, auch
+> bei Kochfeldern und Backöfen.** Einen Nur-Lese-Modus gibt es nicht. Behandle MQTT-Topics und
+> Oberfläche wie das Bedienfeld des Geräts. Den Fernstart muss man aus Sicherheitsgründen immer am
+> Gerät selbst freigeben.
 
-## Configuration
+## Konfiguration
 
-Settings live in the web UI (**Settings**); a restart applies them. Environment variables override
-the stored settings:
+Einstellungen werden in der Oberfläche unter **Einstellungen** vorgenommen; ein Neustart übernimmt
+sie. Umgebungsvariablen haben Vorrang. Ihre Namen stammen aus dem Original:
 
-| Variable | Default | |
+| Variable | Standard | |
 |---|---|---|
-| `KESSEL_PORT` | `8099` | HTTP port |
-| `KESSEL_LOG` | `info` | log filter (`debug`, `info,hc_transport=debug`, …) |
-| `KESSEL_MQTT_HOST` / `_PORT` / `_USERNAME` / `_PASSWORD` | — | MQTT broker |
-| `KESSEL_MQTT_BASE` | `kessel` | topic root |
-| `KESSEL_MQTT_DISCOVERY` | `full` | `full` or `curated` |
-| `KESSEL_CONFIGURATION_URL` | the add-on panel | the device page's "Visit" link in Home Assistant |
-| `KESSEL_REQUIRE_AUTH` | `false` | require the API token for writes |
-| `KESSEL_CONFIG_FILE`, `KESSEL_PROFILE_DIR`, `KESSEL_TOKEN_FILE` | under `/data` in the container | storage paths |
+| `KESSEL_PORT` | `8099` | HTTP-Port |
+| `KESSEL_LOG` | `info` | Log-Filter (`debug`, `info,hc_transport=debug`, …) |
+| `KESSEL_MQTT_HOST` / `_PORT` / `_USERNAME` / `_PASSWORD` | — | MQTT-Broker |
+| `KESSEL_MQTT_BASE` | `homeconnect` | Topic-Wurzel |
+| `KESSEL_MQTT_DISCOVERY` | `full` | `full` oder `curated` |
+| `KESSEL_CONFIGURATION_URL` | das Add-on-Panel | Link „Besuchen“ auf der Geräteseite in Home Assistant |
+| `KESSEL_REQUIRE_AUTH` | `false` | API-Token für Schreibzugriffe verlangen |
+| `KESSEL_CONFIG_FILE`, `KESSEL_PROFILE_DIR`, `KESSEL_TOKEN_FILE` | unter `/data` im Container | Speicherorte |
 
-Under the add-on, MQTT normally needs no configuration: with `mqtt_autodiscovery` on, Kessel asks the
-Supervisor for Home Assistant's broker. A broker entered on the Settings page, or set through the
-environment, takes precedence.
+Als Add-on braucht MQTT normalerweise keine Einrichtung: Mit `mqtt_autodiscovery` fragt die Bridge
+den Supervisor nach dem Broker von Home Assistant. Ein in den Einstellungen oder per Umgebung
+gesetzter Broker hat Vorrang.
 
-Each appliance appears in Home Assistant as one device, announced on
-`homeassistant/device/kessel_<slug>/config`. Raw values are under `<base>/<slug>/…/state`, and
-writable features take commands on the matching `…/set`. Upgrading from a release that announced
-every entity separately moves those entities over without renaming them.
-
-## Running without Home Assistant
+## Ohne Home Assistant
 
 ```sh
-docker run -d --name kessel -p 8099:8099 -v kessel-data:/data ghcr.io/ediiiz/kessel-amd64:latest
+docker run -d --name homeconnect-bridge -p 8099:8099 -v homeconnect-data:/data \
+  ghcr.io/alicedmaus/homeconnect-docker-bridge-amd64:beta
 ```
 
-The API is unauthenticated unless `KESSEL_REQUIRE_AUTH=true`; don't expose the port beyond your LAN.
+Die API ist ohne `KESSEL_REQUIRE_AUTH=true` nicht abgesichert. Den Port nicht über das Heimnetz
+hinaus freigeben.
 
-## Development
+## Entwicklung
 
-You need the Rust toolchain from `rust-toolchain.toml`, [just](https://github.com/casey/just) and
-[Bun](https://bun.sh).
+Benötigt werden die Rust-Toolchain aus `rust-toolchain.toml`,
+[just](https://github.com/casey/just) und [Bun](https://bun.sh).
 
 ```sh
-just check      # fmt, clippy, tests
-just ci         # everything CI runs, including the web UI
-just build      # web UI, then the server that embeds it
-just sim        # a simulated appliance, so you can work without hardware
+just check      # fmt, clippy, Tests
+just ci         # alles, was die CI ausführt, inklusive Weboberfläche
+just build      # Weboberfläche, dann der Server, der sie einbettet
+just sim        # ein simuliertes Gerät, zum Arbeiten ohne Hardware
 ```
 
-See [CONTRIBUTING.md](./CONTRIBUTING.md) for the layout of the code and the conventions, and
-[`docs/protocol/`](./docs/protocol/) for the reverse-engineered Home Connect protocol.
+Aufbau des Codes und Konventionen stehen in [CONTRIBUTING.md](./CONTRIBUTING.md), das
+nachgebaute Home-Connect-Protokoll in [`docs/protocol/`](./docs/protocol/). Die Kataloge für eigene
+Geräte liegen unter `apps/server/data/labels/models/<MARKE>/<MODELL>.toml`.
 
-## Acknowledgements
+## Dank
 
-The protocol knowledge builds on [hcpy](https://github.com/hcpy2-0/hcpy),
-[homeconnect_websocket](https://github.com/chris-mc1/homeconnect_websocket) and
-[go-homeconnect2mqtt](https://github.com/SukramJ/go-homeconnect2mqtt). Home Connect is a
-trademark of BSH Hausgeräte GmbH; this project is not affiliated with it.
+An **Ediz Tefenlilioglu** für [Kessel](https://github.com/ediiiz/Kessel), auf dem dieses Projekt
+vollständig aufbaut. Das Protokollwissen stammt aus
+[hcpy](https://github.com/hcpy2-0/hcpy),
+[homeconnect_websocket](https://github.com/chris-mc1/homeconnect_websocket) und
+[go-homeconnect2mqtt](https://github.com/SukramJ/go-homeconnect2mqtt).
 
-## License
+## Lizenz
 
-[MIT](./LICENSE)
+[MIT](./LICENSE), wie das Original.
