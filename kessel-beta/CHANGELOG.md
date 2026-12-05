@@ -1,7 +1,9 @@
-# 0.4.1-beta.9
+# 0.4.1-beta.10
 
-Pre-release built from `930387f`. Changes since the first commit:
+Pre-release built from `638dac3`. Changes since the first commit:
 
+- fix(web): Kindersicherung unter Einstellungen, Sofort, Programmauswahl bündig, kein 'none'
+- feat(web): Beleuchtung getrennt von den Modi, Geräte am Handy untereinander
 - fix(server): Drehzahl bedienbar, wenn das Programm sie erlaubt
 - fix(web): doppelte Schalter weg, i-DOS-Inhalt umschaltbar, Kühlschrank ohne Ausschalter
 - fix(labels): Bügeltrocken, Drehzahl, Temperatur, i-DOS-Namen wie in der App
