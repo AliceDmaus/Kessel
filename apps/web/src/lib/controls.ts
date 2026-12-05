@@ -8,6 +8,7 @@
  * is reported unavailable or read-only and is left out rather than offered and refused.
  */
 import type { EntityDescriptor } from './api-types';
+import { isHeating, optionLabel } from './appliance';
 import { t } from './i18n.svelte';
 import type { MessageKey } from './i18n/en';
 import { DOSING_OPTION } from './dosing';
@@ -62,6 +63,11 @@ export interface ProgrammeOptions {
   readonly steps: EntityDescriptor[];
   /** On/off options, one button each. */
   readonly toggles: EntityDescriptor[];
+  /**
+   * Many-member options with an `Off` member (stains, extra rinsing, soaking): a switch, and the
+   * members to pick from while it is on, as the app shows them under "Advanced".
+   */
+  readonly switched: EntityDescriptor[];
   /** Every other many-member option, stepped like `steps` under "More". */
   readonly more: EntityDescriptor[];
 }
@@ -93,7 +99,8 @@ export function programmeOptions(entities: readonly EntityDescriptor[]): Program
         isBooleanValue(entity.value) &&
         !DOSING_OPTION.test(entity.feature_key ?? ''),
     ),
-    more: many.filter((entity) => !leading(entity)),
+    switched: many.filter((entity) => !leading(entity) && entity.options.includes('Off')),
+    more: many.filter((entity) => !leading(entity) && !entity.options.includes('Off')),
   };
 }
 
@@ -150,7 +157,13 @@ export function modes(entities: readonly EntityDescriptor[]): EntityDescriptor[]
         entity.options.length === 0 &&
         isBooleanValue(entity.value),
     )
-    .toSorted((a, b) => a.label.localeCompare(b.label));
+    .toSorted((a, b) => modeRank(a) - modeRank(b) || a.label.localeCompare(b.label));
+}
+
+/** Modes proper (super, eco, vacation, sabbath) before the light and everything else. */
+function modeRank(entity: EntityDescriptor): number {
+  const key = entity.feature_key ?? '';
+  return key.endsWith('Mode') && !key.includes('.Light.') ? 0 : 1;
 }
 
 /** Writable temperature setpoints, such as a fridge's and a freezer's. */
@@ -180,4 +193,14 @@ export function controlText(
   params?: Record<string, string | number>,
 ): string {
   return t(key, params);
+}
+
+/** One member's display name on this entity. */
+export function memberName(entity: EntityDescriptor, member: string): string {
+  return optionLabel(entity.option_labels, member);
+}
+
+/** Whether writes to this appliance are confirmed first, because it produces heat. */
+export function confirmsWrites(role: string): boolean {
+  return isHeating(role);
 }

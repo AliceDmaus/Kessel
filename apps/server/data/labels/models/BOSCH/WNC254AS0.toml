@@ -706,15 +706,15 @@ entity_category = "primary"
 label = "Mini-Ladung"
 
 [features."LaundryCare.Washer.Option.MultipleSoak"]
-label = "Mehrfach-Einweichen"
+label = "Einweichen"
 enabled_by_default = true
 entity_category = "primary"
 
 [features."LaundryCare.Washer.Option.MultipleSoak".values]
 "Off" = "Aus"
-"Plus1" = "Plus 1"
-"Plus2" = "Plus 2"
-"Plus3" = "Plus 3"
+"Plus1" = "10 Min."
+"Plus2" = "20 Min."
+"Plus3" = "30 Min."
 
 [features."LaundryCare.Washer.Option.PreTreatment"]
 label = "Vorbehandlung"
@@ -735,15 +735,15 @@ enabled_by_default = true
 entity_category = "primary"
 
 [features."LaundryCare.Washer.Option.RinsePlus"]
-label = "Spülen Plus"
+label = "Extra Spülen"
 enabled_by_default = true
 entity_category = "primary"
 
 [features."LaundryCare.Washer.Option.RinsePlus".values]
 "Off" = "Aus"
-"Plus1" = "Plus 1"
-"Plus2" = "Plus 2"
-"Plus3" = "Plus 3"
+"Plus1" = "+1 Spülgang"
+"Plus2" = "+2 Spülgänge"
+"Plus3" = "+3 Spülgänge"
 
 [features."LaundryCare.Washer.Option.RinsePlus1"]
 label = "Spülen Plus 1"
@@ -812,7 +812,7 @@ entity_category = "primary"
 "Max" = "Max"
 
 [features."LaundryCare.Washer.Option.Stains"]
-label = "Flecken"
+label = "Flecken Automatik"
 enabled_by_default = true
 entity_category = "primary"
 
@@ -821,15 +821,15 @@ entity_category = "primary"
 "BabyFood" = "Babynahrung"
 "Blood" = "Blut"
 "Egg" = "Ei"
-"Mud" = "Schlamm"
+"Mud" = "Erde und Sand"
 "Grass" = "Gras"
 "Coffee" = "Kaffee"
 "Cosmetics" = "Kosmetik"
 "RedWine" = "Rotwein"
 "Chocolate" = "Schokolade"
 "Perspiration" = "Schweiß"
-"Socks" = "Socken"
-"ButterOil" = "Butteröl"
+"Socks" = "Sockenschmutz"
+"ButterOil" = "Speisefett/-öl"
 "Tea" = "Tee"
 "TomatoSauce" = "Tomatensauce"
 "Strawberry" = "Erdbeere"
@@ -863,9 +863,9 @@ enabled_by_default = false
 
 [features."LaundryCare.Washer.Option.WaterAndRinsePlus".values]
 "Off" = "Aus"
-"Plus1" = "Plus 1"
-"Plus2" = "Plus 2"
-"Plus3" = "Plus 3"
+"Plus1" = "+1 Spülgang"
+"Plus2" = "+2 Spülgänge"
+"Plus3" = "+3 Spülgänge"
 
 [features."LaundryCare.Washer.Option.WaterAndRinsePlus1"]
 label = "Wasser und Spülen Plus 1"

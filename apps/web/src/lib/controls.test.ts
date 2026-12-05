@@ -129,3 +129,41 @@ describe('modes', () => {
     expect(shown.map((mode) => mode.label)).toEqual(['EcoMode', 'SabbathMode']);
   });
 });
+
+describe('switched options', () => {
+  it('puts an option with an Off member and many ways to be on under a switch', () => {
+    const stains = entity({
+      uid: 9,
+      feature_key: 'LaundryCare.Washer.Option.Stains',
+      options: ['Off', 'Blood', 'Egg', 'Grass'],
+      value: 'Off',
+      label: 'Stains',
+    });
+    const more = entity({
+      uid: 10,
+      feature_key: 'LaundryCare.Washer.Option.Level',
+      options: ['Low', 'Mid', 'High', 'Max'],
+      value: 'Low',
+      label: 'Level',
+    });
+    const groups = programmeOptions([stains, more]);
+    expect(groups.switched.map((option) => option.uid)).toEqual([9]);
+    expect(groups.more.map((option) => option.uid)).toEqual([10]);
+  });
+
+  it('lists modes before lights', () => {
+    const light = entity({
+      feature_key: 'Refrigeration.Common.Setting.Light.Internal.Power',
+      options: [],
+      value: 'true',
+      label: 'A light',
+    });
+    const sabbath = entity({
+      feature_key: 'Refrigeration.Common.Setting.SabbathMode',
+      options: [],
+      value: 'false',
+      label: 'Sabbath',
+    });
+    expect(modes([light, sabbath]).map((mode) => mode.label)).toEqual(['Sabbath', 'A light']);
+  });
+});

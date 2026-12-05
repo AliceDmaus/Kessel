@@ -7,10 +7,11 @@
    * confirmed first on an appliance that produces heat, sent at once elsewhere.
    */
   import type { EntityDescriptor } from '$lib/api-types';
-  import { isHeating, optionLabel } from '$lib/appliance';
   import {
+    confirmsWrites,
     controlText,
     loadRecommendation,
+    memberName,
     modes,
     powerControl,
     programmeOptions,
@@ -23,6 +24,7 @@
   import { Power, TriangleAlert } from '$lib/icons';
   import { enter } from '$lib/motion';
   import { WriteGate, type Writer } from '$lib/write.svelte';
+  import AdvancedOption from './AdvancedOption.svelte';
   import DosingCard from './DosingCard.svelte';
   import QuickActions from './QuickActions.svelte';
   import Stepper from './Stepper.svelte';
@@ -43,7 +45,7 @@
   } = $props();
 
   const gate = new WriteGate();
-  const confirmFirst = $derived(isHeating(role));
+  const confirmFirst = $derived(confirmsWrites(role));
   const power = $derived(powerControl(entities));
   const options = $derived(programmeOptions(entities));
   const time = $derived(timeControl(entities));
@@ -52,7 +54,12 @@
   const load = $derived(loadRecommendation(entities));
   const blocked = $derived(remoteStartBlocked(entities));
   const anyOption = $derived(
-    options.choices.length + options.steps.length + options.toggles.length > 0 || load !== null,
+    options.choices.length +
+      options.steps.length +
+      options.toggles.length +
+      options.switched.length +
+      options.more.length >
+      0 || load !== null,
   );
 
   /** Half an hour, the step the app moves a start or end time by. */
@@ -62,7 +69,7 @@
     const proposed = {
       featureKey: entity.feature_key ?? '',
       value,
-      label: `${entity.label} → ${shown ?? optionLabel(entity.option_labels, value)}`,
+      label: `${entity.label} → ${shown ?? memberName(entity, value)}`,
     };
     if (confirmFirst) {
       gate.propose(proposed);
@@ -72,7 +79,7 @@
   }
 
   function memberText(entity: EntityDescriptor): string {
-    return entity.value === null ? '—' : optionLabel(entity.option_labels, entity.value);
+    return entity.value === null ? '—' : memberName(entity, entity.value);
   }
 
   /** A clock time this many seconds from now, `18:37`. */
@@ -197,7 +204,7 @@
                   : 'bg-surface-strong hover:bg-card'
               }`}
             >
-              {optionLabel(option.option_labels, member)}
+              {memberName(option, member)}
             </button>
           {/each}
         </div>
@@ -227,9 +234,12 @@
       </div>
     {/if}
 
-    {#if options.more.length > 0}
+    {#if options.switched.length + options.more.length > 0}
       <div class="flex flex-col gap-3">
         <span class="text-lg font-semibold tracking-tight">{controlText('controls.more')}</span>
+        {#each options.switched as option (option.uid)}
+          <AdvancedOption {option} busy={gate.busy} {send} />
+        {/each}
         {#each options.more as option (option.uid)}
           <Stepper
             label={option.label}

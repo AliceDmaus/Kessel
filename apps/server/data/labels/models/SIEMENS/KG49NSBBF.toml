@@ -87,13 +87,13 @@ label = "Türalarm Kühlschrank"
 label = "Temperaturalarm Gefrierschrank"
 
 [features."Refrigeration.Common.Setting.EcoMode"]
-label = "Eco Modus"
+label = "Energiespar-Modus"
 
 [features."Refrigeration.Common.Setting.Freezer.SetpointTemperature"]
 label = "Temperatur Gefrierschrank"
 
 [features."Refrigeration.Common.Setting.Freezer.SuperMode"]
-label = "Super Modus Gefrierschrank"
+label = "Super-Gefrieren"
 enabled_by_default = true
 entity_category = "primary"
 
@@ -127,7 +127,7 @@ label = "Innenbeleuchtung"
 label = "Temperatur Kühlschrank"
 
 [features."Refrigeration.Common.Setting.Refrigerator.SuperMode"]
-label = "Super Modus Kühlschrank"
+label = "Super-Kühlen"
 enabled_by_default = true
 entity_category = "primary"
 
@@ -135,7 +135,7 @@ entity_category = "primary"
 label = "Sabbat-Modus"
 
 [features."Refrigeration.Common.Setting.VacationMode"]
-label = "Urlaubsmodus"
+label = "Urlaubs-Modus"
 
 [features."Refrigeration.Common.Status.Door.Freezer"]
 label = "Gefrierschranktür"
