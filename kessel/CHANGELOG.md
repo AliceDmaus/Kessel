@@ -1,5 +1,21 @@
 # Changelog
 
+## [0.5.0](https://github.com/AliceDmaus/Kessel/compare/v0.4.0...v0.5.0) (2026-12-05)
+
+
+### Features
+
+* **labels:** name appliance languages in their own language ([a92bdd9](https://github.com/AliceDmaus/Kessel/commit/a92bdd98dcf29ac2024f3e344ad13dce85bb0383))
+* select, start and stop programmes everywhere; fix the dishwasher start and the stop button ([#8](https://github.com/AliceDmaus/Kessel/issues/8)) ([22fc2fb](https://github.com/AliceDmaus/Kessel/commit/22fc2fb0e79e92beb527f8e7968184a2f47cf51a))
+
+
+### Bug Fixes
+
+* **mqtt:** keep entity states when the appliance only revises a description ([775a924](https://github.com/AliceDmaus/Kessel/commit/775a9243855a0846dcd2688d986a5ef372b7da70))
+* **server:** stop promptly while the web UI is open ([ec4df60](https://github.com/AliceDmaus/Kessel/commit/ec4df601ea112487223232822563f7c0cccf8061))
+* **web:** clean up the device page on phones ([7ff8306](https://github.com/AliceDmaus/Kessel/commit/7ff83060a0e3771fa8a88cc423bbbded731d896f))
+* **web:** page links 404 under Home Assistant ingress; add ZIP how-to ([#1](https://github.com/AliceDmaus/Kessel/issues/1)) ([331f139](https://github.com/AliceDmaus/Kessel/commit/331f1393a7ab69a06dca083d5882054e588a3185))
+
 ## [0.4.0](https://github.com/ediiiz/Kessel/compare/v0.3.1...v0.4.0) (2026-11-26)
 
 
