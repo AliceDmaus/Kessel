@@ -1,7 +1,8 @@
-# 0.4.1-beta.16
+# 0.4.1-beta.17
 
-Pre-release built from `e727b1e`. Changes since the first commit:
+Pre-release built from `ccb78ca`. Changes since the first commit:
 
+- fix(server): Oberfläche folgt dem aktuellen Zugriff und Wertebereich pro Programm
 - feat(web): bei laufendem Programm alles gesperrt außer Stopp und Pause/Fortsetzen
 - fix(web): Vorlage startet nicht ins Leere – gesperrt bei Fernstart aus oder offener Tür, mit Hinweis
 - fix(web): Auswahlmenüs auf den verfügbaren Platz begrenzt und scrollbar
