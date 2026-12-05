@@ -1,9 +1,9 @@
 import { type Recorder, expect, test } from '../support/fixtures.ts';
 
 const HOT_WATER = 'Dishcare.Dishwasher.Setting.HotWater';
-const DISCOVERY = 'homeassistant/device/kessel_dishwasher/config';
+const DISCOVERY = 'homeassistant/device/homeconnect_dishwasher/config';
 const COMPONENT = 'Dishcare_Dishwasher_Setting_HotWater';
-const TICKING_TOPIC = 'kessel/dishwasher/BSH/Common/Option/RemainingProgramTime/state';
+const TICKING_TOPIC = 'homeconnect/dishwasher/BSH/Common/Option/RemainingProgramTime/state';
 
 interface SelectConfig {
   platform: string;
@@ -33,7 +33,7 @@ test('a Home Assistant command updates the UI live and leaves discovery alone', 
   await broker.subscribe(DISCOVERY);
   await expect.poll(() => broker.on(DISCOVERY).length).toBeGreaterThan(0);
   const announcement = JSON.parse(broker.on(DISCOVERY)[0]?.payload ?? '{}') as DeviceMessage;
-  expect(announcement.origin.name).toBe('Kessel');
+  expect(announcement.origin.name).toBe('Home Connect');
   const config = announcement.components[COMPONENT];
   if (config === undefined) {
     throw new Error(`${COMPONENT} is not announced`);

@@ -1,7 +1,7 @@
 import { expect, test } from '../support/fixtures.ts';
 
 const TIME_LIGHT = 'Dishcare.Dishwasher.Setting.TimeLight';
-const STATE_TOPIC = 'kessel/dishwasher/Dishcare/Dishwasher/Setting/TimeLight/state';
+const STATE_TOPIC = 'homeconnect/dishwasher/Dishcare/Dishwasher/Setting/TimeLight/state';
 
 test('a quick action on the dishwasher applies at once and reaches MQTT', async ({
   page,

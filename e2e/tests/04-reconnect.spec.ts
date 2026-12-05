@@ -1,6 +1,6 @@
 import { expect, test } from '../support/fixtures.ts';
 
-const AVAILABILITY = 'kessel/dishwasher/availability';
+const AVAILABILITY = 'homeconnect/dishwasher/availability';
 
 test('the UI follows the appliance going away and coming back', async ({
   page,
