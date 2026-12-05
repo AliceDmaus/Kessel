@@ -18,6 +18,7 @@
     powerControl,
     programmeOptions,
     remoteStartBlocked,
+    settingSwitches,
     setpoints,
     stepMember,
     stepNumber,
@@ -54,6 +55,7 @@
   const temperatures = $derived(setpoints(entities));
   const switches = $derived(modes(entities));
   const lights = $derived(lighting(entities));
+  const others = $derived(settingSwitches(entities));
   const load = $derived(loadRecommendation(entities));
   const blocked = $derived(remoteStartBlocked(entities));
   const anyOption = $derived(
@@ -286,6 +288,17 @@
     <div class="flex flex-wrap gap-2">
       {#each switches as option (option.uid)}
         {@render toggle(option, 'mode-toggle')}
+      {/each}
+    </div>
+  </section>
+{/if}
+
+{#if others.length > 0}
+  <section class={CARD} data-testid="setting-switches" in:enter|global={{ index: index + 2 }}>
+    <span class="text-lg font-semibold tracking-tight">{controlText('controls.settings')}</span>
+    <div class="flex flex-wrap gap-2">
+      {#each others as option (option.uid)}
+        {@render toggle(option, 'setting-toggle')}
       {/each}
     </div>
   </section>

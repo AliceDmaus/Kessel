@@ -150,7 +150,7 @@
               data-testid="programme-select"
               aria-label={t('programme.label')}
               disabled={gate.busy}
-              class="bg-surface-strong h-11 w-full rounded-2xl sm:flex-1"
+              class="bg-surface-strong h-11 w-full rounded-2xl px-4 data-[size=default]:h-11 sm:flex-1"
             >
               {current?.label ?? t('programme.choose')}
             </Select.Trigger>

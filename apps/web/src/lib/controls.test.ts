@@ -3,6 +3,7 @@ import type { EntityDescriptor } from './api-types';
 import {
   lighting,
   modes,
+  settingSwitches,
   powerControl,
   programmeOptions,
   stepMember,
@@ -182,5 +183,13 @@ describe('switched options', () => {
     expect(modes(all).map((mode) => mode.label)).toEqual(['Sabbath']);
     expect(lighting(all).switches.map((one) => one.label)).toEqual(['A light']);
     expect(lighting(all).levels.map((one) => one.label)).toEqual(['Brightness']);
+    const childLock = entity({
+      feature_key: 'BSH.Common.Setting.ChildLock',
+      options: [],
+      value: 'false',
+      label: 'Child lock',
+    });
+    expect(modes([childLock])).toEqual([]);
+    expect(settingSwitches([childLock, sabbath]).map((one) => one.label)).toEqual(['Child lock']);
   });
 });

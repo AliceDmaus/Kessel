@@ -160,12 +160,25 @@ function isSwitch(entity: EntityDescriptor): boolean {
 
 const byLabel = (a: EntityDescriptor, b: EntityDescriptor) => a.label.localeCompare(b.label);
 
+function isMode(entity: EntityDescriptor): boolean {
+  return entity.feature_key?.endsWith('Mode') === true;
+}
+
 /**
  * The appliance's own on/off modes, such as a fridge's super cooling, eco, vacation and sabbath
- * modes or a washer's child lock. The lights are {@link lighting}.
+ * modes. The lights are {@link lighting}; other switches (a child lock) {@link settingSwitches}.
  */
 export function modes(entities: readonly EntityDescriptor[]): EntityDescriptor[] {
-  return entities.filter((entity) => isSwitch(entity) && !isLight(entity)).toSorted(byLabel);
+  return entities
+    .filter((entity) => isSwitch(entity) && !isLight(entity) && isMode(entity))
+    .toSorted(byLabel);
+}
+
+/** Every other prominent on/off setting, such as a child lock. */
+export function settingSwitches(entities: readonly EntityDescriptor[]): EntityDescriptor[] {
+  return entities
+    .filter((entity) => isSwitch(entity) && !isLight(entity) && !isMode(entity))
+    .toSorted(byLabel);
 }
 
 export interface Lighting {

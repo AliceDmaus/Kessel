@@ -40,12 +40,6 @@
           {#if program.description !== null}
             <p class="text-muted-foreground line-clamp-2 text-xs">{program.description}</p>
           {/if}
-          {#if program.execution !== null}
-            <span
-              class="text-muted-foreground/80 mt-auto pt-1 font-mono text-[0.65rem]"
-              data-testid="program-execution">{program.execution}</span
-            >
-          {/if}
         </li>
       {/each}
     </ul>

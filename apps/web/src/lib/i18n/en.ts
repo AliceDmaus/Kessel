@@ -134,6 +134,7 @@ export const en = {
   'controls.temperatures': 'Temperatures',
   'controls.modes': 'Modes',
   'controls.lighting': 'Lighting',
+  'controls.settings': 'Settings',
   'dosing.title': 'i-DOS',
   'dosing.container': 'Container {n}',
   'dosing.detergent': 'Detergent',
