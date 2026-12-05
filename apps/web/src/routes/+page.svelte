@@ -171,11 +171,11 @@
       </button>
       <a href={link(ROUTES.inspector)} class={SHORTCUT}>
         {@render bubble(Activity, 175)}
-        Frames
+        {t('nav.frames')}
       </a>
       <a href={link(ROUTES.config)} class={SHORTCUT}>
         {@render bubble(Settings, 300)}
-        Settings
+        {t('nav.settings')}
       </a>
     </div>
   </section>

@@ -182,6 +182,8 @@ export const en = {
   'frames.title': 'Frames',
   'frames.pageTitle': 'Frame inspector — {app}',
   'frames.paused': 'Paused',
+  'frames.pause': 'Pause',
+  'frames.resume': 'Resume',
   'frames.live': 'Live',
   'frames.events': '{count} events',
   'frames.held': 'paused — {count} held',

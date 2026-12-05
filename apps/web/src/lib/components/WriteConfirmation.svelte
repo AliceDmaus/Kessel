@@ -69,7 +69,7 @@
           onclick={() => gate.cancel()}
           class="press hover:bg-muted inline-flex h-8 items-center rounded-lg border px-3 text-sm font-medium disabled:opacity-50"
         >
-          Cancel
+          {t('common.cancel')}
         </button>
         <button
           type="button"

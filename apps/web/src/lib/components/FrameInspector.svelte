@@ -305,10 +305,10 @@
         >
           {#if paused}
             <Play class="size-3.5" aria-hidden="true" />
-            Resume
+            {inspectorText('frames.resume')}
           {:else}
             <Pause class="size-3.5" aria-hidden="true" />
-            Pause
+            {inspectorText('frames.pause')}
           {/if}
         </button>
         <button

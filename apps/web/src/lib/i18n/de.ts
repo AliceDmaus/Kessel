@@ -171,6 +171,8 @@ export const de = {
   'frames.title': 'Protokoll',
   'frames.pageTitle': 'Protokoll — {app}',
   'frames.paused': 'Pausiert',
+  'frames.pause': 'Anhalten',
+  'frames.resume': 'Fortsetzen',
   'frames.live': 'Live',
   'frames.events': '{count} Ereignisse',
   'frames.held': 'pausiert — {count} zurückgehalten',
