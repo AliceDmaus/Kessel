@@ -1,6 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { WriteOutcome } from '$lib/api-types';
-import { ACTIVE_PROGRAM, SELECTED_PROGRAM, programmeRuns, programmeWriter } from './programme';
+import {
+  ACTIVE_PROGRAM,
+  SELECTED_PROGRAM,
+  programmeRuns,
+  programmeWriter,
+  startBlock,
+  pauseCommand,
+} from './programme';
 
 /**
  * The programme card proposes every action as a write to a programme pointer, so the confirmation
@@ -65,5 +72,45 @@ describe('programme_runs_by_the_operation_state', () => {
     expect(programmeRuns(null, ECO)).toBe(true);
     expect(programmeRuns(undefined, '0')).toBe(false);
     expect(programmeRuns(null, null)).toBe(false);
+  });
+});
+
+function status(key: string, value: string) {
+  return { feature_key: `BSH.Common.Status.${key}`, value };
+}
+
+describe('startBlock', () => {
+  it('names what keeps the appliance from starting', () => {
+    expect(startBlock([status('OperationState', 'Run')])).toBe('running');
+    expect(startBlock([status('RemoteControlStartAllowed', 'false')])).toBe('remoteStart');
+    expect(
+      startBlock([status('RemoteControlStartAllowed', 'true'), status('DoorState', 'Open')]),
+    ).toBe('doorOpen');
+    expect(
+      startBlock([status('OperationState', 'Ready'), status('DoorState', 'Closed')]),
+    ).toBeNull();
+  });
+});
+
+function command(feature_key: string, value: string | null) {
+  return { feature_key, value, writable: true, available: true };
+}
+
+describe('pauseCommand', () => {
+  const entity = command;
+  const commands = [
+    entity('BSH.Common.Command.PauseProgram', null),
+    entity('BSH.Common.Command.ResumeProgram', null),
+  ];
+
+  it('pauses a running programme and resumes a paused one', () => {
+    expect(pauseCommand([entity('BSH.Common.Status.OperationState', 'Run'), ...commands])).toEqual({
+      featureKey: 'BSH.Common.Command.PauseProgram',
+      resume: false,
+    });
+    expect(
+      pauseCommand([entity('BSH.Common.Status.OperationState', 'Pause'), ...commands]),
+    ).toEqual({ featureKey: 'BSH.Common.Command.ResumeProgram', resume: true });
+    expect(pauseCommand([entity('BSH.Common.Status.OperationState', 'Run')])).toBeNull();
   });
 });

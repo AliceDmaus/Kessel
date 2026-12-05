@@ -10,9 +10,11 @@
   import type { EntityDescriptor } from '$lib/api-types';
   import {
     confirmsWrites,
+    controlText,
     memberName,
     powerControl,
     powerOffered,
+    programmeRunning,
     remoteStartBlocked,
     timeControl,
   } from '$lib/controls';
@@ -45,6 +47,9 @@
   const time = $derived(timeControl(entities));
   const blocked = $derived(remoteStartBlocked(entities));
   const off = $derived(power !== null && !power.on);
+  /** While a programme runs, only stop and pause (on the programme card) are offered. */
+  const running = $derived(programmeRunning(entities));
+  const locked = $derived(gate.busy || running);
 
   function send(entity: EntityDescriptor, value: string, shown?: string): void {
     const proposed = {
@@ -61,18 +66,29 @@
 </script>
 
 {#if power !== null}
-  <PowerCard control={power} {blocked} busy={gate.busy} {send} {index} />
+  <PowerCard control={power} {blocked} busy={locked} {send} {index} />
+{/if}
+
+{#if running}
+  <p
+    class="glass text-muted-foreground rounded-2xl border px-4 py-3 text-sm"
+    data-testid="controls-locked"
+  >
+    {controlText('controls.locked')}
+  </p>
 {/if}
 
 <!-- Switched off: only the power card; nothing else can be set until it is on. -->
 {#if !off}
-  <ProgrammeOptionsCard {entities} busy={gate.busy} {send} index={index + 1} />
-  <DosingCard {entities} busy={gate.busy} {send} index={index + 2} />
+  <ProgrammeOptionsCard {entities} busy={locked} {send} index={index + 1} />
+  <DosingCard {entities} busy={locked} {send} index={index + 2} />
   {#if time !== null}
-    <TimeCard control={time} busy={gate.busy} {send} index={index + 2} />
+    <TimeCard control={time} busy={locked} {send} index={index + 2} />
   {/if}
-  <SettingsCards {entities} busy={gate.busy} {send} index={index + 2} />
-  <QuickActions {entities} {slug} {role} {write} index={index + 3} />
+  <SettingsCards {entities} busy={locked} {send} index={index + 2} />
+  {#if !running}
+    <QuickActions {entities} {slug} {role} {write} index={index + 3} />
+  {/if}
 {/if}
 
 {#if confirmFirst}

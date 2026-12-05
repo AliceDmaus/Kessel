@@ -102,3 +102,59 @@ export function programmeSections<P extends { group: string | null }>(
   }
   return sections;
 }
+
+/** Why a start from here would be refused now; `null` when nothing stands in its way. */
+export type StartBlock = 'running' | 'remoteStart' | 'doorOpen' | null;
+
+function valueOf(
+  entities: readonly { feature_key: string | null; value: string | null }[],
+  suffix: string,
+): string | null {
+  return entities.find((entity) => entity.feature_key?.endsWith(suffix) === true)?.value ?? null;
+}
+
+/**
+ * What keeps the appliance from starting a programme now: one already runs, remote start is off
+ * at the appliance, or its door is open. The appliance would refuse each with a bare error.
+ */
+export function startBlock(
+  entities: readonly { feature_key: string | null; value: string | null }[],
+): StartBlock {
+  if (
+    programmeRuns(
+      valueOf(entities, 'Status.OperationState'),
+      valueOf(entities, 'Root.ActiveProgram'),
+    )
+  ) {
+    return 'running';
+  }
+  if (valueOf(entities, 'Status.RemoteControlStartAllowed') === 'false') return 'remoteStart';
+  const door = valueOf(entities, 'Status.DoorState');
+  return door === 'Open' || door === 'Ajar' ? 'doorOpen' : null;
+}
+
+/** The command that pauses or resumes the running programme, when the appliance takes one now. */
+export function pauseCommand(
+  entities: readonly {
+    feature_key: string | null;
+    value: string | null;
+    writable: boolean;
+    available: boolean;
+  }[],
+): { featureKey: string; resume: boolean } | null {
+  const operation = valueOf(entities, 'Status.OperationState');
+  const command = (suffix: string) =>
+    entities.find(
+      (entity) =>
+        entity.feature_key?.endsWith(suffix) === true && entity.writable && entity.available,
+    )?.feature_key ?? null;
+  if (operation === 'Pause') {
+    const resume = command('Command.ResumeProgram');
+    return resume === null ? null : { featureKey: resume, resume: true };
+  }
+  if (operation === 'Run') {
+    const pause = command('Command.PauseProgram');
+    return pause === null ? null : { featureKey: pause, resume: false };
+  }
+  return null;
+}

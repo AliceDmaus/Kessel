@@ -265,6 +265,10 @@ export const en = {
   'onboarding.connected': 'Connected.',
   'onboarding.hostOrIp': 'Appliance host or IP',
   'onboarding.tryHost': 'Try this host',
+  'programme.pause': 'Pause',
+  'programme.resume': 'Resume',
+  'programme.blockedRemote': 'Starting needs remote start: switch it on at the appliance.',
+  'programme.blockedDoor': 'Close the door to start.',
 } as const;
 
 export type MessageKey = keyof typeof en;

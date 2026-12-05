@@ -9,7 +9,8 @@
    */
   import type { ApiClient } from '$lib/api';
   import type { EntityDescriptor, Preset, ProgramDescriptor } from '$lib/api-types';
-  import { memberName, startBlock } from '$lib/controls';
+  import { memberName } from '$lib/controls';
+  import { startBlock } from '$lib/programme';
   import { presetText } from '$lib/presets';
   import { Play, Plus, Star, X } from '$lib/icons';
   import { enter } from '$lib/motion';
@@ -132,9 +133,11 @@
 
   {#if block !== null && presets.length > 0}
     <p class="text-warning text-xs font-medium" data-testid="preset-blocked">
-      {block === 'remoteStart'
-        ? presetText('presets.remoteStartOff')
-        : presetText('presets.doorOpen')}
+      {block === 'running'
+        ? presetText('presets.running')
+        : block === 'remoteStart'
+          ? presetText('presets.remoteStartOff')
+          : presetText('presets.doorOpen')}
     </p>
   {/if}
 
@@ -200,7 +203,7 @@
     <button
       type="submit"
       data-testid="preset-save"
-      disabled={busy || !canSave}
+      disabled={busy || !canSave || block === 'running'}
       class="press bg-surface-strong hover:bg-card inline-flex h-10 items-center gap-1.5 rounded-full border px-4 text-sm font-medium disabled:opacity-50"
     >
       <Plus class="size-4" aria-hidden="true" />

@@ -85,4 +85,7 @@ export const deControls = {
     'Ist eine Entität gewählt, hat sie Vorrang (z. B. ein dynamischer Tarif); ct/kWh wird in Euro umgerechnet.',
   'presets.remoteStartOff': 'Zum Starten den Fernstart am Gerät aktivieren.',
   'presets.doorOpen': 'Zum Starten die Tür schließen.',
+  'controls.locked':
+    'Ein Programm läuft: Die Einstellungen sind bis zum Ende gesperrt. Stoppen oder pausieren geht oben in der Programmkarte.',
+  'presets.running': 'Gerade läuft ein Programm; Vorlagen starten, sobald es fertig ist.',
 } satisfies Record<keyof typeof enControls, string>;

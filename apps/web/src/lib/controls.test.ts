@@ -6,7 +6,6 @@ import {
   relativeForClock,
   clockForRelative,
   settingSwitches,
-  startBlock,
   powerControl,
   programmeOptions,
   stepMember,
@@ -244,20 +243,5 @@ describe('relativeForClock', () => {
   it('shows the clock a relative value points at', () => {
     expect(clockForRelative('5400', now)).toBe('16:30');
     expect(clockForRelative(null, now)).toBe('');
-  });
-});
-
-describe('startBlock', () => {
-  const status = (key: string, value: string) =>
-    entity({ feature_key: `BSH.Common.Status.${key}`, options: [], value, writable: false });
-
-  it('names what keeps the appliance from starting', () => {
-    expect(startBlock([status('RemoteControlStartAllowed', 'false')])).toBe('remoteStart');
-    expect(
-      startBlock([status('RemoteControlStartAllowed', 'true'), status('DoorState', 'Open')]),
-    ).toBe('doorOpen');
-    expect(
-      startBlock([status('RemoteControlStartAllowed', 'true'), status('DoorState', 'Closed')]),
-    ).toBeNull();
   });
 });

@@ -82,4 +82,7 @@ export const enControls = {
     'When set, the entity wins (a dynamic tariff, say); ct/kWh is converted to euros.',
   'presets.remoteStartOff': 'Starting needs remote start: switch it on at the appliance first.',
   'presets.doorOpen': 'Close the door to start.',
+  'controls.locked':
+    'A programme is running: settings are locked until it ends. Stop or pause it on the programme card.',
+  'presets.running': 'A programme is running; presets start once it has ended.',
 } as const;

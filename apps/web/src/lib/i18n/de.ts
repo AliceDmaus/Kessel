@@ -251,4 +251,8 @@ export const de = {
   'onboarding.connected': 'Verbunden.',
   'onboarding.hostOrIp': 'Host oder IP des Geräts',
   'onboarding.tryHost': 'Diesen Host versuchen',
+  'programme.pause': 'Pause',
+  'programme.resume': 'Fortsetzen',
+  'programme.blockedRemote': 'Zum Starten den Fernstart am Gerät aktivieren.',
+  'programme.blockedDoor': 'Zum Starten die Tür schließen.',
 } satisfies Messages;

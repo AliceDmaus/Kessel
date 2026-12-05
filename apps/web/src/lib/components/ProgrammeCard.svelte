@@ -11,7 +11,7 @@
    */
   import { t } from '$lib/i18n.svelte';
   import type { EntityDescriptor, ProgramDescriptor } from '$lib/api-types';
-  import { CircleStop, Play, Timer } from '$lib/icons';
+  import { CircleStop, Pause, Play, Timer } from '$lib/icons';
   import { isHeating } from '$lib/appliance';
   import * as Select from '$lib/components/ui/select';
   import {
@@ -20,7 +20,9 @@
     SELECTED_PROGRAM,
     offeredProgrammes,
     programmeRuns,
+    pauseCommand,
     programmeSections,
+    startBlock,
   } from '$lib/programme';
   import { displayValue, programFor, progressPercent } from '$lib/value';
   import { enter, flash } from '$lib/motion';
@@ -98,6 +100,9 @@
   const selectable = $derived(selected?.writable === true && named.length > 0);
 
   const gate = new WriteGate();
+  /** What keeps a start from here from being accepted now (`running` shows Stop instead). */
+  const block = $derived(startBlock(entities));
+  const pause = $derived(running ? pauseCommand(entities) : null);
   const confirmFirst = $derived(isHeating(role));
 
   function propose(send: Writer, proposed: ProposedWrite): void {
@@ -158,7 +163,7 @@
             <Select.Trigger
               data-testid="programme-select"
               aria-label={t('programme.label')}
-              disabled={gate.busy}
+              disabled={gate.busy || running}
               class="bg-surface-strong h-11 w-full rounded-2xl px-4 data-[size=default]:h-11 sm:flex-1"
             >
               {current?.label ?? t('programme.choose')}
@@ -200,12 +205,36 @@
               ? t('programme.stop', { name: name ?? t('programme.stopFallback') })
               : t('programme.stopping')}
           </button>
+          {#if pause !== null}
+            {@const command = pause}
+            <button
+              type="button"
+              data-testid="programme-pause"
+              disabled={gate.busy}
+              onclick={() => {
+                propose(send, {
+                  featureKey: command.featureKey,
+                  value: 'true',
+                  label: command.resume ? t('programme.resume') : t('programme.pause'),
+                });
+              }}
+              class="press bg-surface-strong hover:bg-card inline-flex h-11 items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-60"
+            >
+              {#if command.resume}
+                <Play class="size-4" aria-hidden="true" />
+                {t('programme.resume')}
+              {:else}
+                <Pause class="size-4" aria-hidden="true" />
+                {t('programme.pause')}
+              {/if}
+            </button>
+          {/if}
         {:else if current !== null}
           {@const program = current}
           <button
             type="button"
             data-testid="programme-start"
-            disabled={gate.busy}
+            disabled={gate.busy || block !== null}
             aria-busy={gate.sending !== null}
             title={program.feature_key}
             onclick={() => {
@@ -224,6 +253,12 @@
           </button>
         {/if}
       </div>
+    {/if}
+
+    {#if !running && block !== null && current !== null}
+      <p class="text-warning -mt-2 text-xs font-medium" data-testid="programme-start-blocked">
+        {block === 'remoteStart' ? t('programme.blockedRemote') : t('programme.blockedDoor')}
+      </p>
     {/if}
 
     {#if time !== null}

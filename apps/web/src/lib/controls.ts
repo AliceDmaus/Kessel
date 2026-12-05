@@ -12,6 +12,7 @@ import { isHeating, offersPower, optionLabel } from './appliance';
 import { t } from './i18n.svelte';
 import type { MessageKey } from './i18n/en';
 import { DOSING_OPTION } from './dosing';
+import { programmeRuns } from './programme';
 
 /** The member that switches the appliance off, in the order appliances usually declare them. */
 const OFF_MEMBERS = ['Off', 'Standby', 'MainsOff'] as const;
@@ -222,18 +223,17 @@ export function loadRecommendation(entities: readonly EntityDescriptor[]): numbe
   return Number.isFinite(grams) && grams > 0 ? grams / 1000 : null;
 }
 
-/** Why the appliance would refuse a start from here now: remote start off, or its door open. */
-export type StartBlock = 'remoteStart' | 'doorOpen' | null;
-
-export function startBlock(entities: readonly EntityDescriptor[]): StartBlock {
-  if (remoteStartBlocked(entities)) return 'remoteStart';
-  const door = byKey(entities, 'Status.DoorState')?.value;
-  return door === 'Open' || door === 'Ajar' ? 'doorOpen' : null;
-}
-
 /** Whether the appliance refuses a start from here until remote start is switched on at it. */
 export function remoteStartBlocked(entities: readonly EntityDescriptor[]): boolean {
   return byKey(entities, 'Status.RemoteControlStartAllowed')?.value === 'false';
+}
+
+/** Whether a programme runs (or is paused, or waits for its delayed start): settings are locked. */
+export function programmeRunning(entities: readonly EntityDescriptor[]): boolean {
+  return programmeRuns(
+    byKey(entities, 'Status.OperationState')?.value,
+    byKey(entities, 'Root.ActiveProgram')?.value,
+  );
 }
 
 /** The appliance controls' own words, for the controls component (`controls.*` keys only). */
