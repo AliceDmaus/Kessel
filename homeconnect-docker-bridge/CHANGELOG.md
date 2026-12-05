@@ -1,6 +1,6 @@
-# 0.4.1-beta.10
+# 0.4.1-beta.11
 
-Pre-release built from `638dac3`. Changes since the first commit:
+Pre-release built from `4d7f73a`. Changes since the first commit:
 
 - fix(web): Kindersicherung unter Einstellungen, Sofort, Programmauswahl bündig, kein 'none'
 - feat(web): Beleuchtung getrennt von den Modi, Geräte am Handy untereinander
