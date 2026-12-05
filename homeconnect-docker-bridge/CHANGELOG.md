@@ -1,7 +1,13 @@
-# 0.4.1-beta.13
+# 0.4.1-beta.14
 
-Pre-release built from `b85ac7f`. Changes since the first commit:
+Pre-release built from `c9ed8ff`. Changes since the first commit:
 
+- feat: Verbrauchs-Einstellungen mit Auswahl, fester Preis, Umgebungsvariablen HCDB_*
+- feat: Verbrauch pro Lauf – Energiezähler aus Home Assistant, Kosten, Verlauf
+- feat: eigene Vorlagen – Programm mit Optionen speichern, mit einem Tipp starten, als Knopf in Home Assistant
+- feat(web): Start-/Endzeit als Uhrzeit wählen; Gerätebedienung in Karten aufgeteilt
+- fix: Kurzname HomeConnect Bridge in Seitenleiste und Kopfzeile
+- fix(web): App-Name statt 'kessel' in der Versionszeile, keine Dauer ohne Programm
 - fix(mapping): Programmauswahl überall in Gerätereihenfolge
 - feat: Programme in Gerätereihenfolge und nach Programmgruppen, keine doppelte Liste
 - fix(mapping): Optionen, die jedes Programm nur lesbar deklariert, sind nicht beschreibbar
