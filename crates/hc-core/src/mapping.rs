@@ -274,9 +274,11 @@ impl DeviceMapping {
                 map_entity(device_id, model, &entity)
             })
             .collect();
-        let programs = model
-            .programs()
-            .values()
+        // The appliance's own order (its selector), not the uid order.
+        let mut declared: Vec<_> = model.programs().values().collect();
+        declared.sort_by_key(|program| program.position);
+        let programs = declared
+            .into_iter()
             .map(|program| ProgramEntry {
                 uid: program.uid,
                 key: program.key.clone(),
@@ -505,9 +507,11 @@ fn map_entity(device_id: &DeviceId, model: &EntityModel, entity: &Entity) -> Ent
 /// an option. Unnamed programmes are omitted. An empty list is valid (the fridge has no
 /// programmes).
 fn program_options(model: &EntityModel) -> Vec<String> {
-    model
-        .programs()
-        .values()
+    // The appliance's own order (its selector), not the uid order.
+    let mut programs: Vec<_> = model.programs().values().collect();
+    programs.sort_by_key(|program| program.position);
+    programs
+        .into_iter()
         .filter_map(|program| program.key.clone())
         .collect()
 }
