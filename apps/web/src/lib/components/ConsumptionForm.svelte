@@ -87,12 +87,15 @@
       : [{ entity_id: current, name: current, unit: null }, ...list];
   }
 
-  const FIELD = 'bg-surface-strong h-10 rounded-xl border px-3 text-sm disabled:opacity-60';
-  const HEADING = 'text-sm font-semibold tracking-wide uppercase text-muted-foreground';
+  /** The same look as the settings form above it. */
+  const FIELD =
+    'border-input bg-background focus-visible:border-ring focus-visible:ring-ring/50 h-9 w-full rounded-lg border px-2.5 text-sm transition-colors focus-visible:ring-[3px] focus-visible:outline-none disabled:opacity-60';
+  const LABEL = 'text-muted-foreground text-xs font-medium';
+  const HEADING = 'text-xs font-semibold tracking-tight';
 </script>
 
 <form
-  class="glass flex max-w-2xl flex-col gap-5 rounded-3xl border p-5"
+  class="bg-card flex max-w-2xl flex-col gap-4 rounded-xl border p-4"
   data-testid="consumption-settings"
   onsubmit={(event) => {
     event.preventDefault();
@@ -100,8 +103,8 @@
   }}
 >
   <div class="flex flex-col gap-1">
-    <span class="text-lg font-semibold tracking-tight">{runText('runs.settingsTitle')}</span>
-    <p class="text-muted-foreground text-sm">{runText('runs.settingsHint')}</p>
+    <h2 class="text-sm font-semibold tracking-tight">{runText('runs.settingsTitle')}</h2>
+    <p class="text-muted-foreground text-xs">{runText('runs.settingsHint')}</p>
   </div>
 
   <div class="flex flex-col gap-3">
@@ -109,7 +112,7 @@
     {#each devices as device (device.slug)}
       {@const current = meters[device.slug] ?? ''}
       <label class="flex flex-col gap-1">
-        <span class="text-sm font-medium">{deviceTitle(device)}</span>
+        <span class={LABEL}>{deviceTitle(device)}</span>
         <select
           data-testid="consumption-meter"
           data-slug={device.slug}
@@ -129,7 +132,7 @@
   <div class="flex flex-col gap-3">
     <span class={HEADING}>{runText('runs.priceHeading')}</span>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">{runText('runs.priceFixed')}</span>
+      <span class={LABEL}>{runText('runs.priceFixed')}</span>
       <input
         data-testid="consumption-price"
         bind:value={price}
@@ -145,7 +148,7 @@
       </span>
     </label>
     <label class="flex flex-col gap-1">
-      <span class="text-sm font-medium">{runText('runs.priceEntity')}</span>
+      <span class={LABEL}>{runText('runs.priceEntity')}</span>
       <select data-testid="consumption-price-entity" bind:value={priceEntity} class={FIELD}>
         <option value="">{runText('runs.noPriceEntity')}</option>
         {#each options(choices.prices, priceEntity) as choice (choice.entity_id)}
@@ -161,7 +164,7 @@
       type="submit"
       data-testid="consumption-save"
       disabled={busy}
-      class="press bg-primary text-primary-foreground h-10 rounded-full px-5 text-sm font-semibold disabled:opacity-60"
+      class="press bg-primary text-primary-foreground hover:bg-primary/90 h-9 rounded-lg px-4 text-sm font-medium disabled:opacity-60"
     >
       {runText('runs.save')}
     </button>

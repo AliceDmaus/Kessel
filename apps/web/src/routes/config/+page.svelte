@@ -76,15 +76,14 @@
         <Skeleton class="h-24 rounded-xl" />
       </div>
     {:then view}
-      <div in:enter|global={{ index: 1 }}>
+      <!-- One child of `.stack`, which overlays its children for the loading crossfade. -->
+      <div class="flex flex-col gap-5" in:enter|global={{ index: 1 }}>
         <ConfigForm
           {view}
           save={(update) => client.saveConfig(update)}
           restart={() => client.restart()}
           health={() => client.health()}
         />
-      </div>
-      <div class="mt-5" in:enter|global={{ index: 2 }}>
         <ConsumptionForm api={client} />
       </div>
     {:catch error}
