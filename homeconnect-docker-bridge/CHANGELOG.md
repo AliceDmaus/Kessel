@@ -1,7 +1,11 @@
-# 0.4.1-beta.12
+# 0.4.1-beta.13
 
-Pre-release built from `39e15a8`. Changes since the first commit:
+Pre-release built from `b85ac7f`. Changes since the first commit:
 
+- fix(mapping): Programmauswahl überall in Gerätereihenfolge
+- feat: Programme in Gerätereihenfolge und nach Programmgruppen, keine doppelte Liste
+- fix(mapping): Optionen, die jedes Programm nur lesbar deklariert, sind nicht beschreibbar
+- feat(web): Gerätestatus auf der Startseite, ausgeschaltete Geräte nur mit Einschalten
 - fix(web): Kindersicherung unter Einstellungen, Sofort, Programmauswahl bündig, kein 'none'
 - feat(web): Beleuchtung getrennt von den Modi, Geräte am Handy untereinander
 - fix(server): Drehzahl bedienbar, wenn das Programm sie erlaubt
