@@ -635,6 +635,66 @@ pub fn build_start_command(
             .and_then(|uid| model.program(uid))
             .ok_or(SetError::NoProgramSelected)?,
     };
+    Ok(build_start_with(model, values, program, Vec::new()))
+}
+
+/// A start that brings its own options: `{"program":"<key>","options":{"<feature key>":"<member or
+/// value>",…}}`, the body a saved preset's button sends. Each option must be one the programme
+/// declares; its value is converted like any other write ([`value_for_write`]). A delayed start
+/// set on the appliance still travels along, unless the request names one itself.
+#[derive(Debug, serde::Deserialize)]
+struct StartRequest {
+    program: String,
+    #[serde(default)]
+    options: std::collections::BTreeMap<String, String>,
+}
+
+/// [`build_start_command`] for a [`StartRequest`].
+///
+/// # Errors
+///
+/// [`SetError::InvalidPayload`] for a body that does not parse, a programme the appliance does not
+/// declare, or an option that programme does not take; a conversion error for a value the option
+/// does not accept.
+pub fn build_start_with_options(
+    model: &EntityModel,
+    values: Option<&crate::shadow::Shadow>,
+    payload: &str,
+) -> Result<WriteCommand, SetError> {
+    let request: StartRequest = serde_json::from_str(payload)
+        .map_err(|error| SetError::InvalidPayload(format!("start request: {error}")))?;
+    let program = declared_program(model, &request.program)?;
+    let mut options = Vec::with_capacity(request.options.len());
+    for (key, value) in &request.options {
+        let entity = model
+            .entity_by_key(key)
+            .filter(|entity| {
+                program
+                    .options
+                    .iter()
+                    .any(|option| option.ref_uid == entity.uid)
+            })
+            .ok_or_else(|| {
+                SetError::InvalidPayload(format!("'{key}' is not an option of {}", request.program))
+            })?;
+        options.push((entity.uid, value_for_write(model, entity, value)?));
+    }
+    Ok(build_start_with(model, values, program, options))
+}
+
+/// The start frame for `program` with `options`, plus the appliance's delayed start when it has one
+/// set and `options` does not already carry it.
+fn build_start_with(
+    model: &EntityModel,
+    values: Option<&crate::shadow::Shadow>,
+    program: &hc_profile::Program,
+    mut options: Vec<(u16, Value)>,
+) -> WriteCommand {
+    let current = |uid: u16| {
+        values?
+            .get(u64::from(uid))
+            .map(crate::shadow::ShadowEntry::value)
+    };
     let delay = model
         .entity_by_key(START_IN_RELATIVE_KEY)
         .filter(|start_in| {
@@ -649,11 +709,12 @@ pub fn build_start_command(
                 .filter(|seconds| *seconds > 0)?;
             Some((start_in.uid, Value::from(seconds)))
         });
-    Ok(crate::write::start_command(
-        model,
-        program.uid,
-        delay.into_iter().collect(),
-    ))
+    if let Some((uid, seconds)) = delay
+        && !options.iter().any(|(option, _)| *option == uid)
+    {
+        options.push((uid, seconds));
+    }
+    crate::write::start_command(model, program.uid, options)
 }
 
 /// The programme a start control payload names, or `None` for "the selected one": an empty
@@ -685,7 +746,11 @@ pub async fn handle_set<T: WriteTransport>(
     // the appliance's own member first. A payload that is already a declared member is never
     // reinterpreted (see `PresentedEntity::raw_member`).
     let command = if relative_set_topic == START_PROGRAM_TOPIC {
-        build_start_command(device.model, device.values, named_programme(payload))?
+        if payload.trim_start().starts_with('{') {
+            build_start_with_options(device.model, device.values, payload)?
+        } else {
+            build_start_command(device.model, device.values, named_programme(payload))?
+        }
     } else {
         let resolved =
             resolve_member_payload(device.mapping, relative_set_topic, payload, device.names);

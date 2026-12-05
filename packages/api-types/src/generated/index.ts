@@ -17,6 +17,8 @@ export type * from './ManualHostRequest.js';
 export type * from './MqttBrokerView.js';
 export type * from './MqttSource.js';
 export type * from './OnboardingResult.js';
+export type * from './Preset.js';
+export type * from './PresetRequest.js';
 export type * from './ProfilePreview.js';
 export type * from './ProgramDescriptor.js';
 export type * from './RestartOutcome.js';

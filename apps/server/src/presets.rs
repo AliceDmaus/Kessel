@@ -1,0 +1,263 @@
+//! Presets: a programme with its options, saved under a name per appliance ("Towels: Cotton 60 °C,
+//! 1400 rpm, extra rinse") and started in one frame from the web UI or a Home Assistant button.
+//!
+//! A preset is taken from what the appliance holds at the moment it is saved, so the combination is
+//! one the appliance has already accepted. It stores feature keys and raw member values, never a
+//! uid, so it survives a re-onboarded profile.
+//!
+//! Kept in `presets.json` beside the configuration file, which on the add-on is `/data`, so a Home
+//! Assistant backup carries it. Every change is written at once (to a temporary file, then
+//! renamed) and announced on [`PresetStore::changes`], which the MQTT bridge watches to re-announce
+//! the device with its preset buttons.
+
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
+
+use parking_lot::Mutex;
+
+use crate::types::Preset;
+
+/// Every device's presets, by slug.
+type Table = BTreeMap<String, Vec<Preset>>;
+
+/// The presets of every appliance, and where they are kept.
+#[derive(Debug)]
+pub struct PresetStore {
+    path: Option<PathBuf>,
+    table: Mutex<Table>,
+    changes: tokio::sync::watch::Sender<u64>,
+}
+
+/// Why a preset could not be stored.
+#[derive(Debug, thiserror::Error)]
+pub enum PresetError {
+    /// The file could not be written.
+    #[error("presets could not be saved: {0}")]
+    Io(#[from] std::io::Error),
+    /// The table could not be encoded.
+    #[error("presets could not be encoded: {0}")]
+    Encode(#[from] serde_json::Error),
+}
+
+impl PresetStore {
+    /// A store kept only in memory (tests, and a daemon without a data directory).
+    #[must_use]
+    pub fn in_memory() -> Self {
+        Self {
+            path: None,
+            table: Mutex::new(Table::new()),
+            changes: tokio::sync::watch::channel(0).0,
+        }
+    }
+
+    /// The store kept in `path`, read now. A missing or unreadable file starts empty: losing the
+    /// presets is better than refusing to start, and the reason is logged.
+    #[must_use]
+    pub fn at(path: PathBuf) -> Self {
+        let table = match std::fs::read(&path) {
+            Ok(bytes) => serde_json::from_slice(&bytes).unwrap_or_else(|error| {
+                tracing::warn!(%error, "presets file is not readable; starting without presets");
+                Table::new()
+            }),
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => Table::new(),
+            Err(error) => {
+                tracing::warn!(%error, "presets file could not be read; starting without presets");
+                Table::new()
+            }
+        };
+        Self {
+            path: Some(path),
+            table: Mutex::new(table),
+            changes: tokio::sync::watch::channel(0).0,
+        }
+    }
+
+    /// The presets file that sits beside a configuration file.
+    #[must_use]
+    pub fn beside(config_file: &Path) -> PathBuf {
+        config_file
+            .parent()
+            .unwrap_or_else(|| Path::new("."))
+            .join("presets.json")
+    }
+
+    /// A receiver that wakes on every change, for re-announcing preset buttons.
+    #[must_use]
+    pub fn changes(&self) -> tokio::sync::watch::Receiver<u64> {
+        self.changes.subscribe()
+    }
+
+    /// One appliance's presets, in the order they were saved.
+    #[must_use]
+    pub fn list(&self, slug: &str) -> Vec<Preset> {
+        self.table.lock().get(slug).cloned().unwrap_or_default()
+    }
+
+    /// One preset by id.
+    #[must_use]
+    pub fn get(&self, slug: &str, id: &str) -> Option<Preset> {
+        self.table
+            .lock()
+            .get(slug)
+            .and_then(|list| list.iter().find(|preset| preset.id == id).cloned())
+    }
+
+    /// Saves a new preset and returns it. The id is derived from the name, made unique on the
+    /// appliance, so a Home Assistant button keeps its entity id while the preset exists.
+    ///
+    /// # Errors
+    ///
+    /// [`PresetError`] when the file cannot be written; the preset is then not kept either.
+    pub fn add(
+        &self,
+        slug: &str,
+        name: &str,
+        program: String,
+        options: BTreeMap<String, String>,
+    ) -> Result<Preset, PresetError> {
+        let mut table = self.table.lock();
+        let list = table.entry(slug.to_owned()).or_default();
+        let base = id_for(name);
+        // One more candidate than there are presets is always enough to find a free id.
+        let id = (1..=list.len() + 1)
+            .map(|n| {
+                if n == 1 {
+                    base.clone()
+                } else {
+                    format!("{base}_{n}")
+                }
+            })
+            .find(|candidate| list.iter().all(|preset| &preset.id != candidate))
+            .unwrap_or(base);
+        let preset = Preset {
+            id,
+            name: name.trim().to_owned(),
+            program,
+            options,
+        };
+        list.push(preset.clone());
+        if let Err(error) = self.persist(&table) {
+            if let Some(list) = table.get_mut(slug) {
+                list.pop();
+            }
+            return Err(error);
+        }
+        drop(table);
+        self.changes.send_modify(|generation| *generation += 1);
+        Ok(preset)
+    }
+
+    /// Removes a preset; `false` when there was none with that id.
+    ///
+    /// # Errors
+    ///
+    /// [`PresetError`] when the file cannot be written.
+    pub fn remove(&self, slug: &str, id: &str) -> Result<bool, PresetError> {
+        let mut table = self.table.lock();
+        let Some(list) = table.get_mut(slug) else {
+            return Ok(false);
+        };
+        let before = list.len();
+        list.retain(|preset| preset.id != id);
+        if list.len() == before {
+            return Ok(false);
+        }
+        self.persist(&table)?;
+        drop(table);
+        self.changes.send_modify(|generation| *generation += 1);
+        Ok(true)
+    }
+
+    fn persist(&self, table: &Table) -> Result<(), PresetError> {
+        let Some(path) = &self.path else {
+            return Ok(());
+        };
+        let bytes = serde_json::to_vec_pretty(table)?;
+        let staged = path.with_extension("json.tmp");
+        std::fs::write(&staged, bytes)?;
+        std::fs::rename(&staged, path)?;
+        Ok(())
+    }
+}
+
+/// The start-control body that runs `preset`: `{"program":…,"options":{…}}`, as the MQTT start
+/// topic and `hc_core::bridge::build_start_with_options` read it.
+#[must_use]
+pub fn start_payload(preset: &Preset) -> String {
+    serde_json::json!({ "program": preset.program, "options": preset.options }).to_string()
+}
+
+/// A stable, readable id from a preset's name: lower case, ASCII letters and digits, `_` between.
+fn id_for(name: &str) -> String {
+    let mut id = String::new();
+    for ch in name.trim().to_lowercase().chars() {
+        let mapped = match ch {
+            'ä' => "ae".to_owned(),
+            'ö' => "oe".to_owned(),
+            'ü' => "ue".to_owned(),
+            'ß' => "ss".to_owned(),
+            c if c.is_ascii_alphanumeric() => c.to_string(),
+            _ => "_".to_owned(),
+        };
+        id.push_str(&mapped);
+    }
+    let id = id
+        .split('_')
+        .filter(|part| !part.is_empty())
+        .collect::<Vec<_>>()
+        .join("_");
+    if id.is_empty() {
+        "preset".to_owned()
+    } else {
+        id
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{PresetStore, id_for};
+
+    #[test]
+    fn ids_come_from_the_name_and_stay_unique() {
+        assert_eq!(id_for("Handtücher 60°"), "handtuecher_60");
+        assert_eq!(id_for("  "), "preset");
+        let store = PresetStore::in_memory();
+        let first = store
+            .add(
+                "washer",
+                "Towels",
+                "P".to_owned(),
+                std::collections::BTreeMap::default(),
+            )
+            .expect("saved");
+        let second = store
+            .add(
+                "washer",
+                "Towels",
+                "P".to_owned(),
+                std::collections::BTreeMap::default(),
+            )
+            .expect("saved");
+        assert_eq!(first.id, "towels");
+        assert_eq!(second.id, "towels_2");
+        assert_eq!(store.list("washer").len(), 2);
+        assert!(store.remove("washer", "towels").expect("removed"));
+        assert!(!store.remove("washer", "towels").expect("already gone"));
+        assert_eq!(store.list("washer").len(), 1);
+    }
+
+    #[test]
+    fn a_change_wakes_the_watchers() {
+        let store = PresetStore::in_memory();
+        let changes = store.changes();
+        store
+            .add(
+                "dishwasher",
+                "Eco",
+                "P".to_owned(),
+                std::collections::BTreeMap::default(),
+            )
+            .expect("saved");
+        assert!(changes.has_changed().expect("sender alive"));
+    }
+}

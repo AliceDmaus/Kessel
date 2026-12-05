@@ -34,6 +34,7 @@
   import EntityOverview from '$lib/components/EntityOverview.svelte';
   import FeatureSheet from '$lib/components/FeatureSheet.svelte';
   import ProgrammeCard from '$lib/components/ProgrammeCard.svelte';
+  import PresetsCard from '$lib/components/PresetsCard.svelte';
   import { programmeWriter } from '$lib/programme';
   import ApplianceControls from '$lib/components/ApplianceControls.svelte';
   import SessionControl from '$lib/components/SessionControl.svelte';
@@ -237,6 +238,9 @@
               write={device !== null && device.ever_writable ? programmeWrite : undefined}
               index={2}
             />
+            {#if device !== null && device.ever_writable}
+              <PresetsCard {api} {slug} {entities} {programs} index={3} />
+            {/if}
           {/if}
 
           {#if device !== null && device.ever_writable}

@@ -27,6 +27,7 @@ import type {
   SessionView,
   StartProgramRequest,
   WriteOutcome,
+  Preset,
   WriteRequest,
 } from '$lib/api-types';
 import {
@@ -36,12 +37,12 @@ import {
   makeAuthHeaders,
   networkAware,
   readJson,
-  parseJsonBody,
-  errorMessage,
-  ApiRequestError,
+  jsonPost,
+  readWriteOutcome,
   type TokenSource,
 } from '$lib/api-http';
 import { onboardingRoutes } from '$lib/api-onboarding';
+import { presetRoutes } from '$lib/api-presets';
 import { sessionRoutes } from '$lib/api-session';
 
 // Re-exported so components and tests import from `$lib/api` alone.
@@ -110,6 +111,14 @@ export interface ApiClient {
   startProgram(slug: string, request: StartProgramRequest): Promise<WriteOutcome>;
   /** Stops whatever the appliance runs, a delayed start included. */
   stopProgram(slug: string): Promise<WriteOutcome>;
+  /** The appliance's saved presets. */
+  presets(slug: string): Promise<Preset[]>;
+  /** Saves what the appliance holds now (programme and options) under `name`. */
+  savePreset(slug: string, name: string): Promise<Preset>;
+  /** Forgets a preset. */
+  deletePreset(slug: string, id: string): Promise<void>;
+  /** Starts a preset's programme with its options; the appliance's answer is the outcome. */
+  startPreset(slug: string, id: string): Promise<WriteOutcome>;
   /** The stored configuration. Never carries the broker password — see `ConfigView`. */
   config(): Promise<ConfigView>;
   /**
@@ -241,27 +250,8 @@ export function createApiClient(options: ApiClientOptions = {}): ApiClient {
     ...readRoutes(doFetch),
     ...onboardingRoutes(doFetch, authHeaders),
     ...deviceRoutes(doFetch, authHeaders),
+    ...presetRoutes(doFetch, authHeaders),
     ...configRoute(doFetch, authHeaders),
     ...sessionRoutes(doFetch),
   };
-}
-
-function jsonPost(body: unknown, headers: Record<string, string>): RequestInit {
-  return {
-    method: 'POST',
-    headers,
-    body: JSON.stringify(body),
-  };
-}
-
-/**
- * A write's 403 and 503 both carry a `WriteOutcome::Refused` body, not an `ApiError`. A 400 or 404
- * is still an `ApiError`, so the discriminator is the body, not the status.
- */
-async function readWriteOutcome(response: Response): Promise<WriteOutcome> {
-  const body = await parseJsonBody(response);
-  if (typeof body === 'object' && body !== null && 'outcome' in body) {
-    return body as WriteOutcome;
-  }
-  throw new ApiRequestError(response.status, errorMessage(body, response.status));
 }

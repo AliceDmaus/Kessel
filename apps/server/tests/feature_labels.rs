@@ -412,6 +412,7 @@ fn home_assistant_and_the_web_ui_render_the_same_feature_the_same_way() {
             info: &info,
             names: &dishwasher,
             origin: &hc_core::discovery::DiscoveryOrigin::KESSEL,
+            presets: &[],
         },
     );
     let eco = config_for_slot(&configs, "Dishcare_Dishwasher_Setting_EcoAsDefault");
@@ -563,6 +564,7 @@ fn mapping_and_configs(
             info: &info,
             names: &catalogue,
             origin: &hc_core::discovery::DiscoveryOrigin::KESSEL,
+            presets: &[],
         },
     );
     (mapping, configs)
@@ -669,6 +671,7 @@ fn a_catalogue_name_never_reaches_an_identifier() {
             info: &info,
             names: &catalogue,
             origin: &hc_core::discovery::DiscoveryOrigin::KESSEL,
+            presets: &[],
         },
     );
     let unnamed = hc_core::discovery::discovery_configs(

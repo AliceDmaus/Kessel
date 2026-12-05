@@ -38,6 +38,15 @@ pub fn app(state: AppState) -> Router {
         .route("/api/devices/{slug}/write", post(write_feature))
         .route("/api/devices/{slug}/program/start", post(start_program))
         .route("/api/devices/{slug}/program/stop", post(stop_program))
+        .route(
+            "/api/devices/{slug}/presets",
+            get(list_presets).post(save_preset),
+        )
+        .route(
+            "/api/devices/{slug}/presets/{id}",
+            axum::routing::delete(delete_preset),
+        )
+        .route("/api/devices/{slug}/presets/{id}/start", post(start_preset))
         .route("/api/events", get(crate::sse::events))
         .route("/api/config", get(config).put(save_config))
         .route("/api/restart", post(restart))
@@ -521,6 +530,90 @@ async fn start_program(
         allowed = verdict.is_ok(),
         "programme start at the guard"
     );
+    Ok(outcome(verdict))
+}
+
+/// `GET /api/devices/{slug}/presets` — the appliance's saved presets, in the order they were saved.
+async fn list_presets(
+    State(state): State<AppState>,
+    Path(slug): Path<String>,
+) -> Result<Json<Vec<crate::types::Preset>>, ApiFailure> {
+    if state.devices().entry(&slug).is_none() {
+        return Err(ApiFailure::not_found("no such device"));
+    }
+    Ok(Json(state.presets().list(&slug)))
+}
+
+/// `POST /api/devices/{slug}/presets` — save what the appliance holds now under a name.
+///
+/// The selected programme and every option of it the appliance accepts now; refused while no
+/// programme is selected or the appliance is not connected.
+async fn save_preset(
+    State(state): State<AppState>,
+    Path(slug): Path<String>,
+    Json(request): Json<crate::types::PresetRequest>,
+) -> Result<Json<crate::types::Preset>, ApiFailure> {
+    let entry = state
+        .devices()
+        .entry(&slug)
+        .ok_or_else(|| ApiFailure::not_found("no such device"))?;
+    let name = request.name.trim();
+    if name.is_empty() || name.chars().count() > 40 {
+        return Err(ApiFailure::bad_request(
+            "a preset needs a name of 1 to 40 characters",
+        ));
+    }
+    let shadow = state.shadows().shadow(&slug);
+    let (program, options) = entry
+        .preset_snapshot(shadow.as_deref())
+        .ok_or_else(|| ApiFailure::bad_request("select a programme on the appliance first"))?;
+    let preset = state
+        .presets()
+        .add(&slug, name, program, options)
+        .map_err(|error| ApiFailure::bad_request(error.to_string()))?;
+    tracing::info!(device = %slug, preset = %preset.id, "preset saved");
+    Ok(Json(preset))
+}
+
+/// `DELETE /api/devices/{slug}/presets/{id}`.
+async fn delete_preset(
+    State(state): State<AppState>,
+    Path((slug, id)): Path<(String, String)>,
+) -> Result<StatusCode, ApiFailure> {
+    match state.presets().remove(&slug, &id) {
+        Ok(true) => Ok(StatusCode::OK),
+        Ok(false) => Err(ApiFailure::not_found("no such preset")),
+        Err(error) => Err(ApiFailure::bad_request(error.to_string())),
+    }
+}
+
+/// `POST /api/devices/{slug}/presets/{id}/start` — start a preset's programme with its options in
+/// one frame, **through the guard**. The appliance answers for whether it starts (remote start
+/// must be allowed at the appliance).
+async fn start_preset(
+    State(state): State<AppState>,
+    Path((slug, id)): Path<(String, String)>,
+) -> Result<(StatusCode, Json<WriteOutcome>), ApiFailure> {
+    let entry = state
+        .devices()
+        .entry(&slug)
+        .ok_or_else(|| ApiFailure::not_found("no such device"))?;
+    let preset = state
+        .presets()
+        .get(&slug, &id)
+        .ok_or_else(|| ApiFailure::not_found("no such preset"))?;
+    let values = state
+        .shadows()
+        .shadow(&slug)
+        .map(|shadow| shadow.lock().clone());
+    let command = hc_core::bridge::build_start_with_options(
+        &entry.model,
+        values.as_ref(),
+        &crate::presets::start_payload(&preset),
+    )
+    .map_err(|error| ApiFailure::bad_request(error.to_string()))?;
+    let verdict = guarded_write(&state, &slug, &command).await;
+    tracing::info!(device = %slug, preset = %id, allowed = verdict.is_ok(), "preset start at the guard");
     Ok(outcome(verdict))
 }
 

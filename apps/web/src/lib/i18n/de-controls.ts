@@ -46,4 +46,16 @@ export const deControls = {
   'dosing.off': 'Nicht genutzt',
   'dosing.fillOk': 'Gefüllt',
   'dosing.fillLow': 'Nachfüllen',
+  'presets.title': 'Vorlagen',
+  'presets.empty': 'Noch keine Vorlagen. Stell Programm und Optionen ein und speichere sie hier.',
+  'presets.namePlaceholder': 'Name, z. B. Handtücher',
+  'presets.save': 'Aktuelle Einstellung speichern',
+  'presets.needProgramme':
+    'Wähle zuerst ein Programm; eine Vorlage speichert es mit seinen Optionen.',
+  'presets.saved': '„{name}“ gespeichert.',
+  'presets.start': '{name} starten',
+  'presets.started': '„{name}“ gestartet.',
+  'presets.refused': 'Nicht gestartet: {reason}',
+  'presets.delete': '{name} löschen',
+  'presets.confirmDelete': 'Löschen?',
 } satisfies Record<keyof typeof enControls, string>;

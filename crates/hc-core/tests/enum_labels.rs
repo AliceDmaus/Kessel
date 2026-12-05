@@ -306,6 +306,7 @@ fn announced_options(device: &DeviceId, mapping: &DeviceMapping) -> serde_json::
             info: &info,
             names: &TestCatalogue,
             origin: &hc_core::discovery::DiscoveryOrigin::KESSEL,
+            presets: &[],
         },
     );
     configs

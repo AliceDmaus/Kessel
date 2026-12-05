@@ -70,3 +70,5 @@ export { default as VolumeX } from '@lucide/svelte/icons/volume-x';
 export { default as WashingMachine } from '@lucide/svelte/icons/washing-machine';
 export { default as Wine } from '@lucide/svelte/icons/wine';
 export { default as Zap } from '@lucide/svelte/icons/zap';
+export { default as Star } from '@lucide/svelte/icons/star';
+export { default as X } from '@lucide/svelte/icons/x';

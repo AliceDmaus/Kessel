@@ -505,6 +505,7 @@ async fn the_device_block_names_the_brand_and_the_model_it_was_given() {
                     info: &info,
                     names: &hc_core::discovery::DerivedNames,
                     origin: &hc_core::discovery::DiscoveryOrigin::KESSEL,
+                    presets: &[],
                 },
             )
             .await
@@ -654,6 +655,7 @@ async fn a_contributed_name_overrides_the_leaf_but_never_the_entity_id() {
                 info: &hc_core::discovery::DeviceInfo::default(),
                 names: &names,
                 origin: &hc_core::discovery::DiscoveryOrigin::KESSEL,
+                presets: &[],
             },
         )
         .await
@@ -984,6 +986,7 @@ async fn the_origin_names_the_version_and_where_to_get_help() {
         &mapping,
         &Announcement {
             origin: &origin,
+            presets: &[],
             ..Announcement::bare(DiscoveryMode::Full)
         },
     );
@@ -2674,6 +2677,7 @@ async fn the_device_is_named_for_the_appliance_when_it_knows_what_it_is() {
                 info: &info,
                 names: &hc_core::discovery::DerivedNames,
                 origin: &hc_core::discovery::DiscoveryOrigin::KESSEL,
+                presets: &[],
             },
         )
         .await
@@ -3174,4 +3178,88 @@ async fn an_active_program_set_starts_the_named_programme() {
         .expect("a declared programme is a start");
     assert_eq!(command.resource, "/ro/activeProgram");
     assert_eq!(command.target_uid, Some(program));
+}
+
+#[tokio::test]
+async fn a_start_request_carries_its_options_in_the_same_frame() {
+    // A saved preset's button sends `{"program":…,"options":{…}}` on the start topic: the start
+    // frame names the programme and carries the options, converted like any write.
+    let (profile, mapping, program) = dishwasher();
+    let model = profile.model();
+    let declared = model.program(program).expect("declared");
+    let key = declared.key.clone().expect("the programme has a key");
+    let (option_key, option_uid, value) = declared
+        .options
+        .iter()
+        .find_map(|option| {
+            let entity = model.entity(option.ref_uid)?;
+            let entry = mapping
+                .entries()
+                .iter()
+                .find(|entry| entry.uid == entity.uid)?;
+            entry.command_topic.as_ref()?;
+            let value = entry
+                .options
+                .first()
+                .cloned()
+                .unwrap_or_else(|| "true".to_owned());
+            Some((entity.key.clone()?, entity.uid, value))
+        })
+        .expect("the programme takes a writable option");
+    let context = hc_core::bridge::SetContext::new(model, &mapping);
+
+    let payload =
+        serde_json::json!({ "program": key, "options": { option_key: value } }).to_string();
+    let (verdict, command, _) = press_start(&context, &payload).await;
+    verdict.expect("a declared programme with one of its options starts");
+    let command = command.expect("the start reached the transport");
+    assert_eq!(command.target_uid, Some(program));
+    assert!(
+        command.options.iter().any(|(uid, _)| *uid == option_uid),
+        "the option travels in the start frame"
+    );
+
+    let foreign =
+        serde_json::json!({ "program": key, "options": { "Not.An.Option": "1" } }).to_string();
+    let (verdict, _, count) = press_start(&context, &foreign).await;
+    assert!(
+        verdict.is_err(),
+        "an option the programme does not take is refused"
+    );
+    assert_eq!(count, 0, "a refused request sends nothing");
+}
+
+#[tokio::test]
+async fn a_saved_preset_is_announced_as_a_button_on_the_start_topic() {
+    let (profile, mapping, _) = dishwasher();
+    let bridge = DeviceBridge::new(BASE, device_id());
+    let mut broker = FakeBroker::new();
+    let presets = [hc_core::discovery::PresetButton {
+        id: "eco_night".to_owned(),
+        name: "Eco night".to_owned(),
+        payload: r#"{"program":"X","options":{}}"#.to_owned(),
+    }];
+    let mut announcement = Announcement::bare(DiscoveryMode::Full);
+    announcement.presets = &presets;
+    bridge
+        .announce(&mut broker, &mapping, &announcement)
+        .await
+        .expect("announce");
+    let _ = profile;
+    let button = broker
+        .discovery_publishes()
+        .find(|published| published.topic.contains("preset_eco_night"))
+        .expect("the preset has a button");
+    let payload: Value = serde_json::from_slice(&button.payload).expect("JSON");
+    assert_eq!(
+        payload.get("command_topic"),
+        Some(&Value::String(format!(
+            "{BASE}/{}/_control/start_program/set",
+            device_id().as_str()
+        )))
+    );
+    assert_eq!(
+        payload.get("payload_press"),
+        Some(&Value::String(presets[0].payload.clone()))
+    );
 }

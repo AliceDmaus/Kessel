@@ -213,6 +213,41 @@ impl DeviceEntry {
         group.key.as_deref().map(|key| names.feature(key).text)
     }
 
+    /// What a preset saved now would hold: the selected programme's key and every option of that
+    /// programme the appliance accepts now and holds a value for. Start and end times are left out:
+    /// a preset says what to run, not when. `None` while no programme is selected.
+    #[must_use]
+    pub fn preset_snapshot(
+        &self,
+        shadow: Option<&Mutex<Shadow>>,
+    ) -> Option<(String, BTreeMap<String, String>)> {
+        const TIMING: [&str; 3] = [
+            "BSH.Common.Option.StartInRelative",
+            "BSH.Common.Option.FinishInRelative",
+            "BSH.Common.Option.Duration",
+        ];
+        let program = self.selected_program(shadow)?;
+        let key = program.key.clone()?;
+        let options = self
+            .entity_descriptors(shadow)
+            .into_iter()
+            .filter(|entity| {
+                program
+                    .options
+                    .iter()
+                    .any(|option| u32::from(option.ref_uid) == entity.uid)
+            })
+            .filter(|entity| {
+                entity.available && entity.writable && entity.access.as_deref() == Some("readWrite")
+            })
+            .filter_map(|entity| {
+                let feature = entity.feature_key?;
+                (!TIMING.contains(&feature.as_str())).then_some((feature, entity.value?))
+            })
+            .collect();
+        Some((key, options))
+    }
+
     /// The programme the appliance has selected now, from the shadow's `Root.SelectedProgram`.
     fn selected_program(&self, shadow: Option<&Mutex<Shadow>>) -> Option<&hc_profile::Program> {
         let selector = self
@@ -537,6 +572,8 @@ pub struct AppState {
     auth_required: bool,
     mqtt: crate::config::MqttStatus,
     config_path: Arc<std::path::PathBuf>,
+    /// The saved presets, kept beside the configuration file.
+    presets: Arc<crate::presets::PresetStore>,
     /// Broadcasts "stop" to every device task (`hc_core::supervisor::DeviceConfig::shutdown`).
     ///
     /// The device tasks are detached (`crate::live_transport::spawn_device_task` drops the
@@ -571,6 +608,9 @@ impl AppState {
             auth_required: true,
             // `main` sets it explicitly from the same function; a test points it at a temp file.
             config_path: Arc::new(crate::config::config_file()),
+            // In memory until `main` (or a test) names the configuration file, beside which the
+            // presets file lives; a test must never touch a developer's real data.
+            presets: Arc::new(crate::presets::PresetStore::in_memory()),
         }
     }
 
@@ -582,7 +622,16 @@ impl AppState {
     #[must_use]
     pub fn with_config_path(mut self, path: impl Into<std::path::PathBuf>) -> Self {
         self.config_path = Arc::new(path.into());
+        self.presets = Arc::new(crate::presets::PresetStore::at(
+            crate::presets::PresetStore::beside(&self.config_path),
+        ));
         self
+    }
+
+    /// The saved presets.
+    #[must_use]
+    pub fn presets(&self) -> &crate::presets::PresetStore {
+        &self.presets
     }
 
     /// The file the config routes read and write.

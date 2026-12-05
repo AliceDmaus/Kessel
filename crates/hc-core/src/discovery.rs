@@ -151,6 +151,19 @@ pub struct Announcement<'a> {
     pub names: &'a dyn FeatureNaming,
     /// Who is publishing, for the `origin` block.
     pub origin: &'a DiscoveryOrigin,
+    /// Saved presets, each announced as a button that starts it.
+    pub presets: &'a [PresetButton],
+}
+
+/// A saved preset, announced as a Home Assistant button that starts its programme with its options.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct PresetButton {
+    /// Stable per appliance; part of the button's unique id and entity id.
+    pub id: String,
+    /// The button's name.
+    pub name: String,
+    /// What a press sends on the start topic: `{"program":…,"options":{…}}`.
+    pub payload: String,
 }
 
 impl core::fmt::Debug for Announcement<'_> {
@@ -173,6 +186,7 @@ impl Announcement<'_> {
             info: &EMPTY_INFO,
             names: &DerivedNames,
             origin: &DiscoveryOrigin::KESSEL,
+            presets: &[],
         }
     }
 }
@@ -885,7 +899,52 @@ pub fn discovery_configs(
         .map(|entry| config_for(base, device, entry, announcement))
         .collect();
     configs.extend(synthetic_controls(base, device, mapping));
+    if declares_programmes(mapping) {
+        configs.extend(
+            announcement
+                .presets
+                .iter()
+                .map(|preset| preset_config(base, device, preset)),
+        );
+    }
     configs
+}
+
+/// The HA `button` config for one saved preset: a press starts it on the start topic.
+fn preset_config(base: &str, device: &DeviceId, preset: &PresetButton) -> DiscoveryConfig {
+    let slug = device.as_str();
+    let id = format!("preset_{}", preset.id);
+    let mut payload = Map::new();
+    payload.insert("platform".to_owned(), Value::String("button".to_owned()));
+    payload.insert(
+        "unique_id".to_owned(),
+        Value::String(format!("{slug}-_preset.{}", preset.id)),
+    );
+    payload.insert("name".to_owned(), Value::String(preset.name.clone()));
+    payload.insert(
+        "default_entity_id".to_owned(),
+        Value::String(format!("button.{}", slugify(&format!("{slug}_{id}")))),
+    );
+    payload.insert(
+        "icon".to_owned(),
+        Value::String("mdi:star-circle-outline".to_owned()),
+    );
+    payload.insert(
+        "command_topic".to_owned(),
+        Value::String(format!(
+            "{base}/{slug}/{}",
+            crate::bridge::START_PROGRAM_TOPIC
+        )),
+    );
+    payload.insert(
+        "payload_press".to_owned(),
+        Value::String(preset.payload.clone()),
+    );
+    DiscoveryConfig {
+        id,
+        component: "button",
+        payload: Value::Object(payload),
+    }
 }
 
 /// The device-based discovery message for one appliance, and where it is published.

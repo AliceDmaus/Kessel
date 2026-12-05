@@ -214,6 +214,26 @@ pub struct EntityDescriptor {
     pub unit: Option<String>,
 }
 
+/// A saved programme with its options, started in one frame (see `crate::presets`).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct Preset {
+    /// Stable per appliance, derived from the name; part of the Home Assistant button's id.
+    pub id: String,
+    /// What the operator called it.
+    pub name: String,
+    /// The programme's dotted key (`LaundryCare.WasherDryer.Program.Cotton.Cotton.Cotton`).
+    pub program: String,
+    /// Option feature key → the raw member or value the appliance held when it was saved.
+    pub options: BTreeMap<String, String>,
+}
+
+/// `POST /api/devices/{slug}/presets`: save what the appliance holds now under `name`.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize, TS)]
+pub struct PresetRequest {
+    /// The preset's name.
+    pub name: String,
+}
+
 /// One of the appliance's programmes, as the dashboard lists it.
 ///
 /// Read-only: it lets an operator see what the appliance can run and lets
@@ -722,6 +742,8 @@ pub fn export_api_types(dir: &Path) -> Result<Vec<String>, ExportError> {
         crate::config::MqttBrokerView,
         crate::config::MqttSource,
         OnboardingResult,
+        Preset,
+        PresetRequest,
         ProfilePreview,
         ProgramDescriptor,
         RestartOutcome,

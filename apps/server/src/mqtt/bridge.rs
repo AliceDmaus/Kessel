@@ -358,6 +358,8 @@ impl Worker {
         mut events: DeviceEventStream,
         mut broker: mpsc::UnboundedReceiver<BrokerEvent>,
     ) {
+        // A saved or deleted preset adds or removes its button: re-announce the device.
+        let mut presets = self.state.presets().changes();
         loop {
             let result = tokio::select! {
                 event = events.recv() => match event {
@@ -365,6 +367,7 @@ impl Worker {
                     None => return,
                 },
                 Some(event) = broker.recv() => self.on_broker(event).await,
+                Ok(()) = presets.changed() => self.announce(false).await,
             };
             if let Err(error) = result {
                 tracing::warn!(device = %self.slug, %error, "MQTT publish failed");
@@ -564,11 +567,23 @@ impl Worker {
             sw_version: Some(crate::version()),
             support_url: Some(crate::SUPPORT_URL),
         };
+        let presets: Vec<hc_core::discovery::PresetButton> = self
+            .state
+            .presets()
+            .list(&self.slug)
+            .iter()
+            .map(|preset| hc_core::discovery::PresetButton {
+                id: preset.id.clone(),
+                name: preset.name.clone(),
+                payload: crate::presets::start_payload(preset),
+            })
+            .collect();
         let announcement = hc_core::discovery::Announcement {
             mode: self.settings.discovery,
             info: &info,
             names: &names,
             origin: &origin,
+            presets: &presets,
         };
         let device = DeviceId::new(&self.slug);
         let message = hc_core::discovery::device_discovery(

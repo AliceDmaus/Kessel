@@ -10,6 +10,8 @@
 import { base } from '$app/paths';
 
 /** The header every mutating request carries. */
+import type { WriteOutcome } from '$lib/api-types';
+
 export const TOKEN_HEADER = 'X-Kessel-Token';
 
 /** Just enough of `fetch` for this client, so a test can substitute a recorder. */
@@ -178,4 +180,25 @@ export function makeAuthHeaders(token: TokenSource, hasSession: () => boolean): 
     }
     throw new MissingTokenError();
   };
+}
+
+/** A JSON `POST` with `headers`. */
+export function jsonPost(body: unknown, headers: Record<string, string>): RequestInit {
+  return {
+    method: 'POST',
+    headers,
+    body: JSON.stringify(body),
+  };
+}
+
+/**
+ * A write's 403 and 503 both carry a `WriteOutcome::Refused` body, not an `ApiError`. A 400 or 404
+ * is still an `ApiError`, so the discriminator is the body, not the status.
+ */
+export async function readWriteOutcome(response: Response): Promise<WriteOutcome> {
+  const body = await parseJsonBody(response);
+  if (typeof body === 'object' && body !== null && 'outcome' in body) {
+    return body as WriteOutcome;
+  }
+  throw new ApiRequestError(response.status, errorMessage(body, response.status));
 }
