@@ -1,7 +1,9 @@
-# 0.4.1-beta.7
+# 0.4.1-beta.8
 
-Pre-release built from `ff12073`. Changes since the first commit:
+Pre-release built from `65800a1`. Changes since the first commit:
 
+- fix(web): doppelte Schalter weg, i-DOS-Inhalt umschaltbar, Kühlschrank ohne Ausschalter
+- fix(labels): Bügeltrocken, Drehzahl, Temperatur, i-DOS-Namen wie in der App
 - feat(web): Erweitert-Optionen wie in der App (Schalter + Auswahl), Namen aus der App
 - fix: nur Optionen anbieten, die das Programm gerade nutzt; Kühlschrank-Modi
 - fix(web): letzte englische Texte übersetzt (Einstellungen, Protokoll, Abbrechen, Anhalten)
