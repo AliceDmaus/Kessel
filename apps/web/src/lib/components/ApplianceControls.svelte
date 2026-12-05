@@ -10,6 +10,7 @@
   import {
     confirmsWrites,
     controlText,
+    lighting,
     loadRecommendation,
     memberName,
     modes,
@@ -52,6 +53,7 @@
   const time = $derived(timeControl(entities));
   const temperatures = $derived(setpoints(entities));
   const switches = $derived(modes(entities));
+  const lights = $derived(lighting(entities));
   const load = $derived(loadRecommendation(entities));
   const blocked = $derived(remoteStartBlocked(entities));
   const anyOption = $derived(
@@ -286,6 +288,28 @@
         {@render toggle(option, 'mode-toggle')}
       {/each}
     </div>
+  </section>
+{/if}
+
+{#if lights.switches.length + lights.levels.length > 0}
+  <section class={CARD} data-testid="lighting" in:enter|global={{ index: index + 2 }}>
+    <span class="text-lg font-semibold tracking-tight">{controlText('controls.lighting')}</span>
+    <div class="flex flex-wrap gap-2">
+      {#each lights.switches as option (option.uid)}
+        {@render toggle(option, 'light-toggle')}
+      {/each}
+    </div>
+    {#each lights.levels as level (level.uid)}
+      <Stepper
+        label={level.label}
+        shown={`${level.value ?? '—'} ${level.unit ?? ''}`.trim()}
+        down={stepNumber({ ...level, step: Math.max(level.step ?? 1, 10) }, -1)}
+        up={stepNumber({ ...level, step: Math.max(level.step ?? 1, 10) }, 1)}
+        busy={gate.busy}
+        onstep={(value) => send(level, value, value)}
+        testid="light-level"
+      />
+    {/each}
   </section>
 {/if}
 

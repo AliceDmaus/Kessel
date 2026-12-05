@@ -1,6 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import type { EntityDescriptor } from './api-types';
-import { modes, powerControl, programmeOptions, stepMember, stepNumber } from './controls';
+import {
+  lighting,
+  modes,
+  powerControl,
+  programmeOptions,
+  stepMember,
+  stepNumber,
+} from './controls';
 import { offeredProgrammes } from './programme';
 
 function entity(overrides: Partial<EntityDescriptor>): EntityDescriptor {
@@ -151,12 +158,19 @@ describe('switched options', () => {
     expect(groups.more.map((option) => option.uid)).toEqual([10]);
   });
 
-  it('lists modes before lights', () => {
+  it('keeps the lights apart from the modes, with their brightness', () => {
     const light = entity({
       feature_key: 'Refrigeration.Common.Setting.Light.Internal.Power',
       options: [],
       value: 'true',
       label: 'A light',
+    });
+    const brightness = entity({
+      feature_key: 'Refrigeration.Common.Setting.Light.Internal.Brightness',
+      options: [],
+      value: '40',
+      prominent: false,
+      label: 'Brightness',
     });
     const sabbath = entity({
       feature_key: 'Refrigeration.Common.Setting.SabbathMode',
@@ -164,6 +178,9 @@ describe('switched options', () => {
       value: 'false',
       label: 'Sabbath',
     });
-    expect(modes([light, sabbath]).map((mode) => mode.label)).toEqual(['Sabbath', 'A light']);
+    const all = [light, brightness, sabbath];
+    expect(modes(all).map((mode) => mode.label)).toEqual(['Sabbath']);
+    expect(lighting(all).switches.map((one) => one.label)).toEqual(['A light']);
+    expect(lighting(all).levels.map((one) => one.label)).toEqual(['Brightness']);
   });
 });

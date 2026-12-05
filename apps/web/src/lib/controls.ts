@@ -143,27 +143,54 @@ export function timeControl(entities: readonly EntityDescriptor[]): TimeControl 
   return null;
 }
 
-/**
- * The appliance's own on/off modes an operator reaches for, such as a fridge's super cooling, eco,
- * vacation and sabbath modes or its light: prominent boolean settings it accepts now.
- */
-export function modes(entities: readonly EntityDescriptor[]): EntityDescriptor[] {
-  return entities
-    .filter(
-      (entity) =>
-        entity.feature_key?.includes('.Setting.') === true &&
-        entity.prominent &&
-        changeable(entity) &&
-        entity.options.length === 0 &&
-        isBooleanValue(entity.value),
-    )
-    .toSorted((a, b) => modeRank(a) - modeRank(b) || a.label.localeCompare(b.label));
+function isLight(entity: EntityDescriptor): boolean {
+  return entity.feature_key?.includes('.Light.') === true;
 }
 
-/** Modes proper (super, eco, vacation, sabbath) before the light and everything else. */
-function modeRank(entity: EntityDescriptor): number {
-  const key = entity.feature_key ?? '';
-  return key.endsWith('Mode') && !key.includes('.Light.') ? 0 : 1;
+/** A prominent on/off setting the appliance accepts now. */
+function isSwitch(entity: EntityDescriptor): boolean {
+  return (
+    entity.feature_key?.includes('.Setting.') === true &&
+    entity.prominent &&
+    changeable(entity) &&
+    entity.options.length === 0 &&
+    isBooleanValue(entity.value)
+  );
+}
+
+const byLabel = (a: EntityDescriptor, b: EntityDescriptor) => a.label.localeCompare(b.label);
+
+/**
+ * The appliance's own on/off modes, such as a fridge's super cooling, eco, vacation and sabbath
+ * modes or a washer's child lock. The lights are {@link lighting}.
+ */
+export function modes(entities: readonly EntityDescriptor[]): EntityDescriptor[] {
+  return entities.filter((entity) => isSwitch(entity) && !isLight(entity)).toSorted(byLabel);
+}
+
+export interface Lighting {
+  /** Each light's on/off switch and its effects (theatre mode). */
+  readonly switches: EntityDescriptor[];
+  /** Brightness levels an operator can step, while their light is offered. */
+  readonly levels: EntityDescriptor[];
+}
+
+/** The appliance's lights: what can be switched, and how bright they are. */
+export function lighting(entities: readonly EntityDescriptor[]): Lighting {
+  return {
+    switches: entities.filter((entity) => isSwitch(entity) && isLight(entity)).toSorted(byLabel),
+    levels: entities
+      .filter(
+        (entity) =>
+          isLight(entity) &&
+          entity.feature_key?.endsWith('.Brightness') === true &&
+          changeable(entity) &&
+          entity.options.length === 0 &&
+          entity.value !== null &&
+          Number.isFinite(Number(entity.value)),
+      )
+      .toSorted(byLabel),
+  };
 }
 
 /** Writable temperature setpoints, such as a fridge's and a freezer's. */

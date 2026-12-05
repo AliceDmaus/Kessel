@@ -1,7 +1,7 @@
 <script lang="ts">
   /**
    * The appliance cards on the home screen: name and connection state above, the role's artwork
-   * below. A swipeable row on a phone, a grid from `sm`.
+   * below. One under another on a phone, a grid from `sm`.
    *
    * Every card is a link and nothing else; writes live on the device page. Nothing here renders a
    * secret identifier: `DeviceSummary` carries only the role, slug, brand and model.
@@ -53,14 +53,12 @@
     {/if}
   </div>
 {:else}
-  <ul
-    class="no-scrollbar scroll-fade-x sm:scroll-fade-none -mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:scroll-px-0 sm:grid sm:grid-cols-2 sm:overflow-visible sm:px-0 lg:grid-cols-3"
-  >
+  <ul class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
     {#each devices as device, index (device.slug)}
       {@const look = connectionLook(device.connection_state)}
       {@const detail = connectionDetail(device.connection_state, device.last_failure)}
       <li
-        class="w-[72%] shrink-0 snap-start sm:w-auto"
+        class="min-w-0"
         data-testid="device-row"
         data-slug={device.slug}
         in:enter|global={{ index }}
@@ -92,7 +90,7 @@
           <div class="relative">
             <ApplianceArt
               role={device.role}
-              class="h-36 transition-transform duration-(--motion-base) group-hover:scale-[1.03]"
+              class="h-28 transition-transform sm:h-36 duration-(--motion-base) group-hover:scale-[1.03]"
             />
             <div
               class="absolute inset-x-3 bottom-3 z-30 flex items-center gap-1.5 text-[0.7rem] text-white/90"

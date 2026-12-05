@@ -139,17 +139,17 @@
       <div class="stack">
         {#if blank}
           <ul
-            class="flex gap-3 overflow-hidden sm:grid sm:grid-cols-2 lg:grid-cols-3"
+            class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3"
             aria-busy="true"
             out:leave
           >
             {#each [0, 1, 2] as placeholder (placeholder)}
-              <li class="glass w-[72%] shrink-0 overflow-hidden rounded-3xl border sm:w-auto">
+              <li class="glass overflow-hidden rounded-3xl border">
                 <div class="flex flex-col gap-2 p-4">
                   <Skeleton class="h-5 w-28" />
                   <Skeleton class="h-4 w-20" />
                 </div>
-                <Skeleton class="h-36 rounded-none" />
+                <Skeleton class="h-28 rounded-none sm:h-36" />
               </li>
             {/each}
           </ul>
