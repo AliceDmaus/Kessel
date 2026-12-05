@@ -5,6 +5,9 @@
 
 export const APP_NAME = 'HomeConnect Docker Bridge';
 
+/** The name where space is short: the sidebar header, like the add-on's own sidebar entry. */
+export const APP_SHORT_NAME = 'HomeConnect Bridge';
+
 /**
  * Client-side route IDs, one per page under `src/routes/`.
  *

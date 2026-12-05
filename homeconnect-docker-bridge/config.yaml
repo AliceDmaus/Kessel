@@ -16,7 +16,7 @@ homeassistant: "2025.10.0"
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:washing-machine
-panel_title: HomeConnect Docker Bridge
+panel_title: HomeConnect Bridge
 
 # Supervisor API access is used to discover the MQTT broker and to restart after a settings change.
 hassio_api: true

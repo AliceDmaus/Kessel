@@ -9,7 +9,7 @@
   import { Toaster } from '$lib/components/ui/sonner';
   import { Activity, Check, House, Monitor, Moon, Settings, Sun } from '$lib/icons';
   import { startLive } from '$lib/live-shell';
-  import { APP_NAME, ROUTES } from '$lib/index.js';
+  import { APP_SHORT_NAME, ROUTES } from '$lib/index.js';
   import { enter } from '$lib/motion';
   import { applyTheme, setTheme, startTheme, theme, type ThemeChoice } from '$lib/theme.svelte';
   import { cn } from '$lib/utils.js';
@@ -125,7 +125,7 @@
             {#snippet child({ props })}
               <a href={link(ROUTES.home)} {...props}>
                 <Logo class="size-7" />
-                <span class="text-base font-semibold tracking-tight">{APP_NAME}</span>
+                <span class="text-base font-semibold tracking-tight">{APP_SHORT_NAME}</span>
               </a>
             {/snippet}
           </Sidebar.MenuButton>
@@ -212,7 +212,7 @@
     >
       <a href={link(ROUTES.home)} class="flex items-center gap-2 font-semibold tracking-tight">
         <Logo class="size-6" />
-        {APP_NAME}
+        {APP_SHORT_NAME}
       </a>
 
       <DropdownMenu.Root>
