@@ -1,7 +1,9 @@
-# 0.4.1-beta.6
+# 0.4.1-beta.7
 
-Pre-release built from `b9a5e3b`. Changes since the first commit:
+Pre-release built from `ff12073`. Changes since the first commit:
 
+- feat(web): Erweitert-Optionen wie in der App (Schalter + Auswahl), Namen aus der App
+- fix: nur Optionen anbieten, die das Programm gerade nutzt; Kühlschrank-Modi
 - fix(web): letzte englische Texte übersetzt (Einstellungen, Protokoll, Abbrechen, Anhalten)
 - feat(web): Trockenziel und Drehzahl folgen dem Programm, i-DOS-Karte, Dauer
 - feat(web): Bedienung wie die Home-Connect-App
