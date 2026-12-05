@@ -1,7 +1,9 @@
-# 0.4.1-beta.5
+# 0.4.1-beta.6
 
-Pre-release built from `5d6d05a`. Changes since the first commit:
+Pre-release built from `b9a5e3b`. Changes since the first commit:
 
+- fix(web): letzte englische Texte übersetzt (Einstellungen, Protokoll, Abbrechen, Anhalten)
+- feat(web): Trockenziel und Drehzahl folgen dem Programm, i-DOS-Karte, Dauer
 - feat(web): Bedienung wie die Home-Connect-App
 - feat(web): Deutsch/Englisch-Sprachsystem, Gerätename statt Typ, Quick actions nur für prominente Einstellungen
 - feat: Home Connect statt Kessel (Add-on, MQTT-Basis, Geräte-IDs), vollständig deutsche Kataloge; fix: Ablesewerte nie unter Konfiguration
