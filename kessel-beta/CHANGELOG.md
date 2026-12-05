@@ -1,7 +1,8 @@
-# 0.4.1-beta.2
+# 0.4.1-beta.3
 
-Pre-release built from `bea825a`. Changes since the first commit:
+Pre-release built from `6197e9d`. Changes since the first commit:
 
+- feat: Home Connect statt Kessel (Add-on, MQTT-Basis, Geräte-IDs), vollständig deutsche Kataloge; fix: Ablesewerte nie unter Konfiguration
 - fix: Katalogtests für Marcos Geräte (deklarierte Schlüssel), Ediz' Kuratierung respektieren, Release-Workflow im Fork aus
 - feat: select, start and stop programmes everywhere; fix the dishwasher start and the stop button (#8)
 - fix(web): clean up the device page on phones
