@@ -1,7 +1,9 @@
-# 0.4.1-beta.14
+# 0.4.1-beta.15
 
-Pre-release built from `c9ed8ff`. Changes since the first commit:
+Pre-release built from `b909241`. Changes since the first commit:
 
+- fix(web): Auswahlmenüs auf den verfügbaren Platz begrenzt und scrollbar
+- fix(web): Verbrauchs-Einstellungen unter statt über dem Formular, gleiche Optik
 - feat: Verbrauchs-Einstellungen mit Auswahl, fester Preis, Umgebungsvariablen HCDB_*
 - feat: Verbrauch pro Lauf – Energiezähler aus Home Assistant, Kosten, Verlauf
 - feat: eigene Vorlagen – Programm mit Optionen speichern, mit einem Tipp starten, als Knopf in Home Assistant
