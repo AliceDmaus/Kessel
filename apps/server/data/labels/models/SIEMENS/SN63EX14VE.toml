@@ -6,10 +6,40 @@ label = "Abbrechen"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.Command.AcknowledgeEvent"]
+label = "Ereignis bestätigen"
+
+[features."BSH.Common.Command.AllowSoftwareDownload"]
+label = "Software-Download erlauben"
+
+[features."BSH.Common.Command.AllowSoftwareUpdate"]
+label = "Software-Update erlauben"
+
+[features."BSH.Common.Command.ApplyFactoryReset"]
+label = "Werkseinstellungen wiederherstellen"
+
+[features."BSH.Common.Command.DeactivateRemoteControlStart"]
+label = "Fernstart deaktivieren"
+
+[features."BSH.Common.Command.DeactivateWiFi"]
+label = "WLAN deaktivieren"
+
+[features."BSH.Common.Command.RejectEvent"]
+label = "Ereignis ablehnen"
+
+[features."BSH.Common.Command.SetWaterHardness"]
+label = "Wasserhärte einstellen"
+
 [features."BSH.Common.Event.AquaStopOccured"]
 label = "AquaStop Aufgetreten"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."BSH.Common.Event.ConfirmPermanentRemoteStart"]
+label = "Dauerhaften Fernstart bestätigen"
+
+[features."BSH.Common.Event.ConnectLocalWiFi"]
+label = "Mit lokalem WLAN verbinden"
 
 [features."BSH.Common.Event.LowWaterPressure"]
 label = "Niedriger Wasserdruck"
@@ -26,10 +56,25 @@ label = "Programm beendet"
 enabled_by_default = true
 entity_category = "diagnostic"
 
+[features."BSH.Common.Event.SoftwareDownloadAvailable"]
+label = "Software-Download verfügbar"
+
+[features."BSH.Common.Event.SoftwareUpdateAvailable"]
+label = "Software-Update verfügbar"
+
+[features."BSH.Common.Event.SoftwareUpdateSuccessful"]
+label = "Software-Update erfolgreich"
+
+[features."BSH.Common.Option.BaseProgram"]
+label = "Basisprogramm"
+
 [features."BSH.Common.Option.EnergyForecast"]
 label = "Energieverbrauch Schätzung"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."BSH.Common.Option.ProgramName"]
+label = "Programmname"
 
 [features."BSH.Common.Option.ProgramProgress"]
 label = "Programmfortschritt"
@@ -40,6 +85,9 @@ entity_category = "primary"
 label = "Verbleibende Programmlaufzeit"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Option.RemainingProgramTimeIsEstimated"]
+label = "Restlaufzeit geschätzt"
 
 [features."BSH.Common.Option.SmartEnergyService.SmartStartEnabled"]
 label = "SmartStart"
@@ -56,30 +104,83 @@ label = "Wasserverbrauch Schätzung"
 enabled_by_default = true
 entity_category = "diagnostic"
 
+[features."BSH.Common.Root.ActiveProgram"]
+label = "Aktives Programm"
+
+[features."BSH.Common.Root.SelectedProgram"]
+label = "Ausgewähltes Programm"
+
+[features."BSH.Common.Setting.AllowBackendConnection"]
+label = "Cloud-Verbindung erlauben"
+
+[features."BSH.Common.Setting.Favorite.001.Functionality"]
+label = "Favorit 1 Funktion"
+
+[features."BSH.Common.Setting.Favorite.001.Name"]
+label = "Favorit 1 Name"
+
+[features."BSH.Common.Setting.Favorite.001.Program"]
+label = "Favorit 1 Programm"
+
 [features."BSH.Common.Setting.PowerState"]
-label = "Status"
+label = "Einschaltzustand"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Setting.PowerState".values]
+"MainsOff" = "Strom getrennt"
+"Off" = "Aus"
+"On" = "An"
 
 [features."BSH.Common.Setting.RemoteControlLevel"]
 label = "Fernbedienung"
 enabled_by_default = true
 entity_category = "config"
 
+[features."BSH.Common.Setting.RemoteControlLevel".values]
+"Monitoring" = "Aus"
+"ManualRemoteStart" = "Manueller Fernstart"
+"PermanentRemoteStart" = "Permanenter Fernstart"
+
 [features."BSH.Common.Setting.SmartEnergyService.AutoSmartStartEnabled"]
 label = "SmartStart automatisch"
 enabled_by_default = true
 entity_category = "config"
+
+[features."BSH.Common.Status.BackendConnected"]
+label = "Mit Cloud verbunden"
 
 [features."BSH.Common.Status.DoorState"]
 label = "Tür"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.Status.DoorState".values]
+"Open" = "Offen"
+"Closed" = "Geschlossen"
+"Locked" = "Verriegelt"
+"Ajar" = "Angelehnt"
+
+[features."BSH.Common.Status.ErrorCodesList"]
+label = "Fehlercodes"
+
+[features."BSH.Common.Status.Favorite.Handling"]
+label = "Favoriten-Darstellung"
+
 [features."BSH.Common.Status.OperationState"]
 label = "Betriebszustand"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Status.OperationState".values]
+"Inactive" = "Inaktiv"
+"Ready" = "Bereit"
+"DelayedStart" = "Verzögerter Start"
+"Run" = "Im Betrieb"
+"ActionRequired" = "Aktion erforderlich"
+"Finished" = "Beendet"
+"Error" = "Fehler"
+"Aborting" = "Wird abgebrochen"
 
 [features."BSH.Common.Status.Program.All.Count.Started"]
 label = "Startanzahl"
@@ -91,10 +192,24 @@ label = "Programmende-Bedingung"
 enabled_by_default = true
 entity_category = "diagnostic"
 
+[features."BSH.Common.Status.ProgramRunDetail.EndTrigger".values]
+"ProgramFinished" = "Beendet"
+"ProgramAbortedByUser" = "Vom Benutzer Abgebrochen"
+"ProgramAbortedByAppliance" = "Vom Gerät Abgebrochen"
+
+[features."BSH.Common.Status.ProgramSessionSummary.Latest"]
+label = "Zusammenfassung letztes Programm"
+
+[features."BSH.Common.Status.RemoteControlActive"]
+label = "Fernsteuerung aktiv"
+
 [features."BSH.Common.Status.RemoteControlStartAllowed"]
 label = "Fernstart erlaubt"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."BSH.Common.Status.SoftwareUpdateTransactionID"]
+label = "Software-Update-Kennung"
 
 [features."Dishcare.Dishwasher.Event.CheckFilterSystem"]
 label = "Filtersystem prüfen"
@@ -104,6 +219,9 @@ label = "Ablaufpumpe blockiert"
 
 [features."Dishcare.Dishwasher.Event.DrainingNotPossible"]
 label = "Abpumpen nicht möglich"
+
+[features."Dishcare.Dishwasher.Event.InternalError"]
+label = "Interner Fehler"
 
 [features."Dishcare.Dishwasher.Event.LowVoltage"]
 label = "Niederspannung"
@@ -115,6 +233,18 @@ label = "Maschinenreinigung Filter"
 
 [features."Dishcare.Dishwasher.Event.MachineCareReminder"]
 label = "Maschinenreinigung"
+
+[features."Dishcare.Dishwasher.Event.RinseAidLack"]
+label = "Klarspüler leer"
+
+[features."Dishcare.Dishwasher.Event.RinseAidNearlyEmpty"]
+label = "Klarspüler fast leer"
+
+[features."Dishcare.Dishwasher.Event.SaltLack"]
+label = "Salz leer"
+
+[features."Dishcare.Dishwasher.Event.SaltNearlyEmpty"]
+label = "Salz fast leer"
 
 [features."Dishcare.Dishwasher.Event.SmartFilterCleaningReminder"]
 label = "Smarte Filterreinigung"
@@ -149,10 +279,19 @@ label = "Trocknungsassistent Alle Programme"
 enabled_by_default = true
 entity_category = "config"
 
+[features."Dishcare.Dishwasher.Setting.DryingAssistantAllPrograms".values]
+"Off" = "Aus"
+"AllPrograms" = "Alle Programme"
+"EcoAsDefault" = "Eco 50°C"
+
 [features."Dishcare.Dishwasher.Setting.EcoAsDefault"]
 label = "Standardprogramm"
 enabled_by_default = true
 entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.EcoAsDefault".values]
+"LastProgram" = "Zuletzt genutztes Programm"
+"EcoAsDefault" = "Immer Eco"
 
 [features."Dishcare.Dishwasher.Setting.ExtraDry"]
 label = "Extra Trocken"
@@ -164,6 +303,10 @@ label = "Wassertemperatur"
 enabled_by_default = true
 entity_category = "config"
 
+[features."Dishcare.Dishwasher.Setting.HotWater".values]
+"ColdWater" = "Kaltwasser"
+"HotWater" = "Warmwasser"
+
 [features."Dishcare.Dishwasher.Setting.InfoLight"]
 label = "Info-Licht"
 enabled_by_default = true
@@ -174,10 +317,23 @@ label = "Klarspüler"
 enabled_by_default = true
 entity_category = "config"
 
+[features."Dishcare.Dishwasher.Setting.RinseAid".values]
+"Off" = "Stufe 0 (Aus)"
+"R01" = "Stufe 1 (Niedrigste)"
+"R02" = "Stufe 2 (Niedrig)"
+"R03" = "Stufe 3 (Mittel)"
+"R04" = "Stufe 4 (Mittel/Hoch)"
+"R05" = "Stufe 5 (Hoch)"
+"R06" = "Stufe 6 (Höchste)"
+
 [features."Dishcare.Dishwasher.Setting.SensitivityTurbidity"]
 label = "Trübungssensor-Empfindlichkeit"
 enabled_by_default = true
 entity_category = "config"
+
+[features."Dishcare.Dishwasher.Setting.SensitivityTurbidity".values]
+"Sensitive" = "Empfindlich"
+"VerySensitive" = "Sehr Empfindlich"
 
 [features."Dishcare.Dishwasher.Setting.SilenceOnDemandDefaultTime"]
 label = "Leise auf Knopfdruck Dauer"
@@ -189,6 +345,12 @@ label = "Signaltonlautstärke"
 enabled_by_default = true
 entity_category = "config"
 
+[features."Dishcare.Dishwasher.Setting.SoundLevelSignal".values]
+"Off" = "Aus"
+"Low" = "Niedrig"
+"Medium" = "Mittel"
+"High" = "Hoch"
+
 [features."Dishcare.Dishwasher.Setting.SpeedOnDemand"]
 label = "Schnell auf Knopfdruck"
 enabled_by_default = true
@@ -199,17 +361,35 @@ label = "Wasserhärte"
 enabled_by_default = true
 entity_category = "config"
 
+[features."Dishcare.Dishwasher.Setting.WaterHardness".values]
+"H00" = "°E 0-8 soft (0-1.1 mmol/l)"
+"H01" = "°E 9-10 soft (1.2-1.4 mmol/l)"
+"H02" = "°E 11-12 medium (1.5-1.8 mmol/l)"
+"H03" = "°E 13-15 medium (1.9-2.1 mmol/l)"
+"H04" = "°E 16-20 medium (2.2-2.9 mmol/l)"
+"H05" = "°E 21-26 hard (3.0-3.7 mmol/l)"
+"H06" = "°E 27-38 hard (3.8-5.4 mmol/l)"
+"H07" = "°E 39-62 hard (5.5-8.9 mmol/l)"
+
 [features."Dishcare.Dishwasher.Status.EcoDryActive"]
 label = "EcoDry Aktiv"
 enabled_by_default = true
 entity_category = "primary"
 
 [features."Dishcare.Dishwasher.Status.MachineCareReminder.RemainingProgramRuns"]
+label = "Spülgänge bis Maschinenpflege"
 enabled_by_default = true
 entity_category = "primary"
 
 [features."Dishcare.Dishwasher.Status.ProgramPhase"]
 label = "Programmphase"
+
+[features."Dishcare.Dishwasher.Status.ProgramPhase".values]
+"None" = "Keine"
+"PreRinse" = "Vorspülen"
+"MainWash" = "Hauptwaschen"
+"FinalRinse" = "Nachspülen"
+"Drying" = "Trocknen"
 
 [features."Dishcare.Dishwasher.Status.SilenceOnDemandRemainingTime"]
 label = "Leise auf Knopfdruck Restzeit"

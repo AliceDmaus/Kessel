@@ -163,7 +163,7 @@ impl FakeBroker {
         self.publishes.iter().filter_map(|published| {
             let slug = published
                 .topic
-                .strip_prefix("homeassistant/device/kessel_")?
+                .strip_prefix("homeassistant/device/homeconnect_")?
                 .strip_suffix("/config")?
                 .to_owned();
             let message = serde_json::from_slice(&published.payload).ok()?;
@@ -462,7 +462,7 @@ async fn every_discovery_config_carries_a_device_block() {
             assert_eq!(
                 device.get("identifiers"),
                 Some(&Value::Array(vec![Value::String(format!(
-                    "kessel_{}",
+                    "homeconnect_{}",
                     device_id().as_str()
                 ))])),
                 "{name}: the device identity is the slug under a Kessel-scoped prefix — one device \
@@ -931,7 +931,7 @@ async fn an_announce_is_one_retained_device_message() {
         let Some(message) = ha.first() else { continue };
         assert_eq!(
             message.topic,
-            "homeassistant/device/kessel_test-device/config"
+            "homeassistant/device/homeconnect_test-device/config"
         );
         assert!(
             message.retain,
@@ -941,8 +941,11 @@ async fn an_announce_is_one_retained_device_message() {
         let payload: Value = serde_json::from_slice(&message.payload).expect("JSON");
         // HA refuses a device message without either.
         let text = |pointer: &str| payload.pointer(pointer).and_then(Value::as_str);
-        assert_eq!(text("/device/identifiers/0"), Some("kessel_test-device"));
-        assert_eq!(text("/origin/name"), Some("Kessel"));
+        assert_eq!(
+            text("/device/identifiers/0"),
+            Some("homeconnect_test-device")
+        );
+        assert_eq!(text("/origin/name"), Some("Home Connect"));
         assert_eq!(
             text("/availability_topic"),
             Some("kessel/test-device/availability")
@@ -1038,7 +1041,8 @@ fn a_per_entity_config_from_an_earlier_version_is_recognised_for_migration() {
     );
 
     let topic = "homeassistant/sensor/dishwasher/BSH_Common_Status_DoorState/config";
-    let ours = br#"{"unique_id":"dishwasher-a","device":{"identifiers":["kessel_dishwasher"]}}"#;
+    let ours =
+        br#"{"unique_id":"dishwasher-a","device":{"identifiers":["homeconnect_dishwasher"]}}"#;
     assert!(is_legacy_config(&device, topic, ours));
     // Already cleared, or someone else's device under the same node id.
     assert!(!is_legacy_config(&device, topic, b""));
@@ -1050,7 +1054,7 @@ fn a_per_entity_config_from_an_earlier_version_is_recognised_for_migration() {
     // The device message itself is not legacy, nor is another slug's config.
     assert!(!is_legacy_config(
         &device,
-        "homeassistant/device/kessel_dishwasher/config",
+        "homeassistant/device/homeconnect_dishwasher/config",
         ours
     ));
     assert!(!is_legacy_config(
@@ -2690,7 +2694,7 @@ async fn the_device_is_named_for_the_appliance_when_it_knows_what_it_is() {
     assert_eq!(
         device.get("identifiers"),
         Some(&Value::Array(vec![Value::String(format!(
-            "kessel_{}",
+            "homeconnect_{}",
             device_id().as_str()
         ))])),
         "…and the registry key stays the slug, so renaming an appliance is not a new device"

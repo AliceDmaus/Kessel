@@ -1,4 +1,4 @@
-name: Kessel (Marco)
+name: Home Connect
 version: "0.4.1-beta.2"
 slug: kessel_beta
 description: Kessel mit deutschen Katalogen für Marcos Geräte (Fork von ediiiz/Kessel).
@@ -16,7 +16,7 @@ homeassistant: "2025.10.0"
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:washing-machine
-panel_title: Kessel
+panel_title: Home Connect
 
 # Supervisor API access is used to discover the MQTT broker and to restart after a settings change.
 hassio_api: true

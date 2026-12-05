@@ -6,10 +6,34 @@ label = "Abbrechen"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.Command.AcknowledgeEvent"]
+label = "Ereignis bestätigen"
+
+[features."BSH.Common.Command.AllowSoftwareDownload"]
+label = "Software-Download erlauben"
+
+[features."BSH.Common.Command.AllowSoftwareUpdate"]
+label = "Software-Update erlauben"
+
+[features."BSH.Common.Command.ApplyFactoryReset"]
+label = "Werkseinstellungen wiederherstellen"
+
+[features."BSH.Common.Command.ApplyNetworkReset"]
+label = "Netzwerkeinstellungen zurücksetzen"
+
+[features."BSH.Common.Command.DeactivateRemoteControlStart"]
+label = "Fernstart deaktivieren"
+
+[features."BSH.Common.Command.DeactivateWiFi"]
+label = "WLAN deaktivieren"
+
 [features."BSH.Common.Command.PauseProgram"]
 label = "Pause"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Command.RejectEvent"]
+label = "Ereignis ablehnen"
 
 [features."BSH.Common.Command.ResumeProgram"]
 label = "Fortsetzen"
@@ -20,6 +44,12 @@ entity_category = "primary"
 label = "AquaStop Aufgetreten"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."BSH.Common.Event.CustomerServiceRequest"]
+label = "Kundendienst-Anfrage"
+
+[features."BSH.Common.Event.HomeConnectApplianceDataMissing"]
+label = "Home-Connect-Gerätedaten fehlen"
 
 [features."BSH.Common.Event.LowWaterPressure"]
 label = "Niedriger Wasserdruck"
@@ -35,6 +65,18 @@ entity_category = "diagnostic"
 label = "Programm beendet"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."BSH.Common.Event.SoftwareDownloadAvailable"]
+label = "Software-Download verfügbar"
+
+[features."BSH.Common.Event.SoftwareUpdateAvailable"]
+label = "Software-Update verfügbar"
+
+[features."BSH.Common.Event.SoftwareUpdateSuccessful"]
+label = "Software-Update erfolgreich"
+
+[features."BSH.Common.Option.BaseProgram"]
+label = "Basisprogramm"
 
 [features."BSH.Common.Option.Duration"]
 label = "Dauer"
@@ -55,6 +97,9 @@ label = "Fertig in"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.Option.ProgramName"]
+label = "Programmname"
+
 [features."BSH.Common.Option.ProgramProgress"]
 label = "Programmfortschritt"
 enabled_by_default = true
@@ -65,30 +110,108 @@ label = "Verbleibende Programmlaufzeit"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.Option.RemainingProgramTimeIsEstimated"]
+label = "Restlaufzeit geschätzt"
+
 [features."BSH.Common.Option.WaterForecast"]
 label = "Wasserverbrauch Schätzung"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."BSH.Common.Root.ActiveProgram"]
+label = "Aktives Programm"
+
+[features."BSH.Common.Root.SelectedProgram"]
+label = "Ausgewähltes Programm"
+
+[features."BSH.Common.Setting.AllowBackendConnection"]
+label = "Cloud-Verbindung erlauben"
+
+[features."BSH.Common.Setting.ApplianceDateTime"]
+label = "Datum und Uhrzeit am Gerät"
+
+[features."BSH.Common.Setting.ApplianceTime"]
+label = "Uhrzeit am Gerät"
 
 [features."BSH.Common.Setting.ChildLock"]
 label = "Kindersicherung"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.Setting.Favorite.001.Functionality"]
+label = "Favorit 1 Funktion"
+
+[features."BSH.Common.Setting.Favorite.001.Name"]
+label = "Favorit 1 Name"
+
+[features."BSH.Common.Setting.Favorite.001.Program"]
+label = "Favorit 1 Programm"
+
+[features."BSH.Common.Setting.Language"]
+label = "Sprache"
+
 [features."BSH.Common.Setting.PowerState"]
-label = "Status"
+label = "Einschaltzustand"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Setting.PowerState".values]
+"MainsOff" = "Strom getrennt"
+"Off" = "Aus"
+"On" = "An"
+
+[features."BSH.Common.Setting.SynchronizeWithTimeServer"]
+label = "Zeit mit Zeitserver abgleichen"
+
+[features."BSH.Common.Setting.Time.DisplayMode"]
+label = "Zeitanzeige"
+
+[features."BSH.Common.Setting.TimeFormat"]
+label = "Zeitformat"
+
+[features."BSH.Common.Setting.Timezone"]
+label = "Zeitzone"
+
+[features."BSH.Common.Status.BackendConnected"]
+label = "Mit Cloud verbunden"
 
 [features."BSH.Common.Status.DoorState"]
 label = "Tür"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."BSH.Common.Status.DoorState".values]
+"Open" = "Offen"
+"Closed" = "Geschlossen"
+"Locked" = "Verriegelt"
+"Ajar" = "Angelehnt"
+
+[features."BSH.Common.Status.ErrorCodesList"]
+label = "Fehlercodes"
+
+[features."BSH.Common.Status.Favorite.Handling"]
+label = "Favoriten-Darstellung"
+
+[features."BSH.Common.Status.LocalControlActive"]
+label = "Bedienung am Gerät"
+
 [features."BSH.Common.Status.OperationState"]
 label = "Betriebszustand"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Status.OperationState".values]
+"Inactive" = "Inaktiv"
+"Ready" = "Bereit"
+"DelayedStart" = "Verzögerter Start"
+"Run" = "Im Betrieb"
+"ActionRequired" = "Aktion erforderlich"
+"Finished" = "Beendet"
+"Error" = "Fehler"
+"Aborting" = "Wird abgebrochen"
+
+[features."BSH.Common.Status.Power.On.All.Time"]
+label = "Betriebszeit gesamt"
 
 [features."BSH.Common.Status.Program.All.Count.Completed"]
 label = "Beendet-Zähler"
@@ -100,15 +223,59 @@ label = "Startanzahl"
 enabled_by_default = true
 entity_category = "diagnostic"
 
+[features."BSH.Common.Status.Program.All.Energy.Consumed"]
+label = "Energieverbrauch gesamt"
+
+[features."BSH.Common.Status.Program.All.Time.Effective"]
+label = "Programmlaufzeit gesamt"
+
+[features."BSH.Common.Status.Program.All.Water.Consumed"]
+label = "Wasserverbrauch gesamt"
+
+[features."BSH.Common.Status.Program.Last.Energy.Consumed"]
+label = "Energieverbrauch letztes Programm"
+
+[features."BSH.Common.Status.Program.Last.Time.Effective"]
+label = "Laufzeit letztes Programm"
+
+[features."BSH.Common.Status.Program.Last.Water.Consumed"]
+label = "Wasserverbrauch letztes Programm"
+
+[features."BSH.Common.Status.Program.Last.Water.ThroughputAverage"]
+label = "Wasserdurchfluss letztes Programm"
+
 [features."BSH.Common.Status.ProgramRunDetail.EndTrigger"]
 label = "Programmende-Bedingung"
 enabled_by_default = true
 entity_category = "diagnostic"
 
+[features."BSH.Common.Status.ProgramRunDetail.EndTrigger".values]
+"ProgramFinished" = "Beendet"
+"ProgramAbortedByUser" = "Vom Benutzer Abgebrochen"
+"ProgramAbortedByAppliance" = "Vom Gerät Abgebrochen"
+
+[features."BSH.Common.Status.ProgramSessionSummary.Latest"]
+label = "Zusammenfassung letztes Programm"
+
+[features."BSH.Common.Status.RemoteControlActive"]
+label = "Fernsteuerung aktiv"
+
 [features."BSH.Common.Status.RemoteControlStartAllowed"]
 label = "Fernstart erlaubt"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."BSH.Common.Status.RemoteControlStartAllowedSince"]
+label = "Fernstart erlaubt seit"
+
+[features."BSH.Common.Status.SoftwareUpdateTransactionID"]
+label = "Software-Update-Kennung"
+
+[features."LaundryCare.Common.Event.DelayedShutdown"]
+label = "Verzögerte Abschaltung"
+
+[features."LaundryCare.Common.Event.DelayedShutdownCanceled"]
+label = "Verzögerte Abschaltung abgebrochen"
 
 [features."LaundryCare.Common.Event.DoorLock.WaterLevelTooHigh"]
 label = "Wasserstand zu hoch"
@@ -125,6 +292,9 @@ label = "Tür nicht entriegelbar"
 enabled_by_default = true
 entity_category = "diagnostic"
 
+[features."LaundryCare.Common.Event.DoorOpen"]
+label = "Tür offen"
+
 [features."LaundryCare.Common.Event.FatalErrorOccured"]
 label = "Schwerwiegender Fehler"
 enabled_by_default = true
@@ -134,6 +304,9 @@ entity_category = "diagnostic"
 label = "Schaumerkennung"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."LaundryCare.Common.Event.SupplyPower.BlackedOut"]
+label = "Stromausfall"
 
 [features."LaundryCare.Common.Event.SupplyPower.SupplyVoltageTooLow"]
 label = "Versorgungsspannung niedrig"
@@ -149,6 +322,72 @@ entity_category = "primary"
 label = "Prozessphase"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."LaundryCare.Common.Option.ProcessPhase".values]
+"NoPhase" = "Keine Phase"
+"Prewash" = "Vorwäsche"
+"IntermediateSpin" = "Zwischenschleudern"
+"FillingDetergent" = "Einfüllen Waschmittel"
+"DetectingLoad" = "Ladungserkennung"
+"Heating" = "Heizen"
+"Washing" = "Waschen"
+"Cooldown" = "Abkühlen"
+"RinsingFoam" = "Spülen Schaum"
+"Rinsing" = "Spülen"
+"RinsingAquaSensor" = "Spülen AquaSensor"
+"RinseOnly" = "Nur Spülen"
+"WaterProofing" = "Imprägnieren"
+"RinsingSoftener" = "Spülen Weichspüler"
+"HoldAfterRinse" = "Halten nach Spülen"
+"Pumping" = "Abpumpen"
+"SpinningFinal" = "Endschleudern"
+"LessIroning" = "Leicht Bügeln"
+"Fluffing" = "Auflockern"
+"Soaking" = "Einweichen"
+"HygienicSteamFogging" = "Hygienedampfvernebelung"
+"GuardingOxy" = "Sauerstoffschutz"
+"GeneratingOzone" = "Ozongenerierung"
+"DegradingOzone" = "Ozonabbau"
+"Drying" = "Trocknen"
+"CoolingDown" = "Abkühlen"
+"AdditionalCoolingDown" = "Zusätzliches Abkühlen"
+"GuardingWrinkle" = "Knitterschutz"
+"DetectingTextile" = "Textilerkennung"
+"DetectingSoil" = "Schmutzerkennung"
+"Disinfecting" = "Desinfizieren"
+"LowTemperatureHygiene" = "Niedrigtemperaturhygiene"
+"SteamingActive" = "Dampfen aktiv"
+"IronDryReached" = "Bügeltrocken erreicht"
+"CupboardDryReached" = "Schranktrocken erreicht"
+"CupboardDryPlusReached" = "Extra schranktrocken erreicht"
+"CleaningHeatExchanger" = "Reinigen Wärmetauscher"
+"SlightlyDampReached" = "Leicht feucht erreicht"
+"ExtraDryReached" = "Extratrocken erreicht"
+"GentlyDryReached" = "Sanft trocken erreicht"
+"QuickCare" = "Schnellpflege"
+"DepthCarePhase1" = "Tiefenpflege Phase 1"
+"DepthCarePhase2" = "Tiefenpflege Phase 2"
+"ColdRefreshing" = "Kaltauffrischung"
+"Steaming" = "Dampfen"
+"Foam" = "Schaum"
+"TestProgramDummyTextFinalSpeedReached" = "Testprogramm: Endgeschwindigkeit erreicht"
+"RinsingFoamF21" = "Spülen Schaum F21"
+"HandSoak" = "Handeinweichen"
+"Vacant" = "Leer"
+"Spinning" = "Schleudern"
+"DisplaySpinAbortNoSpin" = "Anzeige Schleuderabbruch kein Schleudern"
+"MultipleSoak" = "Mehrfaches Einweichen"
+"LaundryRefreshing" = "Wäsche auffrischen"
+"Reload" = "Nachladen"
+"HotMoistHeatingWetting" = "Heißfeucht: Befeuchten"
+"HotMoistHeatingHeating" = "Heißfeucht: Heizen"
+"HotMoistHeatingWashing" = "Heißfeucht: Waschen"
+"MoistureRemoval" = "Feuchtigkeitsentzug"
+"SelfCleaning" = "Selbstreinigung"
+"SmartSoak" = "Smartes Einweichen"
+"SoakPause" = "Einweichpause"
+"SoakFinished" = "Einweichen beendet"
+"AnyPhase" = "Beliebige Phase"
 
 [features."LaundryCare.Common.Option.SilentMode"]
 label = "Ruhemodus"
@@ -202,10 +441,24 @@ label = "Lautstärke Beendet-Ton"
 enabled_by_default = true
 entity_category = "config"
 
+[features."LaundryCare.Common.Setting.EndSignalVolume".values]
+"Off" = "Aus"
+"Low" = "Leise"
+"Medium" = "Mittel"
+"Loud" = "Laut"
+"VeryLoud" = "Sehr Laut"
+
 [features."LaundryCare.Common.Setting.KeySignalVolume"]
 label = "Lautstärke Tastenton"
 enabled_by_default = true
 entity_category = "config"
+
+[features."LaundryCare.Common.Setting.KeySignalVolume".values]
+"Off" = "Aus"
+"Low" = "Leise"
+"Medium" = "Mittel"
+"Loud" = "Laut"
+"VeryLoud" = "Sehr Laut"
 
 [features."LaundryCare.Common.Setting.Sound.Mute"]
 label = "Stummschaltung"
@@ -227,6 +480,155 @@ enabled_by_default = false
 label = "Nachlegemöglichkeit"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."LaundryCare.Common.Status.Laundry.Reload".values]
+"Impossible" = "Unmöglich"
+"PossiblePauseProgram" = "Pausieren möglich"
+"PossibleOpenDoor" = "Türöffnung möglich"
+
+[features."LaundryCare.Common.Status.Laundry.ReloadVersion"]
+label = "Nachlegen Version"
+
+[features."LaundryCare.Common.Status.LoadInformation"]
+label = "Beladung"
+
+[features."LaundryCare.Common.Status.Program.Details.Program01"]
+label = "Programmdetails 01"
+
+[features."LaundryCare.Common.Status.Program.Details.Program02"]
+label = "Programmdetails 02"
+
+[features."LaundryCare.Common.Status.Program.Details.Program03"]
+label = "Programmdetails 03"
+
+[features."LaundryCare.Common.Status.Program.Details.Program04"]
+label = "Programmdetails 04"
+
+[features."LaundryCare.Common.Status.Program.Details.Program05"]
+label = "Programmdetails 05"
+
+[features."LaundryCare.Common.Status.Program.Details.Program06"]
+label = "Programmdetails 06"
+
+[features."LaundryCare.Common.Status.Program.Details.Program07"]
+label = "Programmdetails 07"
+
+[features."LaundryCare.Common.Status.Program.Details.Program08"]
+label = "Programmdetails 08"
+
+[features."LaundryCare.Common.Status.Program.Details.Program09"]
+label = "Programmdetails 09"
+
+[features."LaundryCare.Common.Status.Program.Details.Program10"]
+label = "Programmdetails 10"
+
+[features."LaundryCare.Common.Status.Program.Details.Program11"]
+label = "Programmdetails 11"
+
+[features."LaundryCare.Common.Status.Program.Details.Program12"]
+label = "Programmdetails 12"
+
+[features."LaundryCare.Common.Status.Program.Details.Program13"]
+label = "Programmdetails 13"
+
+[features."LaundryCare.Common.Status.Program.Details.Program14"]
+label = "Programmdetails 14"
+
+[features."LaundryCare.Common.Status.Program.Details.Program15"]
+label = "Programmdetails 15"
+
+[features."LaundryCare.Common.Status.Program.Details.Program16"]
+label = "Programmdetails 16"
+
+[features."LaundryCare.Common.Status.Program.Details.Program17"]
+label = "Programmdetails 17"
+
+[features."LaundryCare.Common.Status.Program.Details.Program18"]
+label = "Programmdetails 18"
+
+[features."LaundryCare.Common.Status.Program.Details.Program19"]
+label = "Programmdetails 19"
+
+[features."LaundryCare.Common.Status.Program.Details.Program20"]
+label = "Programmdetails 20"
+
+[features."LaundryCare.Common.Status.Program.Details.Program21"]
+label = "Programmdetails 21"
+
+[features."LaundryCare.Common.Status.Program.Details.Program22"]
+label = "Programmdetails 22"
+
+[features."LaundryCare.Common.Status.Program.Details.Program23"]
+label = "Programmdetails 23"
+
+[features."LaundryCare.Common.Status.Program.Details.Program24"]
+label = "Programmdetails 24"
+
+[features."LaundryCare.Common.Status.Program.Details.Program25"]
+label = "Programmdetails 25"
+
+[features."LaundryCare.Common.Status.Program.Details.Program26"]
+label = "Programmdetails 26"
+
+[features."LaundryCare.Common.Status.Program.Details.Program27"]
+label = "Programmdetails 27"
+
+[features."LaundryCare.Common.Status.Program.Details.Program28"]
+label = "Programmdetails 28"
+
+[features."LaundryCare.Common.Status.Program.Details.Program29"]
+label = "Programmdetails 29"
+
+[features."LaundryCare.Common.Status.Program.Details.Program30"]
+label = "Programmdetails 30"
+
+[features."LaundryCare.Common.Status.Program.History.EffectiveTime"]
+label = "Programmverlauf Laufzeit"
+
+[features."LaundryCare.Common.Status.Program.History.Uid"]
+label = "Programmverlauf Kennung"
+
+[features."LaundryCare.Common.Status.Version.E2e.RedBox"]
+label = "Version E2E Red Box"
+
+[features."LaundryCare.Common.Status.Version.E2e.Scope"]
+label = "Version E2E Scope"
+
+[features."LaundryCare.Common.Status.Version.Smm.BusinessLogicFw"]
+label = "Version Firmware Geschäftslogik"
+
+[features."LaundryCare.Common.Status.Version.Smm.DomainFw"]
+label = "Version Firmware Domäne"
+
+[features."LaundryCare.Common.Status.Version.Smm.FcvCfg"]
+label = "Version Konfiguration FCV"
+
+[features."LaundryCare.Common.Status.Version.Smm.FssCfg"]
+label = "Version Konfiguration FSS"
+
+[features."LaundryCare.Common.Status.Version.Smm.FuiCfg"]
+label = "Version Konfiguration FUI"
+
+[features."LaundryCare.Common.Status.Version.Smm.HcFw"]
+label = "Version Firmware Home Connect"
+
+[features."LaundryCare.Common.Status.Version.Smm.IaboCfg"]
+label = "Version Konfiguration IABO"
+
+[features."LaundryCare.Common.Status.Version.Smm.OperatingSystem"]
+label = "Version Betriebssystem"
+
+[features."LaundryCare.Common.Status.Version.Smm.UiLogicFw"]
+label = "Version Firmware Bedienlogik"
+
+[features."LaundryCare.Common.Status.Version.Smm.VarCfg"]
+label = "Version Konfiguration VAR"
+
+[features."LaundryCare.Washer.Event.Circulation.Pump.ErrorLockedRotor"]
+label = "Umwälzpumpe blockiert"
+
+[features."LaundryCare.Washer.Event.Circulation.Pump.ErrorMaxTorque"]
+label = "Umwälzpumpe überlastet"
 
 [features."LaundryCare.Washer.Event.DrumCleanReminder"]
 label = "Trommelreinigung empfohlen"
@@ -258,13 +660,26 @@ enabled_by_default = true
 entity_category = "diagnostic"
 
 [features."LaundryCare.Washer.Event.ReleaseRinseHoldPending"]
+label = "Spülstopp freigeben"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.Soak.PauseEntered"]
+label = "Einweichpause begonnen"
+
+[features."LaundryCare.Washer.Event.Soak.PauseLeft"]
+label = "Einweichpause beendet"
 
 [features."LaundryCare.Washer.Event.Spin.SpinAbort"]
 label = "Schleudern abgebrochen"
 enabled_by_default = true
 entity_category = "diagnostic"
+
+[features."LaundryCare.Washer.Event.WaterSupply.WarmWaterAbsent"]
+label = "Kein Warmwasser"
+
+[features."LaundryCare.Washer.Option.HandSoak"]
+label = "Einweichen von Hand"
 
 [features."LaundryCare.Washer.Option.IDos1Active"]
 label = "i-DOS Flüssigwaschmittel (Behälter 1)"
@@ -286,10 +701,22 @@ label = "Weniger Bügeln"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.Washer.Option.MiniLoad"]
+label = "Mini-Ladung"
+
 [features."LaundryCare.Washer.Option.MultipleSoak"]
 label = "Mehrfach-Einweichen"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.MultipleSoak".values]
+"Off" = "Aus"
+"Plus1" = "Plus 1"
+"Plus2" = "Plus 2"
+"Plus3" = "Plus 3"
+
+[features."LaundryCare.Washer.Option.PreTreatment"]
+label = "Vorbehandlung"
 
 [features."LaundryCare.Washer.Option.Prewash"]
 label = "Vorwäsche"
@@ -306,6 +733,12 @@ label = "Spülen Plus"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.Washer.Option.RinsePlus".values]
+"Off" = "Aus"
+"Plus1" = "Plus 1"
+"Plus2" = "Plus 2"
+"Plus3" = "Plus 3"
+
 [features."LaundryCare.Washer.Option.RinsePlus1"]
 label = "Spülen Plus 1"
 enabled_by_default = false
@@ -314,24 +747,87 @@ enabled_by_default = false
 label = "Spülen Plus 3"
 enabled_by_default = false
 
+[features."LaundryCare.Washer.Option.SmartSoak"]
+label = "Smart Einweichen"
+
 [features."LaundryCare.Washer.Option.Soak"]
 label = "Einweichen"
 enabled_by_default = false
+
+[features."LaundryCare.Washer.Option.SoakDuration"]
+label = "Einweichdauer"
+
+[features."LaundryCare.Washer.Option.SoakPause"]
+label = "Einweichpause"
+
+[features."LaundryCare.Washer.Option.SoakTemperature"]
+label = "Einweichtemperatur"
 
 [features."LaundryCare.Washer.Option.SpinSpeed"]
 label = "Schleudergeschwindigkeit"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.Washer.Option.SpinSpeed".values]
+"Off" = "Aus"
+"UlOff" = "UlAus"
+"UlLow" = "UlNiedrig"
+"RPM400" = "400 U/min"
+"RPM600" = "600 U/min"
+"RPM700" = "700 U/min"
+"UlMedium" = "UlMittel"
+"RPM800" = "800 U/min"
+"RPM900" = "900 U/min"
+"RPM1000" = "1000 U/min"
+"UlHigh" = "UlHoch"
+"RPM1200" = "1200 U/min"
+"RPM1400" = "1400 U/min"
+"RPM1500" = "1500 U/min"
+"RPM1600" = "1600 U/min"
+"RinseHold" = "Spülstopp"
+
 [features."LaundryCare.Washer.Option.Stains"]
 label = "Flecken"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.Washer.Option.Stains".values]
+"Off" = "Aus"
+"BabyFood" = "Babynahrung"
+"Blood" = "Blut"
+"Egg" = "Ei"
+"Mud" = "Schlamm"
+"Grass" = "Gras"
+"Coffee" = "Kaffee"
+"Cosmetics" = "Kosmetik"
+"RedWine" = "Rotwein"
+"Chocolate" = "Schokolade"
+"Perspiration" = "Schweiß"
+"Socks" = "Socken"
+"ButterOil" = "Butteröl"
+"Tea" = "Tee"
+"TomatoSauce" = "Tomatensauce"
+"Strawberry" = "Erdbeere"
+
 [features."LaundryCare.Washer.Option.Temperature"]
 label = "Waschtemperatur"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."LaundryCare.Washer.Option.Temperature".values]
+"Cold" = "Kalt"
+"GC20" = "20°C"
+"GC30" = "30°C"
+"GC40" = "40°C"
+"GC50" = "50°C"
+"GC60" = "60°C"
+"GC70" = "70°C"
+"GC80" = "80°C"
+"GC90" = "90°C"
+"UlCold" = "Ultra Kalt"
+"UlWarm" = "Ultra Warm"
+"UlHot" = "Ultra Heiß"
+"UlExtraHot" = "Ultra Extra Heiß"
 
 [features."LaundryCare.Washer.Option.WaterAndRinsePlus"]
 label = "Wasser und Spülen Plus"
@@ -346,10 +842,19 @@ label = "Wasser Plus"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.Washer.Setting.EnableDrumCleanReminder"]
+label = "Erinnerung Trommelreinigung"
+
+[features."LaundryCare.Washer.Setting.IDos1.ContentName"]
+label = "i-Dos 1 Inhalt"
+
 [features."LaundryCare.Washer.Setting.IDos1BaseLevel"]
 label = "i-DOS Dosiervolumen: Waschmittel"
 enabled_by_default = true
 entity_category = "config"
+
+[features."LaundryCare.Washer.Setting.IDos2.ContentName"]
+label = "i-Dos 2 Inhalt"
 
 [features."LaundryCare.Washer.Setting.IDos2BaseLevel"]
 label = "i-DOS Dosiervolumen: Waschmittel oder Weichspüler"
@@ -361,6 +866,10 @@ label = "i-DOS 2 Content"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.Washer.Setting.IDos2Content".values]
+"Softener" = "Weichspüler"
+"Detergent" = "Waschmittel"
+
 [features."LaundryCare.Washer.Status.Detergent.All.Consumed"]
 label = "Waschmittel gesamt"
 enabled_by_default = true
@@ -371,6 +880,9 @@ label = "Waschmittel letztes Programm"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.Washer.Status.Dos.System"]
+label = "Dosiersystem"
+
 [features."LaundryCare.Washer.Status.IDos1FillLevel"]
 label = "i-DOS 1 Fill Level"
 enabled_by_default = false
@@ -378,6 +890,24 @@ enabled_by_default = false
 [features."LaundryCare.Washer.Status.IDos2FillLevel"]
 label = "i-DOS 2 Fill Level"
 enabled_by_default = false
+
+[features."LaundryCare.Washer.Status.ProcessingData.LaundryLoad"]
+label = "Erkannte Beladung"
+
+[features."LaundryCare.Washer.Status.ProcessingData.PeakFinalSpinSpeed"]
+label = "Max. Enddrehzahl"
+
+[features."LaundryCare.Washer.Status.ProcessingData.PeakFinalSpinSpeedDuration"]
+label = "Dauer max. Enddrehzahl"
+
+[features."LaundryCare.Washer.Status.ProcessingData.TextileType"]
+label = "Erkannte Textilart"
+
+[features."LaundryCare.Washer.Status.Soak.PauseRemainingTime"]
+label = "Einweichpause Restzeit"
+
+[features."LaundryCare.Washer.Status.Soak.Version"]
+label = "Einweichen Version"
 
 [features."LaundryCare.Washer.Status.Softener.All.Consumed"]
 label = "Weichspüler gesamt"
@@ -389,10 +919,18 @@ label = "Weichspüler letztes Programm"
 enabled_by_default = true
 entity_category = "primary"
 
+[features."LaundryCare.WasherDryer.Option.ActivityAfterWashing"]
+label = "Nach dem Waschen"
+
 [features."LaundryCare.WasherDryer.Option.DryingTarget"]
 label = "Trockenziel"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."LaundryCare.WasherDryer.Option.DryingTarget".values]
+"IronDry" = "Mangelfeucht"
+"CupboardDry" = "Schranktrocken"
+"CupboardDryPlus" = "Schranktrocken Plus"
 
 [features."LaundryCare.WasherDryer.Option.LowTemperatureHygiene"]
 label = "Niedrigtemperatur-Hygiene"
@@ -403,6 +941,17 @@ entity_category = "primary"
 label = "Programmmodus"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."LaundryCare.WasherDryer.Option.ProgramMode".values]
+"Washing" = "Waschen"
+"WashingAndDrying" = "Waschen und Trocknen"
+"Drying" = "Trocknen"
+
+[features."LaundryCare.WasherDryer.Option.RefreshIntensity"]
+label = "Auffrischen Intensität"
+
+[features."LaundryCare.WasherDryer.Option.RefreshTextileType"]
+label = "Auffrischen Textilart"
 
 [features."LaundryCare.WasherDryer.Option.WrinkleGuardBoost"]
 label = "Knitterschutz Boost"

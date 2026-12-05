@@ -1,5 +1,5 @@
 # Feature- und Programmschlüssel, die Marcos Geräte deklarieren (WNC254AS0, KG49NSBBF, SN63EX14VE).
-# Nur Protokoll-Bezeichner, keine Schlüssel/Seriennummern. Erzeugt aus homeassistant/kessel/geraete.json.
+# Nur Protokoll-Bezeichner, keine Schlüssel/Seriennummern. Erzeugt von homeassistant/kessel/katalog_bauen.py.
 BSH.Common.Command.AbortProgram
 BSH.Common.Command.AcknowledgeEvent
 BSH.Common.Command.AllowSoftwareDownload
@@ -37,6 +37,8 @@ BSH.Common.Option.SmartEnergyService.SmartStartEnabled
 BSH.Common.Option.StartInRelative
 BSH.Common.Option.WaterForecast
 BSH.Common.Program.Favorite.001
+BSH.Common.Root.ActiveProgram
+BSH.Common.Root.SelectedProgram
 BSH.Common.Setting.AllowBackendConnection
 BSH.Common.Setting.ApplianceDateTime
 BSH.Common.Setting.ApplianceTime

@@ -50,7 +50,7 @@ impl MqttSettings {
     pub const DEFAULT_PORT: u16 = 1883;
 
     /// Default topic root.
-    pub const DEFAULT_BASE: &'static str = "kessel";
+    pub const DEFAULT_BASE: &'static str = "homeconnect";
 
     /// Reads the settings from the environment. `None` when [`Self::HOST_ENV`] is unset.
     #[must_use]

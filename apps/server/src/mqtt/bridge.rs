@@ -804,7 +804,7 @@ mod tests {
 
     #[test]
     fn only_the_retained_copy_of_the_device_message_is_read() {
-        let topic = "homeassistant/device/kessel_dishwasher/config";
+        let topic = "homeassistant/device/homeconnect_dishwasher/config";
         assert!(matches!(
             routes().classify(topic, b"{}", true),
             Some(BrokerEvent::RetainedDiscovery(_))
@@ -818,7 +818,7 @@ mod tests {
         let topic =
             "homeassistant/switch/dishwasher/Dishcare_Dishwasher_Setting_InteriorLight/config";
         let config =
-            br#"{"unique_id":"dishwasher-x","device":{"identifiers":["kessel_dishwasher"]}}"#;
+            br#"{"unique_id":"dishwasher-x","device":{"identifiers":["homeconnect_dishwasher"]}}"#;
         assert!(matches!(
             routes().classify(topic, config, true),
             Some(BrokerEvent::Legacy(found)) if found == topic

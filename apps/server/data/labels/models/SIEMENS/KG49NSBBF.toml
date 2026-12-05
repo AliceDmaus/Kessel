@@ -1,15 +1,73 @@
 # SIEMENS KG49NSBBF (SIEMENS FridgeFreezer) – deutsche Namen und Auswahl für Marcos HA.
 # Erzeugt von homeassistant/kessel/katalog_bauen.py, nicht von Hand ändern.
 
+[features."BSH.Common.Command.AcknowledgeEvent"]
+label = "Ereignis bestätigen"
+
+[features."BSH.Common.Command.AllowSoftwareDownload"]
+label = "Software-Download erlauben"
+
+[features."BSH.Common.Command.AllowSoftwareUpdateLocalWiFi"]
+label = "Software-Update über lokales WLAN erlauben"
+
+[features."BSH.Common.Command.ApplyFactoryReset"]
+label = "Werkseinstellungen wiederherstellen"
+
+[features."BSH.Common.Command.ApplyNetworkReset"]
+label = "Netzwerkeinstellungen zurücksetzen"
+
+[features."BSH.Common.Command.DeactivateWiFi"]
+label = "WLAN deaktivieren"
+
+[features."BSH.Common.Command.RejectEvent"]
+label = "Ereignis ablehnen"
+
+[features."BSH.Common.Event.SoftwareDownloadAvailable"]
+label = "Software-Download verfügbar"
+
+[features."BSH.Common.Event.SoftwareUpdateAvailable"]
+label = "Software-Update verfügbar"
+
+[features."BSH.Common.Event.SoftwareUpdateSuccessful"]
+label = "Software-Update erfolgreich"
+
+[features."BSH.Common.Root.ActiveProgram"]
+label = "Aktives Programm"
+enabled_by_default = false
+
+[features."BSH.Common.Root.SelectedProgram"]
+label = "Ausgewähltes Programm"
+enabled_by_default = false
+
+[features."BSH.Common.Setting.AllowBackendConnection"]
+label = "Cloud-Verbindung erlauben"
+
 [features."BSH.Common.Setting.PowerState"]
-label = "Status"
+label = "Einschaltzustand"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Setting.PowerState".values]
+"MainsOff" = "Strom getrennt"
+"Off" = "Aus"
+"On" = "An"
+
+[features."BSH.Common.Status.BackendConnected"]
+label = "Mit Cloud verbunden"
 
 [features."BSH.Common.Status.DoorState"]
 label = "Tür"
 enabled_by_default = true
 entity_category = "primary"
+
+[features."BSH.Common.Status.DoorState".values]
+"Open" = "Offen"
+"Closed" = "Geschlossen"
+"Locked" = "Verriegelt"
+"Ajar" = "Angelehnt"
+
+[features."BSH.Common.Status.SoftwareUpdateTransactionID"]
+label = "Software-Update-Kennung"
 
 [features."BSH.Common.Status.WiFiSignalStrength"]
 label = "WLAN Signalstärke"
@@ -23,7 +81,7 @@ label = "Gerätefehler"
 label = "Türalarm Gefrierschrank"
 
 [features."Refrigeration.Common.Event.Door.AlarmRefrigerator"]
-label = "Türalarm Kühlschank"
+label = "Türalarm Kühlschrank"
 
 [features."Refrigeration.Common.Event.Freezer.TemperatureAlarm"]
 label = "Temperaturalarm Gefrierschrank"
@@ -42,6 +100,21 @@ entity_category = "primary"
 [features."Refrigeration.Common.Setting.FreshMode"]
 label = "Frische-Modus"
 
+[features."Refrigeration.Common.Setting.Light.External.AfterGlow"]
+label = "Außenlicht Nachleuchtdauer"
+
+[features."Refrigeration.Common.Setting.Light.External.AfterGlowEnabled"]
+label = "Außenlicht nachleuchten"
+
+[features."Refrigeration.Common.Setting.Light.External.Brightness"]
+label = "Außenlicht Helligkeit"
+
+[features."Refrigeration.Common.Setting.Light.External.Power"]
+label = "Außenlicht"
+
+[features."Refrigeration.Common.Setting.Light.Internal.Brightness"]
+label = "Innenbeleuchtung Helligkeit"
+
 [features."Refrigeration.Common.Setting.Light.Internal.EnableTheaterMode"]
 label = "Innenbeleuchtung Theatermodus"
 enabled_by_default = true
@@ -51,7 +124,7 @@ entity_category = "primary"
 label = "Innenbeleuchtung"
 
 [features."Refrigeration.Common.Setting.Refrigerator.SetpointTemperature"]
-label = "Temperature Kühlschank"
+label = "Temperatur Kühlschrank"
 
 [features."Refrigeration.Common.Setting.Refrigerator.SuperMode"]
 label = "Super Modus Kühlschrank"
@@ -67,8 +140,16 @@ label = "Urlaubsmodus"
 [features."Refrigeration.Common.Status.Door.Freezer"]
 label = "Gefrierschranktür"
 
+[features."Refrigeration.Common.Status.Door.Freezer".values]
+"Closed" = "Geschlossen"
+"Open" = "Offen"
+
 [features."Refrigeration.Common.Status.Door.Refrigerator"]
 label = "Kühlschranktür"
+
+[features."Refrigeration.Common.Status.Door.Refrigerator".values]
+"Closed" = "Geschlossen"
+"Open" = "Offen"
 
 [features."Refrigeration.Common.Status.Freezer.MemoryTemperature"]
 label = "Speichertemperatur Gefrierschrank"
