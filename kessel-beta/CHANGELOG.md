@@ -1,7 +1,8 @@
-# 0.4.1-beta.4
+# 0.4.1-beta.5
 
-Pre-release built from `b1dffc6`. Changes since the first commit:
+Pre-release built from `5d6d05a`. Changes since the first commit:
 
+- feat(web): Bedienung wie die Home-Connect-App
 - feat(web): Deutsch/Englisch-Sprachsystem, Gerätename statt Typ, Quick actions nur für prominente Einstellungen
 - feat: Home Connect statt Kessel (Add-on, MQTT-Basis, Geräte-IDs), vollständig deutsche Kataloge; fix: Ablesewerte nie unter Konfiguration
 - fix: Katalogtests für Marcos Geräte (deklarierte Schlüssel), Ediz' Kuratierung respektieren, Release-Workflow im Fork aus
