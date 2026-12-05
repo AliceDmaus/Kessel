@@ -19,11 +19,12 @@
     stepNumber,
     timeControl,
   } from '$lib/controls';
-  import { Minus, Plus, Power, TriangleAlert } from '$lib/icons';
+  import { Power, TriangleAlert } from '$lib/icons';
   import { enter } from '$lib/motion';
-  import { cn } from '$lib/utils.js';
   import { WriteGate, type Writer } from '$lib/write.svelte';
+  import DosingCard from './DosingCard.svelte';
   import QuickActions from './QuickActions.svelte';
+  import Stepper from './Stepper.svelte';
   import WriteConfirmation from './WriteConfirmation.svelte';
 
   const {
@@ -95,43 +96,7 @@
   const CARD = 'glass flex flex-col gap-4 rounded-3xl border p-5';
   const CHIP =
     'press inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium disabled:cursor-wait disabled:opacity-60';
-  const ROUND =
-    'press bg-surface-strong hover:bg-card flex size-9 items-center justify-center rounded-full border disabled:opacity-40';
 </script>
-
-{#snippet stepper(
-  label: string,
-  shown: string,
-  down: string | null,
-  up: string | null,
-  onstep: (value: string) => void,
-  testid: string,
-)}
-  <div class="flex items-center justify-between gap-3" data-testid={testid}>
-    <span class="text-sm font-medium">{label}</span>
-    <span class="bg-surface-strong flex items-center gap-1 rounded-full border p-1">
-      <button
-        type="button"
-        class={ROUND}
-        aria-label={controlText('controls.less')}
-        disabled={gate.busy || down === null}
-        onclick={() => down !== null && onstep(down)}
-      >
-        <Minus class="size-4" aria-hidden="true" />
-      </button>
-      <span class="min-w-24 px-2 text-center text-sm font-semibold tabular-nums">{shown}</span>
-      <button
-        type="button"
-        class={ROUND}
-        aria-label={controlText('controls.moreStep')}
-        disabled={gate.busy || up === null}
-        onclick={() => up !== null && onstep(up)}
-      >
-        <Plus class="size-4" aria-hidden="true" />
-      </button>
-    </span>
-  </div>
-{/snippet}
 
 {#if blocked && power?.on === true}
   <div
@@ -166,12 +131,11 @@
       aria-pressed={control.on}
       disabled={gate.busy}
       onclick={() => send(control.entity, control.next)}
-      class={cn(
-        'press inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold disabled:cursor-wait disabled:opacity-60',
+      class={`${'press inline-flex h-12 items-center gap-2 rounded-full px-5 text-sm font-semibold disabled:cursor-wait disabled:opacity-60'} ${
         control.on
           ? 'bg-surface-strong hover:bg-card border'
-          : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_8px_24px_-8px_var(--primary)]',
-      )}
+          : 'bg-primary text-primary-foreground hover:bg-primary/90 shadow-[0_8px_24px_-8px_var(--primary)]'
+      }`}
     >
       <Power class="size-4" aria-hidden="true" />
       {control.on ? controlText('controls.turnOff') : controlText('controls.turnOn')}
@@ -203,12 +167,11 @@
               aria-pressed={chosen}
               disabled={gate.busy || chosen}
               onclick={() => send(option, member)}
-              class={cn(
-                CHIP,
+              class={`${CHIP} ${
                 chosen
                   ? 'border-primary bg-primary/15 text-primary'
-                  : 'bg-surface-strong hover:bg-card',
-              )}
+                  : 'bg-surface-strong hover:bg-card'
+              }`}
             >
               {optionLabel(option.option_labels, member)}
             </button>
@@ -218,14 +181,15 @@
     {/each}
 
     {#each options.steps as option (option.uid)}
-      {@render stepper(
-        option.label,
-        memberText(option),
-        stepMember(option, -1),
-        stepMember(option, 1),
-        (value) => send(option, value),
-        'programme-option-step',
-      )}
+      <Stepper
+        label={option.label}
+        shown={memberText(option)}
+        down={stepMember(option, -1)}
+        up={stepMember(option, 1)}
+        busy={gate.busy}
+        onstep={(value) => send(option, value)}
+        testid="programme-option-step"
+      />
     {/each}
 
     {#if options.toggles.length > 0}
@@ -246,12 +210,9 @@
                   on ? 'false' : 'true',
                   on ? controlText('controls.off') : controlText('controls.on'),
                 )}
-              class={cn(
-                CHIP,
-                on
-                  ? 'border-primary bg-primary/15 text-primary'
-                  : 'bg-surface-strong hover:bg-card',
-              )}
+              class={`${CHIP} ${
+                on ? 'border-primary bg-primary/15 text-primary' : 'bg-surface-strong hover:bg-card'
+              }`}
             >
               {option.label}
             </button>
@@ -264,35 +225,39 @@
       <div class="flex flex-col gap-3">
         <span class="text-lg font-semibold tracking-tight">{controlText('controls.more')}</span>
         {#each options.more as option (option.uid)}
-          {@render stepper(
-            option.label,
-            memberText(option),
-            stepMember(option, -1),
-            stepMember(option, 1),
-            (value) => send(option, value),
-            'programme-option-more',
-          )}
+          <Stepper
+            label={option.label}
+            shown={memberText(option)}
+            down={stepMember(option, -1)}
+            up={stepMember(option, 1)}
+            busy={gate.busy}
+            onstep={(value) => send(option, value)}
+            testid="programme-option-more"
+          />
         {/each}
       </div>
     {/if}
   </section>
 {/if}
 
+<DosingCard {entities} busy={gate.busy} {send} index={index + 2} />
+
 {#if time !== null}
   {@const control = time}
   <section class={CARD} data-testid="programme-time" in:enter|global={{ index: index + 2 }}>
     <span class="text-lg font-semibold tracking-tight">{controlText('controls.time')}</span>
-    {@render stepper(
-      control.kind === 'start'
+    <Stepper
+      label={control.kind === 'start'
         ? controlText('controls.startTime')
-        : controlText('controls.endTime'),
-      timeText(control),
-      timeStep(control.entity, -1),
-      timeStep(control.entity, 1),
-      (value) =>
-        send(control.entity, value, timeText({ ...control, entity: { ...control.entity, value } })),
-      'programme-time-step',
-    )}
+        : controlText('controls.endTime')}
+      shown={timeText(control)}
+      down={timeStep(control.entity, -1)}
+      up={timeStep(control.entity, 1)}
+      busy={gate.busy}
+      onstep={(value) =>
+        send(control.entity, value, timeText({ ...control, entity: { ...control.entity, value } }))}
+      testid="programme-time-step"
+    />
   </section>
 {/if}
 
@@ -300,14 +265,15 @@
   <section class={CARD} data-testid="setpoints" in:enter|global={{ index: index + 2 }}>
     <span class="text-lg font-semibold tracking-tight">{controlText('controls.temperatures')}</span>
     {#each temperatures as setpoint (setpoint.uid)}
-      {@render stepper(
-        setpoint.label,
-        setpoint.value === null ? '—' : `${setpoint.value} ${setpoint.unit ?? ''}`.trim(),
-        stepNumber(setpoint, -1),
-        stepNumber(setpoint, 1),
-        (value) => send(setpoint, value, `${value} ${setpoint.unit ?? ''}`.trim()),
-        'setpoint-step',
-      )}
+      <Stepper
+        label={setpoint.label}
+        shown={setpoint.value === null ? '—' : `${setpoint.value} ${setpoint.unit ?? ''}`.trim()}
+        down={stepNumber(setpoint, -1)}
+        up={stepNumber(setpoint, 1)}
+        busy={gate.busy}
+        onstep={(value) => send(setpoint, value, `${value} ${setpoint.unit ?? ''}`.trim())}
+        testid="setpoint-step"
+      />
     {/each}
   </section>
 {/if}

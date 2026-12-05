@@ -104,6 +104,7 @@ const SECONDS_SUFFIXES = [
   'ElapsedProgramTime',
   'StartInRelative',
   'EstimatedRemainingTime',
+  'EstimatedTotalProgramTime',
   'SilenceOnDemandRemainingTime',
 ] as const;
 

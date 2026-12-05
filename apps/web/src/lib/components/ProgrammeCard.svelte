@@ -52,7 +52,16 @@
 
   const active = $derived(find('Root.ActiveProgram'));
   const selected = $derived(find('Root.SelectedProgram'));
-  const remaining = $derived(find('Option.RemainingProgramTime'));
+  /**
+   * How long the programme takes, or still takes. Some appliances (a washer-dryer) report the time
+   * left only while running and the planned length as `EstimatedTotalProgramTime` instead, so the
+   * first of the two that carries a value is shown.
+   */
+  const remaining = $derived(
+    [find('Option.RemainingProgramTime'), find('Option.EstimatedTotalProgramTime')].find(
+      (entity) => entity?.value !== null && entity?.value !== undefined,
+    ) ?? find('Option.RemainingProgramTime'),
+  );
   const progress = $derived(find('Option.ProgramProgress'));
   const operation = $derived(find('Status.OperationState'));
 

@@ -238,3 +238,25 @@ describe('programme_card_is_read_only_without_a_writer', () => {
     running.destroy();
   });
 });
+
+describe('programme_card_shows_the_duration', () => {
+  it('falls back to the estimated total when no remaining time is reported', () => {
+    const remaining = { ...operationState(''), uid: 544, value: null };
+    const estimated = { ...operationState(''), uid: 531, value: '22440' };
+    const card = render(ProgrammeCard, {
+      entities: [
+        pointer('ActiveProgram', '0'),
+        pointer('SelectedProgram', ECO),
+        { ...remaining, feature_key: 'BSH.Common.Option.RemainingProgramTime' },
+        { ...estimated, feature_key: 'BSH.Common.Option.EstimatedTotalProgramTime' },
+      ],
+      programs: PROGRAMS,
+      slug: 'appliance',
+      role: 'washerdryer',
+      write: refuse,
+    });
+    const shown = card.query('programme-remaining')?.textContent ?? '';
+    expect(shown).toContain('6');
+    expect(shown).toContain('14');
+  });
+});

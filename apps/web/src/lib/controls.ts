@@ -10,6 +10,7 @@
 import type { EntityDescriptor } from './api-types';
 import { t } from './i18n.svelte';
 import type { MessageKey } from './i18n/en';
+import { DOSING_OPTION } from './dosing';
 
 /** The member that switches the appliance off, in the order appliances usually declare them. */
 const OFF_MEMBERS = ['Off', 'Standby', 'MainsOff'] as const;
@@ -78,8 +79,12 @@ export function programmeOptions(entities: readonly EntityDescriptor[]): Program
     steps: LEADING_STEPS.flatMap((suffix) =>
       many.filter((entity) => entity.feature_key?.endsWith(suffix) === true),
     ),
+    // The i-DOS containers' switches live on the dosing card, beside what each container holds.
     toggles: options.filter(
-      (entity) => entity.options.length === 0 && isBooleanValue(entity.value),
+      (entity) =>
+        entity.options.length === 0 &&
+        isBooleanValue(entity.value) &&
+        !DOSING_OPTION.test(entity.feature_key ?? ''),
     ),
     more: many.filter((entity) => !leading(entity)),
   };

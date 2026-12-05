@@ -198,6 +198,21 @@ impl DeviceEntry {
             .collect()
     }
 
+    /// The programme the appliance has selected now, from the shadow's `Root.SelectedProgram`.
+    fn selected_program(&self, shadow: Option<&Mutex<Shadow>>) -> Option<&hc_profile::Program> {
+        let selector = self
+            .model
+            .entities()
+            .values()
+            .find(|entity| matches!(entity.kind, hc_profile::EntityKind::SelectedProgram))?;
+        let uid = shadow?
+            .lock()
+            .get(u64::from(selector.uid))?
+            .value()
+            .as_u64()?;
+        self.model.program(u16::try_from(uid).ok()?)
+    }
+
     #[must_use]
     /// One descriptor per mapped feature, in uid order, each carrying its current value if `shadow`
     /// has one.
@@ -207,15 +222,18 @@ impl DeviceEntry {
         let identity = self.profile.identity();
         let names = labels::embedded().for_device(&identity.brand, &identity.vib);
         let naming = crate::mqtt::CatalogueNames::for_device(&identity.brand, &identity.vib);
+        let selected = self.selected_program(shadow);
         self.mapping
             .entries()
             .iter()
             .map(|entry| {
-                // The appliance's live word on access and availability wins over its archive's.
+                // The appliance's live word on access and availability wins over the selected
+                // programme's declaration, which wins over the archive's device-wide default.
                 let entity = self
                     .model
                     .entity(entry.uid)
-                    .map(|entity| self.live.overlay(entity));
+                    .map(|entity| self.live.overlay(entity))
+                    .map(|entity| programme_overlay(entity, selected, &self.live));
                 // A keyless entity has nothing to look a name up by, so it falls back to its uid
                 // path (`hc_core::mapping::relative_key`) rather than a blank.
                 let label = entry.key.as_deref().map_or_else(
@@ -278,6 +296,38 @@ impl DeviceEntry {
 }
 
 /// One of a numeric entity's bounds, or `None` for anything else.
+/// The selected programme's own declaration for an option it carries, where the appliance has not
+/// revised that option since: a washer declares its spin speed `access="none"` device-wide and
+/// `readWrite` inside every programme that spins, and announces nothing when a programme is chosen.
+fn programme_overlay<'e>(
+    entity: std::borrow::Cow<'e, hc_profile::Entity>,
+    selected: Option<&hc_profile::Program>,
+    live: &hc_core::mapping::LiveDescriptions,
+) -> std::borrow::Cow<'e, hc_profile::Entity> {
+    let Some(option) = selected.and_then(|program| {
+        program
+            .options
+            .iter()
+            .find(|option| option.ref_uid == entity.uid)
+    }) else {
+        return entity;
+    };
+    let (access_revised, available_revised) = live.revised(entity.uid);
+    let access = option.access.clone().filter(|_| !access_revised);
+    let available = option.available.filter(|_| !available_revised);
+    if access.is_none() && available.is_none() {
+        return entity;
+    }
+    let mut patched = entity.into_owned();
+    if access.is_some() {
+        patched.access = access;
+    }
+    if available.is_some() {
+        patched.available = available;
+    }
+    std::borrow::Cow::Owned(patched)
+}
+
 fn numeric_bound(
     entity: Option<&hc_profile::Entity>,
     bound: impl Fn(&hc_profile::NumericRange) -> Option<i64>,
