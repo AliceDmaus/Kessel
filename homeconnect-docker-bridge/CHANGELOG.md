@@ -1,7 +1,9 @@
-# 0.4.1-beta.17
+# 0.4.1-beta.18
 
-Pre-release built from `ccb78ca`. Changes since the first commit:
+Pre-release built from `70454e2`. Changes since the first commit:
 
+- fix(server): ein live gemeldetes NONE sperrt die Option im aktuellen Programm
+- fix(server): Ul-Stufen nicht zwischen den Drehzahlen anbieten, wenn das Programm einen Bereich meldet
 - fix(server): Oberfläche folgt dem aktuellen Zugriff und Wertebereich pro Programm
 - feat(web): bei laufendem Programm alles gesperrt außer Stopp und Pause/Fortsetzen
 - fix(web): Vorlage startet nicht ins Leere – gesperrt bei Fernstart aus oder offener Tür, mit Hinweis
