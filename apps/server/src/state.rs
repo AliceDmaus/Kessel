@@ -286,7 +286,7 @@ impl DeviceEntry {
                     .entity(entry.uid)
                     .map(|entity| self.live.overlay(entity))
                     .map(|entity| current_access(entity, revision))
-                    .map(|entity| programme_access(entity, selected, has_value));
+                    .map(|entity| programme_access(entity, selected, has_value, revision));
                 let options = entity.as_deref().map_or_else(
                     || entry.options.clone(),
                     |entity| allowed_members(&self.model, entity, revision, &entry.options),
@@ -361,7 +361,13 @@ fn programme_access<'e>(
     entity: std::borrow::Cow<'e, hc_profile::Entity>,
     selected: Option<&hc_profile::Program>,
     has_value: bool,
+    revision: Option<&hc_proto::DescriptionUpdate>,
 ) -> std::borrow::Cow<'e, hc_profile::Entity> {
+    // A revision with an access word is the appliance speaking now, `NONE` included ("not in this
+    // programme"); the programme's declaration only fills in where it has said nothing.
+    if revision.is_some_and(|revision| revision.access.is_some()) {
+        return entity;
+    }
     let writable =
         |access: Option<&hc_profile::Access>| access.is_some_and(hc_profile::Access::is_writable);
     // Only where the appliance said nothing: an explicit `read` (an option a programme fixes, like
