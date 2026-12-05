@@ -19,6 +19,7 @@
    * `bg-primary` / `text-primary-foreground` keep the tile's contrast in both themes. `aria-hidden`
    * because the wordmark beside it already says "Kessel".
    */
+  import { House } from '$lib/icons';
   import { cn } from '$lib/utils.js';
 
   /**
@@ -36,21 +37,5 @@
   )}
   aria-hidden="true"
 >
-  <svg viewBox="0 0 32 32" class="h-auto w-[72%]" fill="none">
-    <rect x="5.4" y="6" width="3.6" height="20" rx="1.8" fill="currentColor" />
-    <path
-      d="M18.2 7.6 9.4 16l8.8 8.4"
-      stroke="currentColor"
-      stroke-width="3.6"
-      stroke-linecap="round"
-      stroke-linejoin="round"
-    />
-    <path
-      d="M23.4 10.4a8.6 8.6 0 0 1 0 11.2"
-      stroke="currentColor"
-      stroke-width="2.8"
-      stroke-linecap="round"
-      opacity="0.5"
-    />
-  </svg>
+  <House class="h-auto w-[68%]" />
 </span>
