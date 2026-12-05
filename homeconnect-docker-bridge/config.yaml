@@ -1,9 +1,9 @@
-name: Home Connect
+name: HomeConnect Docker Bridge
 version: "0.4.1-beta.10"
-slug: kessel_beta
-description: Kessel mit deutschen Katalogen für Marcos Geräte (Fork von ediiiz/Kessel).
-url: https://github.com/AliceDmaus/Kessel
-image: ghcr.io/alicedmaus/kessel-{arch}
+slug: homeconnect_docker_bridge
+description: Inoffizielle lokale Steuerung für Home-Connect-Geräte über MQTT, nicht mit BSH verbunden (Fork von ediiiz/Kessel).
+url: https://github.com/AliceDmaus/homeconnect-docker-bridge
+image: ghcr.io/alicedmaus/homeconnect-docker-bridge-{arch}
 arch:
   - amd64
   - aarch64
@@ -16,7 +16,7 @@ homeassistant: "2025.10.0"
 ingress: true
 ingress_port: 8099
 panel_icon: mdi:washing-machine
-panel_title: Home Connect
+panel_title: HomeConnect Docker Bridge
 
 # Supervisor API access is used to discover the MQTT broker and to restart after a settings change.
 hassio_api: true

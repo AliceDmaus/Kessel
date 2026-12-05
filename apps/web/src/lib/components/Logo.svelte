@@ -12,7 +12,7 @@
    *
    * Other copies of the mark: `static/favicon.svg` carries the same three paths, and the add-on store
    * needs PNGs, `kessel/icon.png` (128 px, the mark on its tile) and `kessel/logo.png` (460 × 150,
-   * mark plus wordmark in Instrument Sans), with identical copies under `kessel-beta/`. Regenerate
+   * mark plus wordmark in Instrument Sans), with identical copies under `homeconnect-docker-bridge/`. Regenerate
    * them by drawing these paths on a `<canvas>` and saving with `toDataURL`. Change the geometry here
    * and update every copy.
    *

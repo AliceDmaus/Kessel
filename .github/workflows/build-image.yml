@@ -1,7 +1,7 @@
 # Builds, smoke-tests and pushes the add-on images for one version.
 #
 # Home Assistant substitutes `{arch}` into the add-on's `image:`, so each architecture is its own
-# repository: ghcr.io/<owner>/kessel-amd64 and ghcr.io/<owner>/kessel-aarch64. Both channels share
+# repository: ghcr.io/<owner>/homeconnect-docker-bridge-amd64 and …-aarch64. Both channels share
 # them; a beta is just a pre-release version tag.
 name: Build image
 
@@ -57,7 +57,7 @@ jobs:
             platform: linux/arm64
             runner: ubuntu-24.04-arm
     env:
-      IMAGE: ghcr.io/${{ github.repository_owner }}/kessel-${{ matrix.arch }}
+      IMAGE: ghcr.io/${{ github.repository_owner }}/homeconnect-docker-bridge-${{ matrix.arch }}
     steps:
       - uses: actions/checkout@v7
         with:

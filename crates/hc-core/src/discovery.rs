@@ -60,7 +60,7 @@ pub struct DiscoveryOrigin {
 impl DiscoveryOrigin {
     /// Kessel, with no version or support link.
     pub const KESSEL: Self = Self {
-        name: "Home Connect",
+        name: "HomeConnect Docker Bridge",
         sw_version: None,
         support_url: None,
     };

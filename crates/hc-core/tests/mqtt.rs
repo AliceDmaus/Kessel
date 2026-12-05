@@ -945,7 +945,7 @@ async fn an_announce_is_one_retained_device_message() {
             text("/device/identifiers/0"),
             Some("homeconnect_test-device")
         );
-        assert_eq!(text("/origin/name"), Some("Home Connect"));
+        assert_eq!(text("/origin/name"), Some("HomeConnect Docker Bridge"));
         assert_eq!(
             text("/availability_topic"),
             Some("kessel/test-device/availability")

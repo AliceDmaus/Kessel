@@ -5,7 +5,7 @@
 //! together with the packaging, so both halves are asserted:
 //!
 //! 1. the listener binds all interfaces, so ingress can reach it;
-//! 2. `kessel/config.yaml` declares no `ports:` key, so nothing is published to the host: the socket
+//! 2. `homeconnect-docker-bridge/config.yaml` declares no `ports:` key, so nothing is published to the host: the socket
 //!    is reachable from the container network and not from the LAN.
 //!
 //! The second is a text assertion over a YAML file because nothing in `apps/server` can enforce it,
@@ -60,11 +60,13 @@ async fn binds_all_interfaces_so_ingress_can_reach_it() {
 /// The add-on publishes no port, which no Rust code can enforce.
 ///
 /// A `0.0.0.0` bind is safe here because the listener is reachable from the container network,
-/// which ingress needs, and not from the LAN. A `ports:` key in `kessel/config.yaml` would expose a
+/// which ingress needs, and not from the LAN. A `ports:` key in `homeconnect-docker-bridge/config.yaml` would expose a
 /// write-capable API to every host on the appliance LAN.
 #[test]
 fn the_addon_publishes_no_port_to_the_host() {
-    let path = common::workspace_root().join("kessel").join("config.yaml");
+    let path = common::workspace_root()
+        .join("homeconnect-docker-bridge")
+        .join("config.yaml");
     let config = std::fs::read_to_string(&path)
         .unwrap_or_else(|e| panic!("reading {}: {e}", path.display()));
 
@@ -86,7 +88,7 @@ fn the_addon_publishes_no_port_to_the_host() {
         .collect();
     assert!(
         published.is_empty(),
-        "kessel/config.yaml must declare NO `ports:` key. The daemon binds 0.0.0.0 so ingress can reach \
+        "homeconnect-docker-bridge/config.yaml must declare NO `ports:` key. The daemon binds 0.0.0.0 so ingress can reach \
          it; publishing a port would put a write-capable API — one that can command a cooktop — on \
          the appliance LAN. Found: {published:?}"
     );

@@ -8,4 +8,4 @@ configuration:
     name: Use Home Assistant's MQTT broker
     description: >-
       Publish appliances to the broker Home Assistant already uses (for example the Mosquitto
-      add-on), with no further setup. A broker entered on Kessel's Settings page takes precedence.
+      add-on), with no further setup. A broker entered on the add-on's Settings page takes precedence.

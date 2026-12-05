@@ -33,7 +33,7 @@ test('a Home Assistant command updates the UI live and leaves discovery alone', 
   await broker.subscribe(DISCOVERY);
   await expect.poll(() => broker.on(DISCOVERY).length).toBeGreaterThan(0);
   const announcement = JSON.parse(broker.on(DISCOVERY)[0]?.payload ?? '{}') as DeviceMessage;
-  expect(announcement.origin.name).toBe('Home Connect');
+  expect(announcement.origin.name).toBe('HomeConnect Docker Bridge');
   const config = announcement.components[COMPONENT];
   if (config === undefined) {
     throw new Error(`${COMPONENT} is not announced`);

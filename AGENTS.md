@@ -35,7 +35,7 @@ apps/server          the daemon (binary `kessel`): HTTP API, SSE, MQTT bridge, e
 apps/web             SvelteKit SPA
 apps/sim             simulated TLS-PSK appliance for development
 packages/api-types   TypeScript types generated from the Rust API (`just types`)
-kessel/, kessel-beta/  Home Assistant add-ons (stable and beta channels)
+homeconnect-docker-bridge/  Home Assistant add-on (Marco's fork, built from main)
 docs/protocol/       the reverse-engineered protocol
 ```
 

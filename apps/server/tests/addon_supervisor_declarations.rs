@@ -22,9 +22,11 @@
 
 mod common;
 
-/// `kessel/config.yaml` as text, with its path for failure messages.
+/// `homeconnect-docker-bridge/config.yaml` as text, with its path for failure messages.
 fn addon_config() -> (std::path::PathBuf, String) {
-    let path = common::workspace_root().join("kessel").join("config.yaml");
+    let path = common::workspace_root()
+        .join("homeconnect-docker-bridge")
+        .join("config.yaml");
     let text = std::fs::read_to_string(&path)
         .unwrap_or_else(|error| panic!("reading {}: {error}", path.display()));
     (path, text)
@@ -69,8 +71,8 @@ fn block<'a>(lines: &[&'a str], key: &str) -> Vec<&'a str> {
 /// the one the Supervisor reads.
 fn assert_is_the_addon_config(path: &std::path::Path, lines: &[&str]) {
     assert!(
-        lines.contains(&"slug: kessel") && lines.contains(&"ingress: true"),
-        "this must be the Kessel add-on config, with `slug: kessel` and `ingress: true` declared \
+        lines.contains(&"slug: homeconnect_docker_bridge") && lines.contains(&"ingress: true"),
+        "this must be the HomeConnect Docker Bridge add-on config, with `slug: homeconnect_docker_bridge` and `ingress: true` declared \
          (not merely mentioned in a comment), otherwise every assertion below is vacuous — a moved \
          or renamed file would report a missing declaration that is in fact present, or an absent \
          one as fine: {}",
@@ -87,7 +89,7 @@ fn the_addon_requests_the_supervisor_api() {
 
     assert!(
         lines.contains(&"hassio_api: true"),
-        "kessel/config.yaml must declare `hassio_api: true` at the top level, uncommented. Without \
+        "homeconnect-docker-bridge/config.yaml must declare `hassio_api: true` at the top level, uncommented. Without \
          it the Supervisor answers `POST /addons/self/restart` with 403 and the Settings page's \
          restart button does nothing the operator can see — the route answers 202 before it acts, \
          so a refusal is indistinguishable from success in the browser \
@@ -107,7 +109,7 @@ fn the_addon_wants_the_mqtt_service() {
     let services = block(&lines, "services");
     assert!(
         services.contains(&"- mqtt:want"),
-        "kessel/config.yaml must declare a top-level `services:` block containing `- mqtt:want`, \
+        "homeconnect-docker-bridge/config.yaml must declare a top-level `services:` block containing `- mqtt:want`, \
          uncommented. Without it `GET /services/mqtt` returns 403 and MQTT autodiscovery falls \
          back to \"no broker\" — the daemon starts cleanly and the appliances simply never appear \
          in Home Assistant (apps/server/src/hassio.rs). `want`, not `need`: `need` would refuse to \
@@ -140,7 +142,7 @@ fn the_autodiscovery_option_is_offered_and_validated() {
 
     assert!(
         options.contains(&"mqtt_autodiscovery: true"),
-        "kessel/config.yaml's `options:` must offer `mqtt_autodiscovery: true`. It is on by default \
+        "homeconnect-docker-bridge/config.yaml's `options:` must offer `mqtt_autodiscovery: true`. It is on by default \
          on purpose: an operator who installs the Mosquitto add-on and starts Kessel gets their \
          appliances in Home Assistant having typed nothing at all. Remove it and the switch \
          disappears from the add-on's Configuration tab: `docker/entrypoint.sh`'s `read_option \
@@ -151,7 +153,7 @@ fn the_autodiscovery_option_is_offered_and_validated() {
     );
     assert!(
         schema.contains(&"mqtt_autodiscovery: bool"),
-        "kessel/config.yaml's `schema:` must declare `mqtt_autodiscovery: bool`. An option the \
+        "homeconnect-docker-bridge/config.yaml's `schema:` must declare `mqtt_autodiscovery: bool`. An option the \
          Supervisor does not validate is one an operator can typo into silence: without the schema \
          entry the value is neither validated nor rendered as a toggle, and whatever the operator \
          typed reaches `docker/entrypoint.sh` and then \
@@ -190,7 +192,7 @@ fn no_top_level_key_is_declared_twice() {
         .collect();
     assert!(
         duplicates.is_empty(),
-        "kessel/config.yaml declares a top-level key more than once: {duplicates:?}. Either an edit \
+        "homeconnect-docker-bridge/config.yaml declares a top-level key more than once: {duplicates:?}. Either an edit \
          duplicated a real key, or it mangled a comment into something that parses as one — the second \
          is what happened last time. Both are silent: the parsers here take the last value, so the file \
          works until it meets a strict one. In {}",

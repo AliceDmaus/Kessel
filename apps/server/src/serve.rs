@@ -2,7 +2,7 @@
 //!
 //! The listener binds all interfaces ([`api_address`]) because Home Assistant's ingress proxy
 //! connects to the container's own IP on the internal network, so a loopback listener is
-//! unreachable from it. The API stays off the LAN because `kessel/config.yaml` declares no `ports:`
+//! unreachable from it. The API stays off the LAN because `homeconnect-docker-bridge/config.yaml` declares no `ports:`
 //! key; `tests/loopback_bind.rs` asserts that. Adding a `ports:` key would publish a write-capable
 //! API to the LAN.
 //!

@@ -3,7 +3,7 @@
  * frame inspector live in `$lib/components`; API shapes come from `$lib/api-types`.
  */
 
-export const APP_NAME = 'Home Connect';
+export const APP_NAME = 'HomeConnect Docker Bridge';
 
 /**
  * Client-side route IDs, one per page under `src/routes/`.
