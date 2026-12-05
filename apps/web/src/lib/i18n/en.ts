@@ -132,6 +132,7 @@ export const en = {
   'controls.loadValue': '{kg} kg',
   'controls.remoteStart': 'Switch on remote start at the appliance',
   'controls.temperatures': 'Temperatures',
+  'controls.modes': 'Modes',
   'dosing.title': 'i-DOS',
   'dosing.container': 'Container {n}',
   'dosing.detergent': 'Detergent',

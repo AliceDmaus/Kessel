@@ -812,17 +812,6 @@ impl LiveDescriptions {
         changed
     }
 
-    /// Whether the appliance has revised this uid's `access` and `available` since connecting.
-    ///
-    /// A caller that knows better than the archive (a programme's own option declaration) applies
-    /// its word only where the appliance has said nothing newer.
-    #[must_use]
-    pub fn revised(&self, uid: u16) -> (bool, bool) {
-        self.by_uid.get(&uid).map_or((false, false), |live| {
-            (live.access.is_some(), live.available.is_some())
-        })
-    }
-
     /// The entity as the appliance describes it now: the archive's, with any revision applied.
     /// Borrowed when nothing applies.
     ///

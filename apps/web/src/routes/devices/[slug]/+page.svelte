@@ -225,14 +225,17 @@
         {/if}
 
         <div class="relative z-30 flex flex-col gap-7">
-          <ProgrammeCard
-            {entities}
-            {programs}
-            {slug}
-            role={device?.role ?? ''}
-            write={device !== null && device.ever_writable ? programmeWrite : undefined}
-            index={2}
-          />
+          <!-- A fridge has no programmes; its modes are on the controls below. -->
+          {#if programs.length > 0}
+            <ProgrammeCard
+              {entities}
+              {programs}
+              {slug}
+              role={device?.role ?? ''}
+              write={device !== null && device.ever_writable ? programmeWrite : undefined}
+              index={2}
+            />
+          {/if}
 
           {#if device !== null && device.ever_writable}
             <SessionControl {api} />

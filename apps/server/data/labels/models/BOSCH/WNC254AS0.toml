@@ -388,6 +388,7 @@ entity_category = "primary"
 "SoakPause" = "Einweichpause"
 "SoakFinished" = "Einweichen beendet"
 "AnyPhase" = "Beliebige Phase"
+"Hygiene" = "Hygiene"
 
 [features."LaundryCare.Common.Option.SilentMode"]
 label = "Ruhemodus"
@@ -718,6 +719,11 @@ entity_category = "primary"
 [features."LaundryCare.Washer.Option.PreTreatment"]
 label = "Vorbehandlung"
 
+[features."LaundryCare.Washer.Option.PreTreatment".values]
+"Off" = "Aus"
+"Prewash" = "Vorwäsche"
+"HandSoak" = "Einweichen"
+
 [features."LaundryCare.Washer.Option.Prewash"]
 label = "Vorwäsche"
 enabled_by_default = true
@@ -763,6 +769,23 @@ label = "Einweichpause"
 [features."LaundryCare.Washer.Option.SoakTemperature"]
 label = "Einweichtemperatur"
 
+[features."LaundryCare.Washer.Option.SoakTemperature".values]
+"Cold" = "Kalt"
+"GC20" = "20°C"
+"GC30" = "30°C"
+"GC40" = "40°C"
+"GC50" = "50°C"
+"GC60" = "60°C"
+"GC70" = "70°C"
+"GC80" = "80°C"
+"GC90" = "90°C"
+"UlCold" = "Ultra Kalt"
+"UlWarm" = "Ultra Warm"
+"UlHot" = "Ultra Heiß"
+"UlExtraHot" = "Ultra Extra Heiß"
+"Auto" = "Auto"
+"Max" = "Max"
+
 [features."LaundryCare.Washer.Option.SpinSpeed"]
 label = "Schleudergeschwindigkeit"
 enabled_by_default = true
@@ -785,6 +808,8 @@ entity_category = "primary"
 "RPM1500" = "1500 U/min"
 "RPM1600" = "1600 U/min"
 "RinseHold" = "Spülstopp"
+"Auto" = "Auto"
+"Max" = "Max"
 
 [features."LaundryCare.Washer.Option.Stains"]
 label = "Flecken"
@@ -808,6 +833,7 @@ entity_category = "primary"
 "Tea" = "Tee"
 "TomatoSauce" = "Tomatensauce"
 "Strawberry" = "Erdbeere"
+"Orange" = "Orange"
 
 [features."LaundryCare.Washer.Option.Temperature"]
 label = "Waschtemperatur"
@@ -828,10 +854,18 @@ entity_category = "primary"
 "UlWarm" = "Ultra Warm"
 "UlHot" = "Ultra Heiß"
 "UlExtraHot" = "Ultra Extra Heiß"
+"Auto" = "Auto"
+"Max" = "Max"
 
 [features."LaundryCare.Washer.Option.WaterAndRinsePlus"]
 label = "Wasser und Spülen Plus"
 enabled_by_default = false
+
+[features."LaundryCare.Washer.Option.WaterAndRinsePlus".values]
+"Off" = "Aus"
+"Plus1" = "Plus 1"
+"Plus2" = "Plus 2"
+"Plus3" = "Plus 3"
 
 [features."LaundryCare.Washer.Option.WaterAndRinsePlus1"]
 label = "Wasser und Spülen Plus 1"
@@ -922,6 +956,11 @@ entity_category = "primary"
 [features."LaundryCare.WasherDryer.Option.ActivityAfterWashing"]
 label = "Nach dem Waschen"
 
+[features."LaundryCare.WasherDryer.Option.ActivityAfterWashing".values]
+"ProgramOverview" = "Programmübersicht"
+"ContinueDrying" = "Weiter trocknen"
+"DrumDry" = "Trommel trocknen"
+
 [features."LaundryCare.WasherDryer.Option.DryingTarget"]
 label = "Trockenziel"
 enabled_by_default = true
@@ -950,8 +989,23 @@ entity_category = "primary"
 [features."LaundryCare.WasherDryer.Option.RefreshIntensity"]
 label = "Auffrischen Intensität"
 
+[features."LaundryCare.WasherDryer.Option.RefreshIntensity".values]
+"Light" = "Leicht"
+"Normal" = "Normal"
+"Intensive" = "Intensiv"
+
 [features."LaundryCare.WasherDryer.Option.RefreshTextileType"]
 label = "Auffrischen Textilart"
+
+[features."LaundryCare.WasherDryer.Option.RefreshTextileType".values]
+"Cotton" = "Baumwolle"
+"Down" = "Daunen"
+"Suit" = "Anzug"
+"Cashmere" = "Kaschmir"
+"Shirt" = "Hemden"
+"Silk" = "Seide"
+"Waterproof" = "Wasserdicht"
+"WoolCoat" = "Wollmantel"
 
 [features."LaundryCare.WasherDryer.Option.WrinkleGuardBoost"]
 label = "Knitterschutz Boost"

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { EntityDescriptor } from './api-types';
-import { powerControl, programmeOptions, stepMember, stepNumber } from './controls';
+import { modes, powerControl, programmeOptions, stepMember, stepNumber } from './controls';
 import { offeredProgrammes } from './programme';
 
 function entity(overrides: Partial<EntityDescriptor>): EntityDescriptor {
@@ -72,6 +72,7 @@ describe('programmeOptions', () => {
   it('leaves out what the programme does not use or will not accept', () => {
     expect(programmeOptions([{ ...mode, available: false }]).choices).toEqual([]);
     expect(programmeOptions([{ ...mode, access: 'read' }]).choices).toEqual([]);
+    expect(programmeOptions([{ ...mode, value: null }]).choices).toEqual([]);
   });
 
   it('steps through the members and stops at either end', () => {
@@ -104,5 +105,27 @@ describe('offeredProgrammes', () => {
     expect(offeredProgrammes(programs, slot('Off'))).toHaveLength(1);
     expect(offeredProgrammes(programs, slot('Program'))).toHaveLength(2);
     expect(offeredProgrammes(programs, [])).toHaveLength(2);
+  });
+});
+
+describe('modes', () => {
+  const setting = (key: string, overrides: Partial<EntityDescriptor> = {}) =>
+    entity({
+      feature_key: `Refrigeration.Common.Setting.${key}`,
+      options: [],
+      value: 'false',
+      label: key,
+      ...overrides,
+    });
+
+  it('offers the fridge modes an operator reaches for, by name', () => {
+    const shown = modes([
+      setting('SabbathMode'),
+      setting('EcoMode', { value: 'true' }),
+      setting('Light.External.AfterGlowEnabled', { available: false }),
+      setting('AllowBackendConnection', { prominent: false }),
+      setting('Freezer.SetpointTemperature', { value: '-18' }),
+    ]);
+    expect(shown.map((mode) => mode.label)).toEqual(['EcoMode', 'SabbathMode']);
   });
 });

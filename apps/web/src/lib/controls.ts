@@ -69,7 +69,14 @@ export interface ProgrammeOptions {
 /** The selected programme's options an operator can change now, sorted by name in each group. */
 export function programmeOptions(entities: readonly EntityDescriptor[]): ProgrammeOptions {
   const options = entities
-    .filter((entity) => entity.feature_key?.includes('.Option.') === true && changeable(entity))
+    // An option the programme uses carries a value; one with none belongs to another programme or
+    // mode (refreshing, soaking) and is not offered even if the appliance calls it writable.
+    .filter(
+      (entity) =>
+        entity.feature_key?.includes('.Option.') === true &&
+        changeable(entity) &&
+        entity.value !== null,
+    )
     .toSorted((a, b) => a.label.localeCompare(b.label));
   const leading = (entity: EntityDescriptor) =>
     LEADING_STEPS.some((suffix) => entity.feature_key?.endsWith(suffix) === true);
@@ -127,6 +134,23 @@ export function timeControl(entities: readonly EntityDescriptor[]): TimeControl 
   const start = byKey(entities, 'Option.StartInRelative');
   if (start !== undefined && changeable(start)) return { entity: start, kind: 'start' };
   return null;
+}
+
+/**
+ * The appliance's own on/off modes an operator reaches for, such as a fridge's super cooling, eco,
+ * vacation and sabbath modes or its light: prominent boolean settings it accepts now.
+ */
+export function modes(entities: readonly EntityDescriptor[]): EntityDescriptor[] {
+  return entities
+    .filter(
+      (entity) =>
+        entity.feature_key?.includes('.Setting.') === true &&
+        entity.prominent &&
+        changeable(entity) &&
+        entity.options.length === 0 &&
+        isBooleanValue(entity.value),
+    )
+    .toSorted((a, b) => a.label.localeCompare(b.label));
 }
 
 /** Writable temperature setpoints, such as a fridge's and a freezer's. */

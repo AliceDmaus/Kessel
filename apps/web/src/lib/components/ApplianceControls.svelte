@@ -11,6 +11,7 @@
   import {
     controlText,
     loadRecommendation,
+    modes,
     powerControl,
     programmeOptions,
     remoteStartBlocked,
@@ -47,6 +48,7 @@
   const options = $derived(programmeOptions(entities));
   const time = $derived(timeControl(entities));
   const temperatures = $derived(setpoints(entities));
+  const switches = $derived(modes(entities));
   const load = $derived(loadRecommendation(entities));
   const blocked = $derived(remoteStartBlocked(entities));
   const anyOption = $derived(
@@ -97,6 +99,28 @@
   const CHIP =
     'press inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium disabled:cursor-wait disabled:opacity-60';
 </script>
+
+{#snippet toggle(option: EntityDescriptor, testid: string)}
+  {@const on = option.value === 'true'}
+  <button
+    type="button"
+    data-testid={testid}
+    data-key={option.feature_key}
+    aria-pressed={on}
+    disabled={gate.busy}
+    onclick={() =>
+      send(
+        option,
+        on ? 'false' : 'true',
+        on ? controlText('controls.off') : controlText('controls.on'),
+      )}
+    class={`${CHIP} ${
+      on ? 'border-primary bg-primary/15 text-primary' : 'bg-surface-strong hover:bg-card'
+    }`}
+  >
+    {option.label}
+  </button>
+{/snippet}
 
 {#if blocked && power?.on === true}
   <div
@@ -197,25 +221,7 @@
         <span class="text-lg font-semibold tracking-tight">{controlText('controls.options')}</span>
         <div class="flex flex-wrap gap-2">
           {#each options.toggles as option (option.uid)}
-            {@const on = option.value === 'true'}
-            <button
-              type="button"
-              data-testid="programme-option-toggle"
-              data-key={option.feature_key}
-              aria-pressed={on}
-              disabled={gate.busy}
-              onclick={() =>
-                send(
-                  option,
-                  on ? 'false' : 'true',
-                  on ? controlText('controls.off') : controlText('controls.on'),
-                )}
-              class={`${CHIP} ${
-                on ? 'border-primary bg-primary/15 text-primary' : 'bg-surface-strong hover:bg-card'
-              }`}
-            >
-              {option.label}
-            </button>
+            {@render toggle(option, 'programme-option-toggle')}
           {/each}
         </div>
       </div>
@@ -258,6 +264,17 @@
         send(control.entity, value, timeText({ ...control, entity: { ...control.entity, value } }))}
       testid="programme-time-step"
     />
+  </section>
+{/if}
+
+{#if switches.length > 0}
+  <section class={CARD} data-testid="modes" in:enter|global={{ index: index + 2 }}>
+    <span class="text-lg font-semibold tracking-tight">{controlText('controls.modes')}</span>
+    <div class="flex flex-wrap gap-2">
+      {#each switches as option (option.uid)}
+        {@render toggle(option, 'mode-toggle')}
+      {/each}
+    </div>
   </section>
 {/if}
 

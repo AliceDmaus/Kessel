@@ -124,6 +124,7 @@ export const de = {
   'controls.loadValue': '{kg} kg',
   'controls.remoteStart': 'Aktiviere den Fernstart am Gerät',
   'controls.temperatures': 'Temperaturen',
+  'controls.modes': 'Modi',
   'dosing.title': 'i-DOS',
   'dosing.container': 'Behälter {n}',
   'dosing.detergent': 'Waschmittel',
