@@ -206,6 +206,7 @@ impl DeviceEntry {
     pub fn entity_descriptors(&self, shadow: Option<&Mutex<Shadow>>) -> Vec<EntityDescriptor> {
         let identity = self.profile.identity();
         let names = labels::embedded().for_device(&identity.brand, &identity.vib);
+        let naming = crate::mqtt::CatalogueNames::for_device(&identity.brand, &identity.vib);
         self.mapping
             .entries()
             .iter()
@@ -253,6 +254,10 @@ impl DeviceEntry {
                     label_source: LabelOrigin::from(label.source),
                     description: label.description,
                     option_labels,
+                    prominent: {
+                        let presented = hc_core::presentation::present(entry, &naming);
+                        presented.enabled_by_default && presented.entity_category.is_none()
+                    },
                 }
             })
             .collect()

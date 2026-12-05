@@ -9,6 +9,7 @@
    * whether the appliance should select, start or stop; its answer is the toast. Without a `write`
    * callback the card is read-only.
    */
+  import { t } from '$lib/i18n.svelte';
   import type { EntityDescriptor, ProgramDescriptor } from '$lib/api-types';
   import { CircleStop, Play, Timer } from '$lib/icons';
   import { isHeating } from '$lib/appliance';
@@ -86,7 +87,7 @@
     propose(send, {
       featureKey: selected?.feature_key ?? SELECTED_PROGRAM,
       value: key,
-      label: `Select ${program.label}`,
+      label: t('programme.select', { name: program.label }),
     });
   }
 </script>
@@ -100,7 +101,7 @@
     <div class="flex items-start justify-between gap-3">
       <div class="min-w-0">
         <p class="text-muted-foreground text-xs font-medium tracking-wide uppercase">
-          {running ? 'Running' : 'Selected programme'}
+          {running ? t('programme.running') : t('programme.selected')}
         </p>
         <p class="mt-1 truncate text-2xl font-semibold tracking-tight" data-testid="programme-name">
           {name}
@@ -111,7 +112,7 @@
           class="bg-primary/10 text-primary shrink-0 rounded-full px-3 py-1 text-xs font-semibold"
           data-testid="programme-operation"
         >
-          {displayValue(operation.feature_key, operation.value)}
+          {displayValue(operation.feature_key, operation.value, [], operation.option_labels)}
         </span>
       {/if}
     </div>
@@ -127,11 +128,11 @@
           >
             <Select.Trigger
               data-testid="programme-select"
-              aria-label="Programme"
+              aria-label={t('programme.label')}
               disabled={gate.busy}
               class="bg-surface-strong h-11 w-full rounded-2xl sm:flex-1"
             >
-              {current?.label ?? 'Choose a programme'}
+              {current?.label ?? t('programme.choose')}
             </Select.Trigger>
             <Select.Content>
               <Select.Group>
@@ -155,13 +156,15 @@
               propose(send, {
                 featureKey: active?.feature_key ?? ACTIVE_PROGRAM,
                 value: NO_PROGRAMME,
-                label: `Stop ${name ?? 'programme'}`,
+                label: t('programme.stop', { name: name ?? t('programme.stopFallback') }),
               });
             }}
             class="press bg-destructive hover:bg-destructive/90 inline-flex h-11 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold text-white disabled:cursor-wait disabled:opacity-60"
           >
             <CircleStop class="size-4" aria-hidden="true" />
-            {gate.sending === null ? `Stop ${name ?? 'programme'}` : 'Stopping…'}
+            {gate.sending === null
+              ? t('programme.stop', { name: name ?? t('programme.stopFallback') })
+              : t('programme.stopping')}
           </button>
         {:else if current !== null}
           {@const program = current}
@@ -175,13 +178,15 @@
               propose(send, {
                 featureKey: active?.feature_key ?? ACTIVE_PROGRAM,
                 value: program.feature_key ?? '',
-                label: `Start ${program.label}`,
+                label: t('programme.start', { name: program.label }),
               });
             }}
             class="press bg-primary text-primary-foreground hover:bg-primary/90 inline-flex h-11 items-center justify-center gap-2 rounded-2xl px-4 text-sm font-semibold disabled:cursor-wait disabled:opacity-60"
           >
             <Play class="size-4" aria-hidden="true" />
-            {gate.sending === null ? `Start ${program.label}` : 'Starting…'}
+            {gate.sending === null
+              ? t('programme.start', { name: program.label })
+              : t('programme.starting')}
           </button>
         {/if}
       </div>
@@ -191,7 +196,7 @@
       <div class="flex items-end justify-between gap-3">
         <p class="text-muted-foreground flex items-center gap-1.5 text-sm">
           <Timer class="size-4" aria-hidden="true" />
-          {running ? 'Time remaining' : 'Duration'}
+          {running ? t('programme.timeRemaining') : t('programme.duration')}
         </p>
         <p
           class="text-4xl font-semibold tracking-tight tabular-nums"

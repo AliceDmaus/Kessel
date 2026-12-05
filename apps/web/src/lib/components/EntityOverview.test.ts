@@ -13,6 +13,7 @@ function entity(overrides: Partial<EntityDescriptor> = {}): EntityDescriptor {
     options: [],
     label: 'Selected Program',
     label_source: 'prefix',
+    prominent: false,
     description: null,
     option_labels: {},
     value: '8192',

@@ -196,6 +196,10 @@ pub struct EntityDescriptor {
     /// `None` means no value: either the device has no running task, or the appliance has not
     /// reported this uid.
     pub value: Option<String>,
+    /// Whether Home Assistant shows this feature enabled in its prominent section: the catalogue's
+    /// curation, else the built-in heuristic. The dashboard offers these first, so the controls it
+    /// puts up front are the ones the device page in Home Assistant puts up front.
+    pub prominent: bool,
 }
 
 /// One of the appliance's programmes, as the dashboard lists it.

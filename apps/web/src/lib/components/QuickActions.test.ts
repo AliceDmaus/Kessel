@@ -38,6 +38,7 @@ function entity(overrides: Partial<EntityDescriptor> = {}): EntityDescriptor {
     // what a write carries; these are the display layer beside it.
     label: 'Power',
     label_source: 'prefix',
+    prominent: true,
     description: null,
     option_labels: {},
     value: 'Off',
@@ -114,6 +115,24 @@ describe('quick_actions_offer_one_control_per_two_state_writable_feature', () =>
 
     expect(view.queryAll('quick-action')).toHaveLength(0);
     expect(view.query('quick-actions')).toBeNull();
+    view.destroy();
+  });
+});
+
+describe('quick_actions_show_only_prominent_features', () => {
+  it('leaves out a two-state setting the catalogue files away', () => {
+    const view = mount([
+      entity(),
+      entity({
+        uid: 540,
+        feature_key: 'BSH.Common.Setting.TimeFormat',
+        label: 'Time format',
+        options: ['24Hours', '12Hours'],
+        value: '24Hours',
+        prominent: false,
+      }),
+    ]);
+    expect(view.queryAll('quick-action')).toHaveLength(1);
     view.destroy();
   });
 });

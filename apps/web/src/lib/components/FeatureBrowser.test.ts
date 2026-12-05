@@ -12,6 +12,7 @@ function entity(overrides: Partial<EntityDescriptor> & { uid: number }): EntityD
     options: [],
     label: `Feature ${String(overrides.uid)}`,
     label_source: 'derived',
+    prominent: false,
     description: null,
     option_labels: {},
     value: null,

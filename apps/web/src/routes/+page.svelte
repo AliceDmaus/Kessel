@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { t } from '$lib/i18n.svelte';
   import { link } from '$lib/links';
   import { Activity, Plus, RefreshCw, Settings, TriangleAlert } from '$lib/icons';
   import type { DeviceSummary } from '$lib/api-types';
@@ -101,13 +102,15 @@
 <div class="relative flex flex-col gap-8">
   <section class="flex flex-col gap-4 pt-6" in:enter|global={{ index: 0 }}>
     <div class="flex items-center gap-2">
-      <h1 class="mr-auto text-[2.2rem] leading-tight font-semibold tracking-tight">Appliances</h1>
+      <h1 class="mr-auto text-[2.2rem] leading-tight font-semibold tracking-tight">
+        {t('home.title')}
+      </h1>
       <button
         type="button"
         onclick={load}
         disabled={loading}
-        title="Refresh"
-        aria-label="Refresh"
+        title={t('common.refresh')}
+        aria-label={t('common.refresh')}
         class="press glass text-muted-foreground hover:text-foreground flex size-10 shrink-0 items-center justify-center rounded-full border disabled:opacity-60"
       >
         <RefreshCw class={cn('size-4', loading && 'animate-spin')} aria-hidden="true" />
@@ -116,8 +119,8 @@
         type="button"
         onclick={() => (sheet.open = true)}
         data-testid="add-appliance"
-        title="Add appliance"
-        aria-label="Add appliance"
+        title={t('home.addAppliance')}
+        aria-label={t('home.addAppliance')}
         class="press border-primary/40 text-primary hover:bg-primary/10 flex size-10 items-center justify-center rounded-full border-2"
       >
         <Plus class="size-5" aria-hidden="true" />
@@ -160,11 +163,11 @@
   </section>
 
   <section class="flex flex-col gap-4" in:enter|global={{ index: 1 }}>
-    <h2 class="text-2xl font-semibold tracking-tight">Shortcuts</h2>
+    <h2 class="text-2xl font-semibold tracking-tight">{t('home.shortcuts')}</h2>
     <div class="grid grid-cols-3 gap-3">
       <button type="button" onclick={() => (sheet.open = true)} class={SHORTCUT}>
         {@render bubble(Plus, 255)}
-        Add appliance
+        {t('home.addAppliance')}
       </button>
       <a href={link(ROUTES.inspector)} class={SHORTCUT}>
         {@render bubble(Activity, 175)}

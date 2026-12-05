@@ -32,6 +32,7 @@ function feature(
     options,
     label: key.split('.').at(-1) ?? key,
     label_source: 'derived',
+    prominent: false,
     description: null,
     option_labels: {},
     value,
