@@ -88,12 +88,27 @@ const fn is_addressable(kind: hc_profile::EntityKind) -> bool {
 
 /// Whether a feature takes a `…/set` topic, stated independently of the mapping.
 ///
-/// Writable means `readWrite`/`writeOnly`, or `access="none"` on an entity-capable node.
-/// `read`/`readStatic`, an absent attribute and an unrecognised word stay out (see
-/// `hc_core::write::check_access`).
-fn takes_a_set_topic(entity: &hc_profile::Entity) -> bool {
+/// Writable means `readWrite`/`writeOnly`, or `access="none"` on an entity-capable node that no
+/// programme declares read-only everywhere. `read`/`readStatic`, an absent attribute and an
+/// unrecognised word stay out (see `hc_core::write::check_access`).
+fn takes_a_set_topic(model: &EntityModel, entity: &hc_profile::Entity) -> bool {
     match entity.access {
-        Some(hc_profile::Access::None) => is_addressable(entity.kind),
+        Some(hc_profile::Access::None) => {
+            let declared: Vec<_> = model
+                .programs()
+                .values()
+                .flat_map(|program| program.options.iter())
+                .filter(|option| option.ref_uid == entity.uid)
+                .collect();
+            let read_only_everywhere = !declared.is_empty()
+                && declared.iter().all(|option| {
+                    matches!(
+                        option.access,
+                        Some(hc_profile::Access::Read | hc_profile::Access::ReadStatic)
+                    )
+                });
+            is_addressable(entity.kind) && !read_only_everywhere
+        }
         ref access => access.as_ref().is_some_and(hc_profile::Access::is_writable),
     }
 }
@@ -103,7 +118,7 @@ fn writable_count(model: &EntityModel) -> usize {
     model
         .entities()
         .values()
-        .filter(|entity| takes_a_set_topic(entity))
+        .filter(|entity| takes_a_set_topic(model, entity))
         .count()
 }
 
@@ -298,7 +313,9 @@ fn every_writable_feature_has_set_topic() {
         );
 
         for entry in mapping.entries() {
-            let writable = model.entity(entry.uid).is_some_and(takes_a_set_topic);
+            let writable = model
+                .entity(entry.uid)
+                .is_some_and(|entity| takes_a_set_topic(model, entity));
             assert_eq!(
                 entry.command_topic.is_some(),
                 writable,

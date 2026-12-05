@@ -269,7 +269,10 @@ impl DeviceMapping {
             .entities()
             .values()
             .filter(|entity| !is_excluded(entity, excludes))
-            .map(|entity| map_entity(device_id, model, &live.overlay(entity)))
+            .map(|entity| {
+                let entity = settle_unspecified_access(model, live.overlay(entity));
+                map_entity(device_id, model, &entity)
+            })
             .collect();
         let programs = model
             .programs()
@@ -404,6 +407,36 @@ fn is_writable(entity: &Entity) -> bool {
         return is_addressable(entity.kind);
     }
     entity.access.as_ref().is_some_and(Access::is_writable)
+}
+
+/// `access="none"` on an option every programme declares read-only means read-only.
+///
+/// A washer declares its load recommendation, programme progress and remaining time `none`
+/// device-wide, which [`is_writable`] has to read as "try it", and `read` inside each of its
+/// programmes. Offering a number or select for them would offer something the appliance never
+/// accepts. An option some programme lets the operator change (the spin speed) keeps `none`.
+fn settle_unspecified_access<'e>(model: &EntityModel, entity: Cow<'e, Entity>) -> Cow<'e, Entity> {
+    if !matches!(entity.access, Some(Access::None)) {
+        return entity;
+    }
+    let mut declarations = model
+        .programs()
+        .values()
+        .flat_map(|program| program.options.iter())
+        .filter(|option| option.ref_uid == entity.uid)
+        .peekable();
+    if declarations.peek().is_none() {
+        return entity;
+    }
+    // Only an explicit `read` everywhere settles it; any other word, or none, leaves `none`.
+    let read_only_everywhere =
+        declarations.all(|option| matches!(option.access, Some(Access::Read | Access::ReadStatic)));
+    if !read_only_everywhere {
+        return entity;
+    }
+    let mut patched = entity.into_owned();
+    patched.access = Some(Access::Read);
+    Cow::Owned(patched)
 }
 
 /// Whether this kind of node can be an entity an operator sees or acts on at all.
