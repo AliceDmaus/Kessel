@@ -98,18 +98,12 @@ entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Event.CheckFilterSystem"]
 label = "Filtersystem prüfen"
-enabled_by_default = true
-entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Event.DrainPumpBlocked"]
 label = "Ablaufpumpe blockiert"
-enabled_by_default = true
-entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Event.DrainingNotPossible"]
 label = "Abpumpen nicht möglich"
-enabled_by_default = true
-entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Event.LowVoltage"]
 label = "Niederspannung"
@@ -118,29 +112,9 @@ entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Event.MachineCareAndFilterCleaningReminder"]
 label = "Maschinenreinigung Filter"
-enabled_by_default = true
-entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Event.MachineCareReminder"]
 label = "Maschinenreinigung"
-enabled_by_default = true
-entity_category = "diagnostic"
-
-[features."Dishcare.Dishwasher.Event.RinseAidLack"]
-enabled_by_default = true
-entity_category = "primary"
-
-[features."Dishcare.Dishwasher.Event.RinseAidNearlyEmpty"]
-enabled_by_default = true
-entity_category = "primary"
-
-[features."Dishcare.Dishwasher.Event.SaltLack"]
-enabled_by_default = true
-entity_category = "primary"
-
-[features."Dishcare.Dishwasher.Event.SaltNearlyEmpty"]
-enabled_by_default = true
-entity_category = "primary"
 
 [features."Dishcare.Dishwasher.Event.SmartFilterCleaningReminder"]
 label = "Smarte Filterreinigung"
@@ -149,8 +123,6 @@ entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Event.WaterheaterCalcified"]
 label = "Wasserheizung verkalkt"
-enabled_by_default = true
-entity_category = "diagnostic"
 
 [features."Dishcare.Dishwasher.Option.HalfLoad"]
 label = "Halbe Ladung"
@@ -238,8 +210,6 @@ entity_category = "primary"
 
 [features."Dishcare.Dishwasher.Status.ProgramPhase"]
 label = "Programmphase"
-enabled_by_default = true
-entity_category = "primary"
 
 [features."Dishcare.Dishwasher.Status.SilenceOnDemandRemainingTime"]
 label = "Leise auf Knopfdruck Restzeit"

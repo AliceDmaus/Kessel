@@ -32,16 +32,14 @@ fn contributed_files_all_parse() {
 /// nothing and silently looks like coverage. So a contributed key must name something one of the
 /// four real descriptions declares, or be listed below as a deliberate exception for a feature seen
 /// on an appliance there is no fixture for.
-const KEYS_NO_FIXTURE_DECLARES: [&str; 6] = [
+const KEYS_NO_FIXTURE_DECLARES: [&str; 4] = [
     // Real BSH features; none of our four appliances has an ambient light.
     "BSH.Common.Setting.AmbientLightBrightness",
     "BSH.Common.Setting.AmbientLightEnabled",
     // Real dishwasher features. The SMD8TCX01E declares neither the half-load option nor these
     // three programmes; other Bosch/Siemens dishwashers do.
-    "Dishcare.Dishwasher.Option.HalfLoad",
     "Dishcare.Dishwasher.Program.Auto1",
     "Dishcare.Dishwasher.Program.Auto3",
-    "Dishcare.Dishwasher.Program.Quick45",
 ];
 
 #[test]
@@ -104,6 +102,20 @@ fn declared_keys() -> std::collections::BTreeSet<String> {
                 .filter_map(|entity| entity.key.clone()),
         );
     }
+    // Marcos Geräte (Waschtrockner, Kühlschrank, Spülmaschine) aus dem Fork: ihre deklarierten Schlüssel
+    // als Liste, weil ihre Profile Schlüsselmaterial enthalten und nicht ins Repo dürfen.
+    let marco = std::fs::read_to_string(
+        std::path::PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .join("tests/fixtures/declared_keys_marco.txt"),
+    )
+    .expect("reading declared_keys_marco.txt");
+    keys.extend(
+        marco
+            .lines()
+            .map(str::trim)
+            .filter(|line| !line.is_empty() && !line.starts_with('#'))
+            .map(str::to_owned),
+    );
     keys
 }
 
