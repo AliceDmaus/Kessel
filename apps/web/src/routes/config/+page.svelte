@@ -54,7 +54,7 @@
     <h1 class="text-2xl font-semibold tracking-tight">{t('settings.title')}</h1>
     {#await build then health}
       <p class="text-muted-foreground mt-1 font-mono text-xs" data-testid="build-version">
-        {health.name}
+        {APP_NAME}
         {health.version}
       </p>
     {:catch}

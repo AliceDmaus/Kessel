@@ -72,8 +72,14 @@
     programme === undefined ? null : displayValue(programme.feature_key, programme.value, programs),
   );
   const percent = $derived(running ? progressPercent(progress?.value ?? null) : null);
+  /** Whether a programme is running or chosen; without one, a reported duration means nothing. */
+  const hasProgramme = $derived(
+    running || ![null, undefined, '', NO_PROGRAMME].includes(programme?.value),
+  );
   const time = $derived(
-    remaining === undefined ? null : displayValue(remaining.feature_key, remaining.value),
+    remaining === undefined || !hasProgramme
+      ? null
+      : displayValue(remaining.feature_key, remaining.value),
   );
 
   /** The programmes this profile names by key: the only ones a write can address. */

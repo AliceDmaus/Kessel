@@ -64,7 +64,7 @@ export class ApiRequestError extends Error {
  */
 export class DaemonUnreachableError extends Error {
   constructor(cause: unknown) {
-    super('the daemon could not be reached — check that the Kessel add-on is running');
+    super('the daemon could not be reached — check that the add-on is running');
     this.name = 'DaemonUnreachableError';
     this.cause = cause;
   }
