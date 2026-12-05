@@ -13,6 +13,7 @@
     loadRecommendation,
     memberName,
     modes,
+    powerOffered,
     powerControl,
     programmeOptions,
     remoteStartBlocked,
@@ -46,7 +47,7 @@
 
   const gate = new WriteGate();
   const confirmFirst = $derived(confirmsWrites(role));
-  const power = $derived(powerControl(entities));
+  const power = $derived(powerOffered(role) ? powerControl(entities) : null);
   const options = $derived(programmeOptions(entities));
   const time = $derived(timeControl(entities));
   const temperatures = $derived(setpoints(entities));

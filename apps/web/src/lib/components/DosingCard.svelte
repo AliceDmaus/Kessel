@@ -105,6 +105,29 @@
             {/if}
           </div>
         </div>
+        {#if container.contentSetting !== null}
+          {@const setting = container.contentSetting}
+          <div class="flex flex-wrap gap-2" data-testid="dosing-content">
+            {#each container.contentChoices as choice (choice.value)}
+              {@const chosen = setting.value === choice.value}
+              <button
+                type="button"
+                data-value={choice.value}
+                aria-pressed={chosen}
+                disabled={busy || chosen}
+                onclick={() => send(setting, choice.value, choice.label)}
+                class={cn(
+                  'press inline-flex items-center rounded-full border px-4 py-2 text-sm font-medium disabled:cursor-wait disabled:opacity-60',
+                  chosen
+                    ? 'border-primary bg-primary/15 text-primary'
+                    : 'bg-surface-strong hover:bg-card',
+                )}
+              >
+                {choice.label}
+              </button>
+            {/each}
+          </div>
+        {/if}
         {#if amount !== null}
           <Stepper
             label={dosingText('dosing.amount')}

@@ -53,6 +53,8 @@ describe('dosing', () => {
     expect(one?.amount?.value).toBe('70');
     expect(one?.active?.value).toBe('true');
     expect(two).toMatchObject({ number: 2, content: 'Softener', fill: 'low', active: null });
+    expect(two?.contentChoices.map((choice) => choice.value)).toEqual(['Softener', 'Detergent']);
+    expect(one?.contentSetting).toBeNull();
   });
 
   it('prefers a reported fill level over the warning', () => {

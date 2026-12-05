@@ -150,6 +150,14 @@ export function isHeating(role: string): boolean {
   return HEATING_ROLES.has(role.toLowerCase());
 }
 
+/** Appliances whose power is not switched from here: one stray tap would spoil the food. */
+const KEEPS_RUNNING = new Set(['fridge', 'fridgefreezer', 'refrigerator', 'freezer', 'winecooler']);
+
+/** Whether the power card is offered for this role. */
+export function offersPower(role: string): boolean {
+  return !KEEPS_RUNNING.has(role.toLowerCase());
+}
+
 /** The hue (OKLCH degrees) a role's artwork and glow are tinted with. */
 const ROLE_HUES: Record<string, number> = {
   dishwasher: 232,

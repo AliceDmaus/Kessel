@@ -8,7 +8,7 @@
  * is reported unavailable or read-only and is left out rather than offered and refused.
  */
 import type { EntityDescriptor } from './api-types';
-import { isHeating, optionLabel } from './appliance';
+import { isHeating, offersPower, optionLabel } from './appliance';
 import { t } from './i18n.svelte';
 import type { MessageKey } from './i18n/en';
 import { DOSING_OPTION } from './dosing';
@@ -203,4 +203,9 @@ export function memberName(entity: EntityDescriptor, member: string): string {
 /** Whether writes to this appliance are confirmed first, because it produces heat. */
 export function confirmsWrites(role: string): boolean {
   return isHeating(role);
+}
+
+/** Whether the power card is offered for this role; a cooling appliance keeps running. */
+export function powerOffered(role: string): boolean {
+  return offersPower(role);
 }

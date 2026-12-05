@@ -49,6 +49,9 @@
     }
   }
 
+  /** Switched on their own cards: power on "Appliance", what an i-DOS container holds on "i-DOS". */
+  const HANDLED_ELSEWHERE = /\.Setting\.(PowerState|IDos\dContent)$/u;
+
   /**
    * Writable, two declared members, and a key to send. A feature with no key cannot be written.
    * Only prominent ones: the controls Home Assistant puts up front, not every two-state setting the
@@ -60,7 +63,8 @@
         entity.prominent &&
         entity.writable &&
         entity.options.length === 2 &&
-        entity.feature_key !== null,
+        entity.feature_key !== null &&
+        !HANDLED_ELSEWHERE.test(entity.feature_key),
     ),
   );
 

@@ -35,11 +35,11 @@
   import FeatureSheet from '$lib/components/FeatureSheet.svelte';
   import ProgramList from '$lib/components/ProgramList.svelte';
   import ProgrammeCard from '$lib/components/ProgrammeCard.svelte';
-  import { programmeWriter } from '$lib/programme';
+  import { offeredProgrammes, programmeWriter } from '$lib/programme';
   import ApplianceControls from '$lib/components/ApplianceControls.svelte';
   import SessionControl from '$lib/components/SessionControl.svelte';
   import { APP_NAME } from '$lib/index.js';
-  import { isHeating, roleHue } from '$lib/appliance';
+  import { isHeating, offersPower, roleHue } from '$lib/appliance';
   import { enter, leave } from '$lib/motion';
   import { session, refresh } from '$lib/session.svelte';
   import { getToken } from '$lib/token';
@@ -67,6 +67,9 @@
     'Option.ProgramProgress',
     'Option.RemainingProgramTime',
   ] as const;
+
+  /** Also left off the status tiles where the controls above already show and switch them. */
+  const CONTROLLED_KEYS = [...PROGRAMME_KEYS, 'Setting.PowerState', 'Option.StartInRelative'];
 
   const doorOpen = $derived(
     entities.some(
@@ -242,9 +245,16 @@
             <ApplianceControls {entities} {slug} role={device.role} {write} index={3} />
           {/if}
 
-          <EntityOverview {entities} {programs} exclude={PROGRAMME_KEYS} index={4} />
+          <EntityOverview
+            {entities}
+            {programs}
+            exclude={device !== null && device.ever_writable && offersPower(device.role)
+              ? CONTROLLED_KEYS
+              : PROGRAMME_KEYS}
+            index={4}
+          />
 
-          <ProgramList {programs} index={5} />
+          <ProgramList programs={offeredProgrammes(programs, entities)} index={5} />
 
           <div in:enter|global={{ index: 6 }}>
             <button

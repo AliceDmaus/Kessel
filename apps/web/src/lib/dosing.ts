@@ -17,6 +17,10 @@ export interface DosingContainer {
   readonly number: number;
   /** What the container holds, in words: `Waschmittel`, `Weichspüler`. */
   readonly content: string;
+  /** The setting that says what it holds, when it can be changed here (container 2). */
+  readonly contentSetting: EntityDescriptor | null;
+  /** The setting's members with their names, for choosing between them. */
+  readonly contentChoices: readonly { readonly value: string; readonly label: string }[];
   /** The selected programme's on/off option for this container, when the programme offers it now. */
   readonly active: EntityDescriptor | null;
   /** The dose per wash, in millilitres, when it can be read. */
@@ -59,7 +63,24 @@ export function dosing(entities: readonly EntityDescriptor[]): DosingContainer[]
     const option = bySuffix(entities, `Option.IDos${number}Active`);
     const active =
       option !== undefined && option.available && option.access === 'readWrite' ? option : null;
-    return [{ number, content: contentOf(entities, number), active, amount, fill }];
+    const setting = bySuffix(entities, `Setting.IDos${number}Content`);
+    const contentSetting =
+      setting !== undefined && setting.available && setting.access === 'readWrite' ? setting : null;
+    const contentChoices = (contentSetting?.options ?? []).map((value) => ({
+      value,
+      label: optionLabel(setting?.option_labels ?? {}, value),
+    }));
+    return [
+      {
+        number,
+        content: contentOf(entities, number),
+        contentSetting,
+        contentChoices,
+        active,
+        amount,
+        fill,
+      },
+    ];
   });
 }
 
