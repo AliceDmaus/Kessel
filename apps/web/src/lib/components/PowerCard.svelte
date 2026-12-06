@@ -31,7 +31,11 @@
       >{controlText('controls.power')}</span
     >
     <span class="text-xl font-semibold tracking-tight" data-testid="power-state">
-      {control.on ? controlText('controls.on') : controlText('controls.off')}
+      {control.on
+        ? controlText('controls.on')
+        : control.entity.value === 'Standby'
+          ? controlText('controls.standby')
+          : controlText('controls.off')}
     </span>
   </div>
   <button

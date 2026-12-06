@@ -4,6 +4,7 @@ import type { enControls } from './en-controls';
 export const deControls = {
   'status.on': 'An',
   'status.off': 'Aus',
+  'status.standby': 'Standby',
   'status.running': 'Läuft',
   'status.delayed': 'Startverzögerung',
   'status.paused': 'Pausiert',
@@ -88,4 +89,5 @@ export const deControls = {
   'controls.locked':
     'Ein Programm läuft: Die Einstellungen sind bis zum Ende gesperrt. Stoppen oder pausieren geht oben in der Programmkarte.',
   'presets.running': 'Gerade läuft ein Programm; Vorlagen starten, sobald es fertig ist.',
+  'controls.standby': 'Standby',
 } satisfies Record<keyof typeof enControls, string>;

@@ -2,6 +2,7 @@
 export const enControls = {
   'status.on': 'On',
   'status.off': 'Off',
+  'status.standby': 'Standby',
   'status.running': 'Running',
   'status.delayed': 'Delayed start',
   'status.paused': 'Paused',
@@ -85,4 +86,5 @@ export const enControls = {
   'controls.locked':
     'A programme is running: settings are locked until it ends. Stop or pause it on the programme card.',
   'presets.running': 'A programme is running; presets start once it has ended.',
+  'controls.standby': 'Standby',
 } as const;

@@ -61,6 +61,7 @@ export function applianceStatus(entities: readonly EntityDescriptor[]): Applianc
   }
   const power = memberWord(valueOf(entities, 'Setting.PowerState'));
   if (power === null) return null;
+  if (power === 'Standby') return { text: t('status.standby'), tone: 'off' };
   return OFF.has(power)
     ? { text: t('status.off'), tone: 'off' }
     : { text: t('status.on'), tone: 'on' };

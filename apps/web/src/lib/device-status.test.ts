@@ -61,3 +61,12 @@ describe('applianceStatus with full enum keys', () => {
     ).toBe('running');
   });
 });
+
+describe('applianceStatus in standby', () => {
+  it('names standby apart from off', () => {
+    expect(applianceStatus([entity('BSH.Common.Setting.PowerState', 'Standby')])).toEqual({
+      text: 'Standby',
+      tone: 'off',
+    });
+  });
+});
