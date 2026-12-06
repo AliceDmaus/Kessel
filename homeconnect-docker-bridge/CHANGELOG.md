@@ -1,7 +1,9 @@
-# 0.4.1-beta.18
+# 0.4.1-beta.19
 
-Pre-release built from `70454e2`. Changes since the first commit:
+Pre-release built from `1e65f14`. Changes since the first commit:
 
+- fix: Befunde aus dem Code-Review
+- feat(web): Verbindung als Punkt oben rechts, Gerätestatus als Hauptinfo auf der Karte
 - fix(server): ein live gemeldetes NONE sperrt die Option im aktuellen Programm
 - fix(server): Ul-Stufen nicht zwischen den Drehzahlen anbieten, wenn das Programm einen Bereich meldet
 - fix(server): Oberfläche folgt dem aktuellen Zugriff und Wertebereich pro Programm
