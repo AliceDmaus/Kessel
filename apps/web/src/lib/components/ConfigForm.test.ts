@@ -176,6 +176,23 @@ describe('ConfigForm feedback', () => {
   });
 });
 
+describe('ConfigForm and a log level the add-on sets', () => {
+  it('offers no log level the container would override anyway, and keeps the stored one', async () => {
+    const save = vi.fn().mockResolvedValue({ ...STORED, overridden_by_env: ['HCDB_LOG'] });
+    const { container } = render(ConfigForm, {
+      view: { ...STORED, log_level: 'debug', overridden_by_env: ['HCDB_LOG'] },
+      save,
+      restart: vi.fn(),
+      health: vi.fn(),
+    });
+    expect(container.querySelector('[data-testid="config-log-level"]')).toBeNull();
+    submitForm(container);
+    await vi.waitFor(() => {
+      expect(save).toHaveBeenCalledWith(expect.objectContaining({ log_level: 'debug' }));
+    });
+  });
+});
+
 describe('ConfigForm and the broker it did not have to be told about', () => {
   const DISCOVERED: ConfigView = {
     ...STORED,

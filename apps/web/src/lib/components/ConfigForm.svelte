@@ -61,6 +61,11 @@
    */
   let discovery = $state('full');
   let logLevel = $state('info');
+  /**
+   * The add-on sets the log level from its own configuration in Home Assistant (`HCDB_LOG`), which
+   * always wins; a field here could never take effect, so it is left out.
+   */
+  const logFromEnv = $derived(current.overridden_by_env.includes('HCDB_LOG'));
 
   $effect(() => {
     discovery = current.mqtt_discovery ?? 'full';
@@ -100,7 +105,8 @@
         mqtt_password: clearPassword ? '' : password === '' ? null : password,
         mqtt_base: field(data, 'mqtt_base'),
         mqtt_discovery: field(data, 'mqtt_discovery'),
-        log_level: field(data, 'log_level'),
+        // Hidden while the container sets it; the stored value is kept rather than cleared.
+        log_level: logFromEnv ? current.log_level : field(data, 'log_level'),
         // A checkbox is absent from `FormData` when it is unchecked, so this is the one field read as
         // a presence rather than a value. It is always sent: the daemon's "absent = keep" rule is for
         // clients that do not know the field.
@@ -302,27 +308,29 @@
     <RestartControl {restart} {health} />
   </fieldset>
 
-  <fieldset class="glass flex flex-col gap-3 rounded-3xl border p-5">
-    <legend class="sr-only">{t('settings.logging')}</legend>
-    <h2 class="text-base font-semibold tracking-tight">{t('settings.logging')}</h2>
-    <div class="flex max-w-xs flex-col gap-1">
-      <span class={LABEL} id="config-log-level-label">{t('settings.logLevel')}</span>
-      <Select.Root type="single" name="log_level" bind:value={logLevel}>
-        <Select.Trigger
-          data-testid="config-log-level"
-          aria-labelledby="config-log-level-label"
-          class="h-9 w-full">{logLevel}</Select.Trigger
-        >
-        <Select.Content>
-          <Select.Group>
-            {#each LOG_LEVELS as level (level)}
-              <Select.Item value={level} label={level}>{level}</Select.Item>
-            {/each}
-          </Select.Group>
-        </Select.Content>
-      </Select.Root>
-    </div>
-  </fieldset>
+  {#if !logFromEnv}
+    <fieldset class="glass flex flex-col gap-3 rounded-3xl border p-5">
+      <legend class="sr-only">{t('settings.logging')}</legend>
+      <h2 class="text-base font-semibold tracking-tight">{t('settings.logging')}</h2>
+      <div class="flex max-w-xs flex-col gap-1">
+        <span class={LABEL} id="config-log-level-label">{t('settings.logLevel')}</span>
+        <Select.Root type="single" name="log_level" bind:value={logLevel}>
+          <Select.Trigger
+            data-testid="config-log-level"
+            aria-labelledby="config-log-level-label"
+            class="h-9 w-full">{logLevel}</Select.Trigger
+          >
+          <Select.Content>
+            <Select.Group>
+              {#each LOG_LEVELS as level (level)}
+                <Select.Item value={level} label={level}>{level}</Select.Item>
+              {/each}
+            </Select.Group>
+          </Select.Content>
+        </Select.Root>
+      </div>
+    </fieldset>
+  {/if}
 
   <div class="flex flex-wrap gap-2">
     <button

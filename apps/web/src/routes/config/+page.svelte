@@ -78,13 +78,14 @@
     {:then view}
       <!-- One child of `.stack`, which overlays its children for the loading crossfade. -->
       <div class="flex flex-col gap-5" in:enter|global={{ index: 1 }}>
+        <!-- Consumption first: it is what an operator comes here for. -->
+        <ConsumptionForm api={client} />
         <ConfigForm
           {view}
           save={(update) => client.saveConfig(update)}
           restart={() => client.restart()}
           health={() => client.health()}
         />
-        <ConsumptionForm api={client} />
       </div>
     {:catch error}
       <p
