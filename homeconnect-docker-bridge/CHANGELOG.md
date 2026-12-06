@@ -1,7 +1,8 @@
-# 0.4.1-beta.19
+# 0.4.1-beta.20
 
-Pre-release built from `1e65f14`. Changes since the first commit:
+Pre-release built from `3483d38`. Changes since the first commit:
 
+- feat(web): einheitliches Design – Glas-Karten überall, gestaltete Auswahl, Geräteseite mit Reitern, Gerätefarbton
 - fix: Befunde aus dem Code-Review
 - feat(web): Verbindung als Punkt oben rechts, Gerätestatus als Hauptinfo auf der Karte
 - fix(server): ein live gemeldetes NONE sperrt die Option im aktuellen Programm
