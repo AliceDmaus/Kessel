@@ -272,6 +272,7 @@ export const en = {
   'device.views': 'Views',
   'device.viewControl': 'Control',
   'device.viewInfo': 'History & info',
+  'device.remoteStartOff': 'Remote start is off: switch it on at the appliance to start from here.',
 } as const;
 
 export type MessageKey = keyof typeof en;

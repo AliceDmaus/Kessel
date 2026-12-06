@@ -35,7 +35,7 @@ test('a preset is saved, announced as a button, held back without remote start, 
     .toBe(`homeconnect/${device}/_control/start_program/set`);
 
   // The simulator has remote start off: the start is held back with the reason, not sent.
-  await expect(card.getByTestId('preset-blocked')).toBeVisible();
+  await expect(page.getByTestId('remote-start-blocked')).toHaveCount(1);
   await expect(preset.getByTestId('preset-start')).toBeDisabled();
 
   await preset.getByTestId('preset-delete').click();

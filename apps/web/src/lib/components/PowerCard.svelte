@@ -1,40 +1,25 @@
 <script lang="ts">
   /**
-   * Power, as the app puts it first: the appliance's state and the one button that switches it,
-   * with a reminder above it when the appliance refuses a start from here until remote start is
-   * switched on at the appliance itself.
+   * Power, as the app puts it first: the appliance's state and the one button that switches it.
+   * Remote start being off is said once, at the top of the device page.
    */
   import type { EntityDescriptor } from '$lib/api-types';
   import { controlText, type PowerControl } from '$lib/controls';
-  import { Power, TriangleAlert } from '$lib/icons';
+  import { Power } from '$lib/icons';
   import { enter } from '$lib/motion';
 
   const {
     control,
-    blocked,
     busy,
     send,
     index = 0,
   }: {
     control: PowerControl;
-    blocked: boolean;
     busy: boolean;
     send: (entity: EntityDescriptor, value: string, shown?: string) => void;
     index?: number;
   } = $props();
 </script>
-
-{#if blocked && control.on}
-  <div
-    class="glass flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold"
-    data-testid="remote-start-blocked"
-  >
-    <span class="bg-warning/20 text-warning flex size-8 items-center justify-center rounded-full">
-      <TriangleAlert class="size-4" aria-hidden="true" />
-    </span>
-    {controlText('controls.remoteStart')}
-  </div>
-{/if}
 
 <section
   class="glass flex items-center justify-between gap-4 rounded-3xl border p-4"

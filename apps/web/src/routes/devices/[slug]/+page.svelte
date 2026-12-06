@@ -92,6 +92,16 @@
     ),
   );
 
+  /** Remote start off at the appliance: said once here, not on every start button. */
+  const remoteStartOff = $derived(
+    programs.length > 0 &&
+      entities.some(
+        (entity) =>
+          entity.feature_key?.endsWith('Status.RemoteControlStartAllowed') === true &&
+          entity.value === 'false',
+      ),
+  );
+
   async function load(forSlug: string): Promise<void> {
     const seen = visited.get(forSlug);
     if (seen !== undefined && device?.slug !== forSlug) {
@@ -212,7 +222,7 @@
         class="relative -mt-5 flex flex-col gap-7"
         style:--glass-tint={`oklch(0.65 0.13 ${roleHue(device?.role ?? '')} / 0.07)`}
       >
-        {#if doorOpen || (device !== null && isHeating(device.role))}
+        {#if doorOpen || remoteStartOff || (device !== null && isHeating(device.role))}
           <div class="relative z-30 flex flex-col gap-2" in:enter|global={{ index: 1 }}>
             {#if doorOpen}
               <div
@@ -225,6 +235,19 @@
                   <DoorOpen class="size-4" aria-hidden="true" />
                 </span>
                 {t('device.doorOpen')}
+              </div>
+            {/if}
+            {#if remoteStartOff}
+              <div
+                class="glass flex items-center gap-3 rounded-2xl border px-4 py-3 text-sm font-semibold"
+                data-testid="remote-start-blocked"
+              >
+                <span
+                  class="bg-warning/20 text-warning flex size-8 items-center justify-center rounded-full"
+                >
+                  <TriangleAlert class="size-4" aria-hidden="true" />
+                </span>
+                {t('device.remoteStartOff')}
               </div>
             {/if}
             {#if device !== null && isHeating(device.role)}

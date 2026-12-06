@@ -131,16 +131,6 @@
     <p class="text-muted-foreground text-sm">{presetText('presets.empty')}</p>
   {/if}
 
-  {#if block !== null && presets.length > 0}
-    <p class="text-warning text-xs font-medium" data-testid="preset-blocked">
-      {block === 'running'
-        ? presetText('presets.running')
-        : block === 'remoteStart'
-          ? presetText('presets.remoteStartOff')
-          : presetText('presets.doorOpen')}
-    </p>
-  {/if}
-
   {#each presets as preset (preset.id)}
     <div
       class="bg-surface-strong/60 flex items-center gap-3 rounded-2xl border p-3"
@@ -151,6 +141,13 @@
         type="button"
         data-testid="preset-start"
         disabled={busy || block !== null}
+        title={block === 'running'
+          ? presetText('presets.running')
+          : block === 'remoteStart'
+            ? presetText('presets.remoteStartOff')
+            : block === 'doorOpen'
+              ? presetText('presets.doorOpen')
+              : undefined}
         onclick={() => void start(preset)}
         aria-label={presetText('presets.start', { name: preset.name })}
         class="press bg-primary text-primary-foreground flex size-10 shrink-0 items-center justify-center rounded-full disabled:opacity-60"

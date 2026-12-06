@@ -236,7 +236,11 @@
             data-testid="programme-start"
             disabled={gate.busy || block !== null}
             aria-busy={gate.sending !== null}
-            title={program.feature_key}
+            title={block === 'remoteStart'
+              ? t('programme.blockedRemote')
+              : block === 'doorOpen'
+                ? t('programme.blockedDoor')
+                : program.feature_key}
             onclick={() => {
               propose(send, {
                 featureKey: active?.feature_key ?? ACTIVE_PROGRAM,
@@ -253,12 +257,6 @@
           </button>
         {/if}
       </div>
-    {/if}
-
-    {#if !running && block !== null && current !== null}
-      <p class="text-warning -mt-2 text-xs font-medium" data-testid="programme-start-blocked">
-        {block === 'remoteStart' ? t('programme.blockedRemote') : t('programme.blockedDoor')}
-      </p>
     {/if}
 
     {#if time !== null}

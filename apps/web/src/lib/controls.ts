@@ -223,11 +223,6 @@ export function loadRecommendation(entities: readonly EntityDescriptor[]): numbe
   return Number.isFinite(grams) && grams > 0 ? grams / 1000 : null;
 }
 
-/** Whether the appliance refuses a start from here until remote start is switched on at it. */
-export function remoteStartBlocked(entities: readonly EntityDescriptor[]): boolean {
-  return byKey(entities, 'Status.RemoteControlStartAllowed')?.value === 'false';
-}
-
 /** Whether a programme runs (or is paused, or waits for its delayed start): settings are locked. */
 export function programmeRunning(entities: readonly EntityDescriptor[]): boolean {
   return programmeRuns(

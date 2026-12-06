@@ -15,7 +15,6 @@
     powerControl,
     powerOffered,
     programmeRunning,
-    remoteStartBlocked,
     timeControl,
   } from '$lib/controls';
   import { WriteGate, type Writer } from '$lib/write.svelte';
@@ -45,7 +44,6 @@
   const confirmFirst = $derived(confirmsWrites(role));
   const power = $derived(powerOffered(role) ? powerControl(entities) : null);
   const time = $derived(timeControl(entities));
-  const blocked = $derived(remoteStartBlocked(entities));
   const off = $derived(power !== null && !power.on);
   /** While a programme runs, only stop and pause (on the programme card) are offered. */
   const running = $derived(programmeRunning(entities));
@@ -66,7 +64,7 @@
 </script>
 
 {#if power !== null}
-  <PowerCard control={power} {blocked} busy={locked} {send} {index} />
+  <PowerCard control={power} busy={locked} {send} {index} />
 {/if}
 
 {#if running}

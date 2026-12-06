@@ -258,4 +258,5 @@ export const de = {
   'device.views': 'Ansichten',
   'device.viewControl': 'Bedienen',
   'device.viewInfo': 'Verlauf & Infos',
+  'device.remoteStartOff': 'Fernstart ist aus: am Gerät aktivieren, um von hier zu starten.',
 } satisfies Messages;
