@@ -157,12 +157,17 @@ impl PresetStore {
         let Some(list) = table.get_mut(slug) else {
             return Ok(false);
         };
-        let before = list.len();
-        list.retain(|preset| preset.id != id);
-        if list.len() == before {
+        let Some(at) = list.iter().position(|preset| preset.id == id) else {
             return Ok(false);
+        };
+        let removed = list.remove(at);
+        if let Err(error) = self.persist(&table) {
+            // Keep memory and disk in step: the preset stays, as it does on disk.
+            if let Some(list) = table.get_mut(slug) {
+                list.insert(at, removed);
+            }
+            return Err(error);
         }
-        self.persist(&table)?;
         drop(table);
         self.changes.send_modify(|generation| *generation += 1);
         Ok(true)

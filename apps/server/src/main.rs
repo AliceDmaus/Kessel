@@ -43,6 +43,7 @@ pub const fn linked_crates() -> [&'static str; 6] {
 #[tokio::main]
 async fn main() -> anyhow::Result<()> {
     let bus = observability::install();
+    warn_about_old_variables();
 
     // The stored configuration, then the broker it implies. Environment variables override the
     // file; a missing file is the ordinary first-run state. Resolved before the state is built
@@ -241,6 +242,21 @@ async fn shutdown_signal() {
         "shutting down: no new connections are accepted, open requests are finished and the appliance \
          sessions are closed"
     );
+}
+
+/// The variables were renamed from `KESSEL_*` to `HCDB_*`; an old one is ignored. Said loudly, so a
+/// setting such as the auth gate is not lost without notice. Only the names are logged.
+fn warn_about_old_variables() {
+    let old: Vec<String> = std::env::vars()
+        .map(|(name, _)| name)
+        .filter(|name| name.starts_with("KESSEL_"))
+        .collect();
+    if !old.is_empty() {
+        tracing::warn!(
+            variables = %old.join(", "),
+            "these KESSEL_* variables are ignored; they are called HCDB_* now"
+        );
+    }
 }
 
 #[cfg(test)]

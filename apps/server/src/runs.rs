@@ -9,9 +9,13 @@
 //!
 //! A run opens when the operation state turns `Run` and closes on `Finished` (finished) or on
 //! `Ready`, `Inactive`, `Aborting` or `Error` (aborted). `Pause`, `DelayedStart` and
-//! `ActionRequired` keep it open. The open run is stored too, so a restart in the middle of a
-//! programme still closes it with the right start. A washer reports the detergent and softener the
-//! run took shortly after it ends; [`RunStore::attach_dosing`] adds them then.
+//! `ActionRequired` keep it open. Opening and closing happen at once, as the state arrives; the
+//! meter, the price and a washer's dosing are read afterwards and filled in, so a slow Home
+//! Assistant never makes the tracker miss a state. When the tracker falls behind the bus anyway it
+//! reconciles every appliance with the state the shadow holds.
+//!
+//! Detergent and softener are the difference of the washer's lifetime totals between start and end,
+//! not its "last programme" figure, which an aborted run leaves at the previous run's amount.
 //!
 //! Kept in `runs.json` beside the configuration file, the newest [`MAX_RUNS`] per appliance.
 
@@ -59,8 +63,26 @@ pub struct OpenRun {
     pub started_ms: u64,
     /// The programme's key, when the appliance had reported it.
     pub program: Option<String>,
-    /// The meter's reading at the start, in kWh.
+    /// The meter's reading at the start, in kWh; filled in once read.
+    #[serde(default)]
     pub meter_start: Option<f64>,
+    /// A washer's lifetime detergent total at the start, in ml.
+    #[serde(default)]
+    pub detergent_start: Option<f64>,
+    /// A washer's lifetime softener total at the start, in ml.
+    #[serde(default)]
+    pub softener_start: Option<f64>,
+}
+
+/// What is still to be filled in about a run that has ended.
+#[derive(Debug, Clone, PartialEq)]
+struct Closing {
+    started_ms: u64,
+    meter_start: Option<f64>,
+    meter_end: Option<f64>,
+    price: Option<f64>,
+    detergent_start: Option<f64>,
+    softener_start: Option<f64>,
 }
 
 #[derive(Debug, Default, Serialize, Deserialize)]
@@ -71,21 +93,6 @@ struct RunFile {
     open: BTreeMap<String, OpenRun>,
     #[serde(default)]
     runs: BTreeMap<String, Vec<Run>>,
-}
-
-/// How a run ended: when, whether it finished, and the readings taken then.
-#[derive(Debug, Clone, PartialEq)]
-pub struct RunEnd {
-    /// When it ended, milliseconds since the Unix epoch.
-    pub at_ms: u64,
-    /// `true` when it finished rather than being aborted.
-    pub finished: bool,
-    /// The programme, for a run whose start did not know it yet.
-    pub program: Option<String>,
-    /// The meter's reading at the end, in kWh.
-    pub meter: Option<f64>,
-    /// The price per kWh.
-    pub price: Option<f64>,
 }
 
 /// What a new operation state means for a run.
@@ -99,9 +106,11 @@ pub enum Transition {
     Nothing,
 }
 
-/// What `state` means while a run is (`open`) or is not open.
+/// What `state` means while a run is (`open`) or is not open. The state may come as its short
+/// name or its full enum key.
 #[must_use]
 pub fn transition(state: &str, open: bool) -> Transition {
+    let state = state.rsplit('.').next().unwrap_or(state);
     match (state, open) {
         ("Run", false) => Transition::Opens,
         ("Finished", true) => Transition::Closes { finished: true },
@@ -117,6 +126,9 @@ pub fn transition(state: &str, open: bool) -> Transition {
 pub struct RunStore {
     path: Option<PathBuf>,
     file: Mutex<RunFile>,
+    /// Runs that have ended and still wait for a reading, by appliance. Not persisted: a restart
+    /// in those few seconds leaves the run without energy, which is better than a wrong one.
+    closing: Mutex<BTreeMap<String, Closing>>,
 }
 
 impl RunStore {
@@ -126,6 +138,7 @@ impl RunStore {
         Self {
             path: None,
             file: Mutex::new(RunFile::default()),
+            closing: Mutex::new(BTreeMap::new()),
         }
     }
 
@@ -144,6 +157,7 @@ impl RunStore {
         Self {
             path: Some(path),
             file: Mutex::new(file),
+            closing: Mutex::new(BTreeMap::new()),
         }
     }
 
@@ -212,23 +226,42 @@ impl RunStore {
         drop(file);
     }
 
-    /// Closes the open run and returns it as stored; `None` when none was open.
+    /// Records the meter's reading at the start of the run that started at `started_ms`, whether
+    /// it is still open or has ended meanwhile.
+    pub fn set_meter_start(&self, slug: &str, started_ms: u64, reading: Option<f64>) {
+        let mut file = self.file.lock();
+        if let Some(open) = file
+            .open
+            .get_mut(slug)
+            .filter(|open| open.started_ms == started_ms)
+        {
+            open.meter_start = reading;
+            self.persist_logged(&file);
+        }
+        drop(file);
+        let mut closing = self.closing.lock();
+        if let Some(entry) = closing
+            .get_mut(slug)
+            .filter(|entry| entry.started_ms == started_ms)
+        {
+            entry.meter_start = reading;
+        }
+        drop(closing);
+        self.settle_energy(slug, started_ms);
+    }
+
+    /// Closes the open run and returns it as stored, energy and dosing still to come; `None` when
+    /// none was open.
     pub fn close(&self, slug: &str, end: RunEnd) -> Option<Run> {
         let mut file = self.file.lock();
         let open = file.open.remove(slug)?;
-        let energy_kwh = match (open.meter_start, end.meter) {
-            (Some(start), Some(stop)) if stop >= start => Some(round(stop - start, 3)),
-            _ => None,
-        };
         let run = Run {
             started_ms: open.started_ms,
             ended_ms: end.at_ms,
             program: open.program.or(end.program),
             finished: end.finished,
-            energy_kwh,
-            cost: energy_kwh
-                .zip(end.price)
-                .map(|(kwh, price)| round(kwh * price, 2)),
+            energy_kwh: None,
+            cost: None,
             detergent_ml: None,
             softener_ml: None,
         };
@@ -240,17 +273,94 @@ impl RunStore {
         }
         self.persist_logged(&file);
         drop(file);
+        self.closing.lock().insert(
+            slug.to_owned(),
+            Closing {
+                started_ms: open.started_ms,
+                meter_start: open.meter_start,
+                meter_end: None,
+                price: None,
+                detergent_start: open.detergent_start,
+                softener_start: open.softener_start,
+            },
+        );
         Some(run)
     }
 
-    /// Adds the detergent and softener a washer reports after a run to its latest run.
-    pub fn attach_dosing(&self, slug: &str, detergent_ml: Option<f64>, softener_ml: Option<f64>) {
-        let mut file = self.file.lock();
-        let Some(run) = file.runs.get_mut(slug).and_then(|list| list.last_mut()) else {
+    /// Records the meter's reading and the price at the end of the run that started at
+    /// `started_ms`.
+    pub fn set_meter_end(
+        &self,
+        slug: &str,
+        started_ms: u64,
+        reading: Option<f64>,
+        price: Option<f64>,
+    ) {
+        let mut closing = self.closing.lock();
+        if let Some(entry) = closing
+            .get_mut(slug)
+            .filter(|entry| entry.started_ms == started_ms)
+        {
+            entry.meter_end = reading;
+            entry.price = price;
+        }
+        drop(closing);
+        self.settle_energy(slug, started_ms);
+    }
+
+    /// Sets the run's energy and cost once both meter readings are known.
+    fn settle_energy(&self, slug: &str, started_ms: u64) {
+        let closing = self.closing.lock().get(slug).cloned();
+        let Some(entry) = closing.filter(|entry| entry.started_ms == started_ms) else {
             return;
         };
-        run.detergent_ml = detergent_ml.filter(|ml| *ml > 0.0);
-        run.softener_ml = softener_ml.filter(|ml| *ml > 0.0);
+        let energy_kwh = match (entry.meter_start, entry.meter_end) {
+            (Some(start), Some(stop)) if stop >= start => Some(round(stop - start, 3)),
+            _ => return,
+        };
+        self.update_run(slug, started_ms, |run| {
+            run.energy_kwh = energy_kwh;
+            run.cost = energy_kwh
+                .zip(entry.price)
+                .map(|(kwh, price)| round(kwh * price, 2));
+        });
+    }
+
+    /// Sets what a washer dosed during the run that started at `started_ms`, from its lifetime
+    /// totals now, and forgets the run's pending readings.
+    pub fn settle_dosing(
+        &self,
+        slug: &str,
+        started_ms: u64,
+        detergent_total: Option<f64>,
+        softener_total: Option<f64>,
+    ) {
+        let closing = self.closing.lock().remove(slug);
+        let Some(entry) = closing.filter(|entry| entry.started_ms == started_ms) else {
+            return;
+        };
+        let dosed = |start: Option<f64>, end: Option<f64>| match (start, end) {
+            (Some(start), Some(end)) if end > start => Some(round(end - start, 1)),
+            _ => None,
+        };
+        let detergent = dosed(entry.detergent_start, detergent_total);
+        let softener = dosed(entry.softener_start, softener_total);
+        self.update_run(slug, started_ms, |run| {
+            run.detergent_ml = detergent;
+            run.softener_ml = softener;
+        });
+    }
+
+    fn update_run(&self, slug: &str, started_ms: u64, change: impl FnOnce(&mut Run)) {
+        let mut file = self.file.lock();
+        let Some(run) = file.runs.get_mut(slug).and_then(|list| {
+            list.iter_mut()
+                .rev()
+                .find(|run| run.started_ms == started_ms)
+        }) else {
+            return;
+        };
+        change(run);
         self.persist_logged(&file);
         drop(file);
     }
@@ -270,6 +380,17 @@ impl RunStore {
         std::fs::write(&staged, bytes)?;
         std::fs::rename(&staged, path)
     }
+}
+
+/// How a run ended: when, whether it finished, and its programme if the start did not know it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct RunEnd {
+    /// When it ended, milliseconds since the Unix epoch.
+    pub at_ms: u64,
+    /// `true` when it finished rather than being aborted.
+    pub finished: bool,
+    /// The programme, for a run whose start did not know it yet.
+    pub program: Option<String>,
 }
 
 /// `value` rounded to `places` decimals.
@@ -295,8 +416,9 @@ pub fn spawn_tracker(state: crate::state::AppState) -> tokio::task::JoinHandle<(
         let mut events = state.bus().subscribe();
         loop {
             match events.recv().await {
-                Ok(event) => on_event(&state, &event).await,
-                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
+                Ok(event) => on_event(&state, &event),
+                // The bus lapped the tracker: a state change may be among the lost events.
+                Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => reconcile(&state),
                 Err(tokio::sync::broadcast::error::RecvError::Closed) => return,
             }
         }
@@ -328,6 +450,11 @@ fn current(state: &crate::state::AppState, slug: &str, suffix: &str) -> Option<S
         .filter(|value| !value.is_empty() && value != "0")
 }
 
+/// A number the appliance holds now, such as a lifetime detergent total.
+fn current_number(state: &crate::state::AppState, slug: &str, suffix: &str) -> Option<f64> {
+    current(state, slug, suffix).and_then(|value| value.parse().ok())
+}
+
 /// A Home Assistant entity's number, `None` when it cannot be read (logged).
 async fn read_number(entity: Option<String>) -> Option<crate::hassio::NumericState> {
     let entity = entity?;
@@ -354,7 +481,15 @@ async fn read_meter(state: &crate::state::AppState, slug: &str) -> Option<f64> {
     })
 }
 
-async fn on_event(state: &crate::state::AppState, event: &hc_core::trace::TraceEvent) {
+/// The price per kWh now: the price entity when it reads, else the fixed price.
+async fn read_price(state: &crate::state::AppState) -> Option<f64> {
+    read_number(state.runs().settings().price_entity)
+        .await
+        .map(|price| price_in_main_unit(price.value, price.unit.as_deref()))
+        .or_else(|| state.runs().fixed_price())
+}
+
+fn on_event(state: &crate::state::AppState, event: &hc_core::trace::TraceEvent) {
     if event.target != crate::live_transport::VALUE_TARGET {
         return;
     }
@@ -366,82 +501,109 @@ async fn on_event(state: &crate::state::AppState, event: &hc_core::trace::TraceE
     ) else {
         return;
     };
-    let Some(entry) = state.devices().entry(slug) else {
-        return;
-    };
-    let is_operation = entry
-        .model
-        .entity_by_key(OPERATION_STATE)
-        .is_some_and(|entity| uid == entity.uid.to_string());
-    if !is_operation {
-        return;
+    let is_operation = state.devices().entry(slug).is_some_and(|entry| {
+        entry
+            .model
+            .entity_by_key(OPERATION_STATE)
+            .is_some_and(|entity| uid == entity.uid.to_string())
+    });
+    if is_operation {
+        apply(state, slug, value);
     }
+}
+
+/// Brings every appliance's run in line with the operation state its shadow holds, after the
+/// tracker missed events.
+fn reconcile(state: &crate::state::AppState) {
+    for summary in state.devices().summaries() {
+        if let Some(value) = current(state, &summary.slug, "Status.OperationState") {
+            apply(state, &summary.slug, &value);
+        }
+    }
+}
+
+/// Opens or closes a run at once; the readings follow in a task of their own.
+fn apply(state: &crate::state::AppState, slug: &str, value: &str) {
     let runs = state.runs();
     match transition(value, runs.is_open(slug)) {
         Transition::Nothing => {}
         Transition::Opens => {
-            let program = current(state, slug, "Root.ActiveProgram");
-            let meter_start = read_meter(state, slug).await;
+            let started_ms = now_ms();
             runs.open(
                 slug,
                 OpenRun {
-                    started_ms: now_ms(),
-                    program,
-                    meter_start,
+                    started_ms,
+                    program: current(state, slug, "Root.ActiveProgram"),
+                    meter_start: None,
+                    detergent_start: current_number(state, slug, "Detergent.All.Consumed"),
+                    softener_start: current_number(state, slug, "Softener.All.Consumed"),
                 },
             );
             tracing::info!(device = slug, "consumption: run started");
+            tokio::spawn(read_start(state.clone(), slug.to_owned(), started_ms));
         }
         Transition::Closes { finished } => {
-            let program = current(state, slug, "Root.ActiveProgram");
-            let meter_end = read_meter(state, slug).await;
-            // The entity wins when it reads; otherwise the fixed price.
-            let price = read_number(runs.settings().price_entity)
-                .await
-                .map(|price| price_in_main_unit(price.value, price.unit.as_deref()))
-                .or_else(|| runs.fixed_price());
             let closed = runs.close(
                 slug,
                 RunEnd {
                     at_ms: now_ms(),
                     finished,
-                    program,
-                    meter: meter_end,
-                    price,
+                    program: current(state, slug, "Root.ActiveProgram"),
                 },
             );
-            tracing::info!(
-                device = slug,
-                finished,
-                recorded = closed.is_some(),
-                "consumption: run ended"
-            );
-            let washes = entry
-                .model
-                .entity_by_key("LaundryCare.Washer.Status.Detergent.Last.Consumed")
-                .is_some();
-            if closed.is_some() && washes {
-                tokio::spawn(attach_dosing_later(state.clone(), slug.to_owned()));
+            tracing::info!(device = slug, finished, "consumption: run ended");
+            if let Some(run) = closed {
+                tokio::spawn(read_end(state.clone(), slug.to_owned(), run.started_ms));
             }
         }
     }
 }
 
-/// Adds what a washer dosed to its latest run, once it has reported it.
-async fn attach_dosing_later(state: crate::state::AppState, slug: String) {
+async fn read_start(state: crate::state::AppState, slug: String, started_ms: u64) {
+    let reading = read_meter(&state, &slug).await;
+    state.runs().set_meter_start(&slug, started_ms, reading);
+}
+
+async fn read_end(state: crate::state::AppState, slug: String, started_ms: u64) {
+    let reading = read_meter(&state, &slug).await;
+    let price = read_price(&state).await;
+    state
+        .runs()
+        .set_meter_end(&slug, started_ms, reading, price);
+    // A washer reports what it dosed shortly after the end.
     tokio::time::sleep(DOSING_DELAY).await;
-    let ml =
-        |suffix: &str| current(&state, &slug, suffix).and_then(|value| value.parse::<f64>().ok());
-    state.runs().attach_dosing(
+    state.runs().settle_dosing(
         &slug,
-        ml("Detergent.Last.Consumed"),
-        ml("Softener.Last.Consumed"),
+        started_ms,
+        current_number(&state, &slug, "Detergent.All.Consumed"),
+        current_number(&state, &slug, "Softener.All.Consumed"),
     );
 }
 
 #[cfg(test)]
 mod tests {
     use super::{OpenRun, RunEnd, RunStore, Transition, transition};
+
+    fn open(store: &RunStore, slug: &str, started_ms: u64) {
+        store.open(
+            slug,
+            OpenRun {
+                started_ms,
+                program: Some("Cotton".to_owned()),
+                meter_start: None,
+                detergent_start: Some(899.0),
+                softener_start: None,
+            },
+        );
+    }
+
+    fn end(at_ms: u64, finished: bool) -> RunEnd {
+        RunEnd {
+            at_ms,
+            finished,
+            program: None,
+        }
+    }
 
     #[test]
     fn a_price_is_read_with_a_comma_or_a_point() {
@@ -456,6 +618,10 @@ mod tests {
     #[test]
     fn a_run_opens_on_run_and_closes_on_finished_or_an_abort() {
         assert_eq!(transition("Run", false), Transition::Opens);
+        assert_eq!(
+            transition("BSH.Common.EnumType.OperationState.Run", false),
+            Transition::Opens
+        );
         assert_eq!(transition("Run", true), Transition::Nothing);
         assert_eq!(transition("Pause", true), Transition::Nothing);
         assert_eq!(
@@ -470,66 +636,45 @@ mod tests {
     }
 
     #[test]
-    fn energy_and_cost_come_from_the_meter_and_the_price() {
+    fn energy_cost_and_dosing_are_filled_in_after_the_end() {
         let store = RunStore::in_memory();
-        store.open(
-            "washer",
-            OpenRun {
-                started_ms: 1_000,
-                program: Some("Cotton".to_owned()),
-                meter_start: Some(188.870),
-            },
-        );
-        assert!(store.is_open("washer"));
-        let run = store
-            .close(
-                "washer",
-                RunEnd {
-                    at_ms: 9_000,
-                    finished: true,
-                    program: None,
-                    meter: Some(190.120),
-                    price: Some(0.2735),
-                },
-            )
-            .expect("closed");
-        assert_eq!(run.energy_kwh, Some(1.25));
-        assert_eq!(run.cost, Some(0.34));
-        assert_eq!(run.program.as_deref(), Some("Cotton"));
-        assert!(!store.is_open("washer"));
-        store.attach_dosing("washer", Some(70.0), Some(0.0));
+        open(&store, "washer", 1_000);
+        store.set_meter_start("washer", 1_000, Some(188.870));
+        let run = store.close("washer", end(9_000, true)).expect("closed");
+        assert_eq!(run.energy_kwh, None, "the end reading is not in yet");
+        store.set_meter_end("washer", 1_000, Some(190.120), Some(0.2735));
+        store.settle_dosing("washer", 1_000, Some(969.0), None);
         let runs = store.runs("washer");
         let stored = runs.first().expect("one run");
+        assert_eq!(stored.energy_kwh, Some(1.25));
+        assert_eq!(stored.cost, Some(0.34));
         assert_eq!(stored.detergent_ml, Some(70.0));
         assert_eq!(stored.softener_ml, None);
     }
 
     #[test]
-    fn without_a_meter_a_run_is_still_recorded() {
+    fn a_start_reading_that_arrives_after_the_end_still_counts() {
         let store = RunStore::in_memory();
-        store.open(
-            "dishwasher",
-            OpenRun {
-                started_ms: 1,
-                program: None,
-                meter_start: None,
-            },
+        open(&store, "washer", 5);
+        store.close("washer", end(6, true)).expect("closed");
+        store.set_meter_end("washer", 5, Some(10.5), None);
+        store.set_meter_start("washer", 5, Some(10.0));
+        assert_eq!(
+            store.runs("washer").first().and_then(|run| run.energy_kwh),
+            Some(0.5)
         );
-        let run = store
-            .close(
-                "dishwasher",
-                RunEnd {
-                    at_ms: 2,
-                    finished: false,
-                    program: Some("Eco50".to_owned()),
-                    meter: None,
-                    price: Some(0.3),
-                },
-            )
-            .expect("closed");
-        assert_eq!(run.energy_kwh, None);
-        assert_eq!(run.cost, None);
-        assert_eq!(run.program.as_deref(), Some("Eco50"));
-        assert!(!run.finished);
+    }
+
+    #[test]
+    fn an_aborted_run_that_dosed_nothing_gets_no_dosing() {
+        let store = RunStore::in_memory();
+        open(&store, "washer", 1);
+        store.close("washer", end(2, false)).expect("closed");
+        // The lifetime total did not move: nothing was dosed in this run.
+        store.settle_dosing("washer", 1, Some(899.0), None);
+        let runs = store.runs("washer");
+        let stored = runs.first().expect("one run");
+        assert_eq!(stored.detergent_ml, None);
+        assert!(!stored.finished);
     }
 }

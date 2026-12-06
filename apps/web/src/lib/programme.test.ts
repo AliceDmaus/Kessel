@@ -112,5 +112,11 @@ describe('pauseCommand', () => {
       pauseCommand([entity('BSH.Common.Status.OperationState', 'Pause'), ...commands]),
     ).toEqual({ featureKey: 'BSH.Common.Command.ResumeProgram', resume: true });
     expect(pauseCommand([entity('BSH.Common.Status.OperationState', 'Run')])).toBeNull();
+    expect(
+      pauseCommand([
+        entity('BSH.Common.Status.OperationState', 'BSH.Common.EnumType.OperationState.Run'),
+        ...commands,
+      ]),
+    ).toEqual({ featureKey: 'BSH.Common.Command.PauseProgram', resume: false });
   });
 });

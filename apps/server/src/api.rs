@@ -576,7 +576,7 @@ async fn save_preset(
     let preset = state
         .presets()
         .add(&slug, name, program, options)
-        .map_err(|error| ApiFailure::bad_request(error.to_string()))?;
+        .map_err(|error| ApiFailure::internal(error.to_string()))?;
     tracing::info!(device = %slug, preset = %preset.id, "preset saved");
     Ok(Json(preset))
 }
@@ -589,7 +589,7 @@ async fn delete_preset(
     match state.presets().remove(&slug, &id) {
         Ok(true) => Ok(StatusCode::OK),
         Ok(false) => Err(ApiFailure::not_found("no such preset")),
-        Err(error) => Err(ApiFailure::bad_request(error.to_string())),
+        Err(error) => Err(ApiFailure::internal(error.to_string())),
     }
 }
 
@@ -701,7 +701,7 @@ async fn save_consumption_settings(
     state
         .runs()
         .set_settings(settings)
-        .map_err(|error| ApiFailure::bad_request(error.to_string()))?;
+        .map_err(|error| ApiFailure::internal(error.to_string()))?;
     Ok(Json(state.runs().settings()))
 }
 

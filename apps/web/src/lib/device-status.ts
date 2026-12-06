@@ -6,6 +6,7 @@
 import type { EntityDescriptor } from './api-types';
 import { t } from './i18n.svelte';
 import type { MessageKey } from './i18n/en';
+import { memberWord } from './programme';
 import { durationLabel } from './value';
 
 /** How the line is coloured: busy, done or needing a hand, plainly on, or off. */
@@ -46,7 +47,7 @@ function valueOf(entities: readonly EntityDescriptor[], suffix: string): string 
 
 /** The appliance's status line, or `null` when it reports neither power nor operation state. */
 export function applianceStatus(entities: readonly EntityDescriptor[]): ApplianceStatus | null {
-  const operation = OPERATION[valueOf(entities, 'Status.OperationState') ?? ''];
+  const operation = OPERATION[memberWord(valueOf(entities, 'Status.OperationState')) ?? ''];
   if (operation !== undefined) {
     const time =
       operation.timed === undefined
@@ -58,7 +59,7 @@ export function applianceStatus(entities: readonly EntityDescriptor[]): Applianc
         : t(operation.timed.key, { time });
     return { text, tone: operation.tone };
   }
-  const power = valueOf(entities, 'Setting.PowerState');
+  const power = memberWord(valueOf(entities, 'Setting.PowerState'));
   if (power === null) return null;
   return OFF.has(power)
     ? { text: t('status.off'), tone: 'off' }

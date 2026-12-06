@@ -106,6 +106,11 @@ export function programmeSections<P extends { group: string | null }>(
 /** Why a start from here would be refused now; `null` when nothing stands in its way. */
 export type StartBlock = 'running' | 'remoteStart' | 'doorOpen' | null;
 
+/** An enum member as its short name: `BSH.Common.EnumType.OperationState.Run` → `Run`. */
+export function memberWord(value: string | null): string | null {
+  return value === null ? null : value.slice(value.lastIndexOf('.') + 1);
+}
+
 function valueOf(
   entities: readonly { feature_key: string | null; value: string | null }[],
   suffix: string,
@@ -129,7 +134,7 @@ export function startBlock(
     return 'running';
   }
   if (valueOf(entities, 'Status.RemoteControlStartAllowed') === 'false') return 'remoteStart';
-  const door = valueOf(entities, 'Status.DoorState');
+  const door = memberWord(valueOf(entities, 'Status.DoorState'));
   return door === 'Open' || door === 'Ajar' ? 'doorOpen' : null;
 }
 
@@ -142,7 +147,7 @@ export function pauseCommand(
     available: boolean;
   }[],
 ): { featureKey: string; resume: boolean } | null {
-  const operation = valueOf(entities, 'Status.OperationState');
+  const operation = memberWord(valueOf(entities, 'Status.OperationState'));
   const command = (suffix: string) =>
     entities.find(
       (entity) =>

@@ -9,9 +9,9 @@
  */
 import { base } from '$app/paths';
 
-/** The header every mutating request carries. */
 import type { WriteOutcome } from '$lib/api-types';
 
+/** The header every mutating request carries. */
 export const TOKEN_HEADER = 'X-Kessel-Token';
 
 /** Just enough of `fetch` for this client, so a test can substitute a recorder. */

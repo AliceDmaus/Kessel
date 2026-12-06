@@ -37,14 +37,31 @@
   );
   const totals = $derived(monthTotals(runs));
 
-  $effect(() => {
-    // Read the operation state so a run that just ended appears.
-    void operation;
-    void slug;
+  function fetchRuns(): void {
     void api
       .runs(slug)
       .then((list) => (runs = list))
       .catch(() => (runs = []));
+  }
+
+  /**
+   * After the operation state changes, a run may just have ended: its energy arrives a few
+   * seconds later and a washer's dosing about 90 s later, so the list is read again then.
+   */
+  const LATER_MS = [5_000, 100_000];
+
+  $effect(() => {
+    void operation;
+    void slug;
+    fetchRuns();
+    const timers = LATER_MS.map((delay) => setTimeout(fetchRuns, delay));
+    return () => {
+      for (const timer of timers) clearTimeout(timer);
+    };
+  });
+
+  $effect(() => {
+    void slug;
     void api
       .consumption()
       .then((settings) => (metered = settings.meters[slug] !== undefined))

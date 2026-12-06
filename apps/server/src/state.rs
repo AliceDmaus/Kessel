@@ -352,7 +352,6 @@ impl DeviceEntry {
     }
 }
 
-/// One of a numeric entity's bounds, or `None` for anything else.
 /// A washer reports its spin speed available, with a value, yet `access="none"` device-wide, while
 /// every programme that spins declares it `readWrite` and the Home Connect app lets it be changed.
 /// Such an option takes the selected programme's access. Only then: an option the appliance calls
@@ -456,6 +455,7 @@ fn is_other_scale(name: &str) -> bool {
         .is_some_and(char::is_uppercase)
 }
 
+/// One of a numeric entity's bounds, or `None` for anything else.
 fn numeric_bound(
     entity: Option<&hc_profile::Entity>,
     bound: impl Fn(&hc_profile::NumericRange) -> Option<i64>,
@@ -901,5 +901,122 @@ fn access_label(access: &hc_profile::Access) -> String {
         hc_profile::Access::WriteOnly => "writeOnly".to_owned(),
         hc_profile::Access::ReadWrite => "readWrite".to_owned(),
         other => format!("{other:?}"),
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use std::borrow::Cow;
+
+    use hc_profile::{Access, EntityModel, Profile, ValueType};
+
+    use super::{allowed_members, current_access, is_other_scale, programme_access};
+
+    fn dishwasher() -> Profile {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../crates/hc-profile/tests/fixtures/dishwasher-tls.zip");
+        let bytes = std::fs::read(path).expect("fixture");
+        Profile::from_zip_bytes(&bytes).expect("parses")
+    }
+
+    fn revision(
+        access: Option<&str>,
+        min: Option<i64>,
+        max: Option<i64>,
+    ) -> hc_proto::DescriptionUpdate {
+        hc_proto::DescriptionUpdate {
+            access: access.map(str::to_owned),
+            available: None,
+            min,
+            max,
+            step: None,
+        }
+    }
+
+    /// An enumeration with at least three members, and its member names in value order.
+    fn enumeration(model: &EntityModel) -> (&hc_profile::Entity, Vec<(i64, String)>) {
+        model
+            .entities()
+            .values()
+            .find_map(|entity| {
+                let ValueType::Enumeration { .. } = entity.value_type else {
+                    return None;
+                };
+                let members: Vec<(i64, String)> = model
+                    .enum_type_of(entity)?
+                    .members
+                    .iter()
+                    .map(|(value, name)| (*value, name.clone()))
+                    .collect();
+                (members.len() >= 3).then_some((entity, members))
+            })
+            .expect("the dishwasher has an enumeration of three or more members")
+    }
+
+    #[test]
+    fn a_reported_range_keeps_only_the_members_inside_it() {
+        let profile = dishwasher();
+        let model = profile.model();
+        let (entity, members) = enumeration(model);
+        let names: Vec<String> = members.iter().map(|(_, name)| name.clone()).collect();
+        let (low, _) = members.first().expect("member");
+        let (high, _) = members.get(1).expect("member");
+        let allowed = allowed_members(
+            model,
+            entity,
+            Some(&revision(None, Some(*low), Some(*high))),
+            &names,
+        );
+        assert_eq!(Some(allowed.as_slice()), names.get(..2));
+        // Without a range, everything declared stays.
+        assert_eq!(allowed_members(model, entity, None, &names), names);
+    }
+
+    #[test]
+    fn another_markets_scale_is_recognised() {
+        assert!(is_other_scale("UlMedium"));
+        assert!(is_other_scale("UlHot"));
+        assert!(!is_other_scale("Ultra"));
+        assert!(!is_other_scale("RPM1400"));
+    }
+
+    #[test]
+    fn the_appliances_latest_access_word_is_what_the_ui_sees() {
+        let profile = dishwasher();
+        let (entity, _) = enumeration(profile.model());
+        let mut writable = entity.clone();
+        writable.access = Some(Access::ReadWrite);
+        let now = current_access(
+            Cow::Owned(writable),
+            Some(&revision(Some("READ"), None, None)),
+        );
+        assert_eq!(now.access, Some(Access::Read));
+    }
+
+    #[test]
+    fn a_live_none_is_not_overridden_by_the_programme() {
+        let profile = dishwasher();
+        let model = profile.model();
+        let (program, option) = model
+            .programs()
+            .values()
+            .find_map(|program| {
+                let option = program
+                    .options
+                    .iter()
+                    .find(|option| option.access.as_ref().is_some_and(Access::is_writable))?;
+                Some((program, option))
+            })
+            .expect("a programme with a writable option");
+        let mut entity = model.entity(option.ref_uid).expect("entity").clone();
+        entity.access = Some(Access::None);
+        entity.available = Some(true);
+        // Said nothing live: the programme's declaration fills in.
+        let filled = programme_access(Cow::Owned(entity.clone()), Some(program), true, None);
+        assert!(filled.access.as_ref().is_some_and(Access::is_writable));
+        // Said NONE live: it stands.
+        let live_none = revision(Some("NONE"), None, None);
+        let kept = programme_access(Cow::Owned(entity), Some(program), true, Some(&live_none));
+        assert_eq!(kept.access, Some(Access::None));
     }
 }

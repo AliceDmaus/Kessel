@@ -71,8 +71,11 @@ fn the_removed_gates_stay_removed() {
     // Assembled from parts so this file's own text cannot satisfy the sweep it runs.
     let live_env = format!("KESSEL{}LIVE", "_");
     let write_env = format!("{live_env}{}WRITE", "_");
+    // The same gates under the renamed prefix.
+    let renamed_write_env = format!("HCDB{}LIVE{}WRITE", "_", "_");
     let needles = [
         write_env,
+        renamed_write_env,
         format!("Live{}", "Write"),
         format!("Live{}", "Reads"),
         format!("fn {}authorize", ""),

@@ -50,3 +50,14 @@ describe('applianceStatus', () => {
     expect(applianceStatus([])).toBeNull();
   });
 });
+
+describe('applianceStatus with full enum keys', () => {
+  it('reads a state given as its full enum key', () => {
+    expect(
+      applianceStatus([
+        entity('BSH.Common.Setting.PowerState', 'BSH.Common.EnumType.PowerState.On'),
+        entity('BSH.Common.Status.OperationState', 'BSH.Common.EnumType.OperationState.Run'),
+      ])?.tone,
+    ).toBe('running');
+  });
+});
