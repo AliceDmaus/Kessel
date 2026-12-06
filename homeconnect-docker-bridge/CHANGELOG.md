@@ -1,7 +1,10 @@
-# 0.4.1-beta.20
+# 0.4.1-beta.21
 
-Pre-release built from `3483d38`. Changes since the first commit:
+Pre-release built from `507ebad`. Changes since the first commit:
 
+- feat(web): Standby als eigener Zustand neben An und Aus
+- fix(web): Tür offen und Fernstart aus nur einmal oben, nicht an jedem Start-Knopf
+- feat(web): Verbrauch oben in den Einstellungen, Protokollstufe nur ohne Vorgabe des Add-ons
 - feat(web): einheitliches Design – Glas-Karten überall, gestaltete Auswahl, Geräteseite mit Reitern, Gerätefarbton
 - fix: Befunde aus dem Code-Review
 - feat(web): Verbindung als Punkt oben rechts, Gerätestatus als Hauptinfo auf der Karte
