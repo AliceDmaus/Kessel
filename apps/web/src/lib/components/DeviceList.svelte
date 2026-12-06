@@ -44,11 +44,12 @@
     off: 'text-muted-foreground',
   } as const;
 
-  const TONE: Record<Tone, string> = {
-    live: 'text-success',
-    working: 'text-warning',
-    idle: 'text-muted-foreground',
-    bad: 'text-destructive',
+  /** Green when connected, amber while connecting, red when it is not reachable. */
+  const DOT: Record<Tone, string> = {
+    live: 'bg-success shadow-[0_0_8px_var(--success)]',
+    working: 'bg-warning',
+    idle: 'bg-destructive',
+    bad: 'bg-destructive',
   };
 </script>
 
@@ -89,30 +90,35 @@
           class="group press glass focus-visible:ring-ring/50 flex h-full flex-col overflow-hidden rounded-3xl border hover:-translate-y-0.5 focus-visible:ring-[3px] focus-visible:outline-none"
         >
           <div class="flex flex-col gap-0.5 px-4 pt-4 pb-3">
-            <p class="truncate text-lg font-semibold tracking-tight">{deviceTitle(device)}</p>
-            <p class="flex min-w-0 items-center gap-1.5 text-sm">
+            <div class="flex items-center justify-between gap-3">
+              <p class="truncate text-lg font-semibold tracking-tight">{deviceTitle(device)}</p>
+              <!-- The link state as a dot; the word stays for screen readers and on hover. -->
               <span
-                class={cn('font-medium capitalize', TONE[look.tone])}
+                class={cn('size-2.5 shrink-0 rounded-full', DOT[look.tone])}
                 data-testid="device-connection-state"
-                >{connectionStateLabel(device.connection_state)}</span
+                title={connectionStateLabel(device.connection_state)}
+                ><span class="sr-only">{connectionStateLabel(device.connection_state)}</span></span
               >
-              {#if device.connection_state === 'connected' && statuses[device.slug]}
-                {@const status = statuses[device.slug]}
-                {#if status}
-                  <span
-                    class={cn('truncate font-semibold', STATUS_TONE[status.tone])}
-                    data-testid="device-status">· {status.text}</span
-                  >
-                {/if}
-              {/if}
-              {#if detail !== null}
-                <span
-                  class="text-muted-foreground truncate text-xs"
-                  data-testid="device-connection-detail"
-                  title={detail}>· {detail}</span
+            </div>
+            {#if device.connection_state === 'connected' && statuses[device.slug]}
+              {@const status = statuses[device.slug]}
+              {#if status}
+                <p
+                  class={cn('truncate text-sm font-semibold', STATUS_TONE[status.tone])}
+                  data-testid="device-status"
                 >
+                  {status.text}
+                </p>
               {/if}
-            </p>
+            {:else if detail !== null}
+              <p
+                class="text-muted-foreground truncate text-sm"
+                data-testid="device-connection-detail"
+                title={detail}
+              >
+                {connectionStateLabel(device.connection_state)} · {detail}
+              </p>
+            {/if}
           </div>
 
           <div class="relative">
