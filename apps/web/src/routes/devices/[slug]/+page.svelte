@@ -58,6 +58,19 @@
   const waiting = $derived(loading && device?.slug !== slug);
   const blank = $derived(waiting && slow);
   const sheet = $state({ open: false });
+
+  /** What to set now, and what the appliance has done and reports. */
+  const VIEWS = [
+    { id: 'control', label: 'device.viewControl' },
+    { id: 'info', label: 'device.viewInfo' },
+  ] as const;
+  let view = $state<(typeof VIEWS)[number]['id']>('control');
+
+  // Another appliance opens on its controls again.
+  $effect(() => {
+    void slug;
+    view = 'control';
+  });
   const changeable = $derived(entities.filter((entity) => entity.writable).length);
 
   /** Shown on the programme card instead of the status tiles. */
@@ -195,7 +208,10 @@
         ></div>
       </div>
 
-      <div class="relative -mt-5 flex flex-col gap-7">
+      <div
+        class="relative -mt-5 flex flex-col gap-7"
+        style:--glass-tint={`oklch(0.65 0.13 ${roleHue(device?.role ?? '')} / 0.07)`}
+      >
         {#if doorOpen || (device !== null && isHeating(device.role))}
           <div class="relative z-30 flex flex-col gap-2" in:enter|global={{ index: 1 }}>
             {#if doorOpen}
@@ -228,65 +244,92 @@
         {/if}
 
         <div class="relative z-30 flex flex-col gap-7">
-          <!-- A fridge has no programmes; its modes are on the controls below. -->
-          {#if programs.length > 0}
-            <ProgrammeCard
+          <!-- Two views of one appliance: what to set now, and what it has done. -->
+          <div
+            class="glass flex gap-1 self-start rounded-full border p-1"
+            role="tablist"
+            aria-label={t('device.views')}
+            in:enter|global={{ index: 2 }}
+          >
+            {#each VIEWS as tab (tab.id)}
+              <button
+                type="button"
+                role="tab"
+                data-testid={`tab-${tab.id}`}
+                aria-selected={view === tab.id}
+                onclick={() => (view = tab.id)}
+                class={`press rounded-full px-4 py-2 text-sm font-medium ${
+                  view === tab.id
+                    ? 'bg-primary text-primary-foreground shadow-[0_6px_18px_-8px_var(--primary)]'
+                    : 'text-muted-foreground hover:text-foreground'
+                }`}
+              >
+                {t(tab.label)}
+              </button>
+            {/each}
+          </div>
+
+          {#if view === 'control'}
+            <!-- A fridge has no programmes; its modes are on the controls below. -->
+            {#if programs.length > 0}
+              <ProgrammeCard
+                {entities}
+                {programs}
+                {slug}
+                role={device?.role ?? ''}
+                write={device !== null && device.ever_writable ? programmeWrite : undefined}
+                index={2}
+              />
+              {#if device !== null && device.ever_writable}
+                <PresetsCard {api} {slug} {entities} {programs} index={3} />
+              {/if}
+            {/if}
+
+            {#if device !== null && device.ever_writable}
+              <SessionControl {api} />
+              <ApplianceControls {entities} {slug} role={device.role} {write} index={3} />
+            {/if}
+          {:else}
+            {#if programs.length > 0}
+              <RunsCard {api} {slug} {entities} {programs} index={4} />
+            {/if}
+
+            <EntityOverview
               {entities}
               {programs}
-              {slug}
-              role={device?.role ?? ''}
-              write={device !== null && device.ever_writable ? programmeWrite : undefined}
-              index={2}
+              exclude={device !== null && device.ever_writable && offersPower(device.role)
+                ? CONTROLLED_KEYS
+                : PROGRAMME_KEYS}
+              index={4}
             />
-            {#if device !== null && device.ever_writable}
-              <PresetsCard {api} {slug} {entities} {programs} index={3} />
-            {/if}
-          {/if}
 
-          {#if device !== null && device.ever_writable}
-            <SessionControl {api} />
-            <ApplianceControls {entities} {slug} role={device.role} {write} index={3} />
-          {/if}
-
-          {#if programs.length > 0}
-            <RunsCard {api} {slug} {entities} {programs} index={4} />
-          {/if}
-
-          <EntityOverview
-            {entities}
-            {programs}
-            exclude={device !== null && device.ever_writable && offersPower(device.role)
-              ? CONTROLLED_KEYS
-              : PROGRAMME_KEYS}
-            index={4}
-          />
-
-          <div in:enter|global={{ index: 6 }}>
-            <button
-              type="button"
-              class="glass press flex w-full items-center gap-4 rounded-3xl border p-4 text-left"
-              onclick={() => {
-                sheet.open = true;
-              }}
-              data-testid="open-features"
-            >
-              <span
-                class="bg-primary/12 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl"
+            <div in:enter|global={{ index: 6 }}>
+              <button
+                type="button"
+                class="glass press flex w-full items-center gap-4 rounded-3xl border p-4 text-left"
+                onclick={() => {
+                  sheet.open = true;
+                }}
+                data-testid="open-features"
               >
-                <SlidersHorizontal class="size-5" aria-hidden="true" />
-              </span>
-              <span class="flex min-w-0 flex-1 flex-col">
-                <span class="font-semibold tracking-tight">{t('device.allFeatures')}</span>
-                <span class="text-muted-foreground text-sm">
-                  {t('device.featureCount', { count: entities.length })}{device?.ever_writable ===
-                    true && changeable > 0
-                    ? t('device.changeableCount', { count: changeable })
-                    : ''}
+                <span
+                  class="bg-primary/12 text-primary flex size-11 shrink-0 items-center justify-center rounded-2xl"
+                >
+                  <SlidersHorizontal class="size-5" aria-hidden="true" />
                 </span>
-              </span>
-              <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
-            </button>
-          </div>
+                <span class="flex min-w-0 flex-1 flex-col">
+                  <span class="font-semibold tracking-tight">{t('device.allFeatures')}</span>
+                  <span class="text-muted-foreground text-sm">
+                    {t('device.featureCount', { count: entities.length })}{device?.ever_writable ===
+                      true && changeable > 0
+                      ? t('device.changeableCount', { count: changeable })
+                      : ''}
+                  </span>
+                </span>
+                <ChevronRight class="text-muted-foreground size-5 shrink-0" aria-hidden="true" />
+              </button>
+            </div>
+          {/if}
         </div>
       </div>
     </div>

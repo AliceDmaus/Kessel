@@ -255,4 +255,7 @@ export const de = {
   'programme.resume': 'Fortsetzen',
   'programme.blockedRemote': 'Zum Starten den Fernstart am Gerät aktivieren.',
   'programme.blockedDoor': 'Zum Starten die Tür schließen.',
+  'device.views': 'Ansichten',
+  'device.viewControl': 'Bedienen',
+  'device.viewInfo': 'Verlauf & Infos',
 } satisfies Messages;

@@ -158,9 +158,9 @@
     void submit(event.currentTarget, false);
   }}
 >
-  <fieldset class="bg-card flex flex-col gap-3 rounded-xl border p-4">
+  <fieldset class="glass flex flex-col gap-3 rounded-3xl border p-5">
     <legend class="sr-only">{t('settings.mqttBroker')}</legend>
-    <h2 class="text-sm font-semibold tracking-tight">{t('settings.mqttBroker')}</h2>
+    <h2 class="text-base font-semibold tracking-tight">{t('settings.mqttBroker')}</h2>
 
     <p
       class="text-muted-foreground flex items-start gap-2 rounded-lg border border-dashed p-2.5 text-xs"
@@ -255,9 +255,9 @@
     </div>
   </fieldset>
 
-  <fieldset class="bg-card flex flex-col gap-3 rounded-xl border p-4">
+  <fieldset class="glass flex flex-col gap-3 rounded-3xl border p-5">
     <legend class="sr-only">{t('settings.access')}</legend>
-    <h2 class="text-sm font-semibold tracking-tight">{t('settings.access')}</h2>
+    <h2 class="text-base font-semibold tracking-tight">{t('settings.access')}</h2>
     <!--
       `name` makes bits-ui emit a hidden input, so the `FormData` read path above
       (`data.get('require_auth') !== null`) still covers this field.
@@ -296,15 +296,15 @@
     </div>
   </fieldset>
 
-  <fieldset class="bg-card flex flex-col gap-3 rounded-xl border p-4">
+  <fieldset class="glass flex flex-col gap-3 rounded-3xl border p-5">
     <legend class="sr-only">{t('settings.server')}</legend>
-    <h2 class="text-sm font-semibold tracking-tight">{t('settings.server')}</h2>
+    <h2 class="text-base font-semibold tracking-tight">{t('settings.server')}</h2>
     <RestartControl {restart} {health} />
   </fieldset>
 
-  <fieldset class="bg-card flex flex-col gap-3 rounded-xl border p-4">
+  <fieldset class="glass flex flex-col gap-3 rounded-3xl border p-5">
     <legend class="sr-only">{t('settings.logging')}</legend>
-    <h2 class="text-sm font-semibold tracking-tight">{t('settings.logging')}</h2>
+    <h2 class="text-base font-semibold tracking-tight">{t('settings.logging')}</h2>
     <div class="flex max-w-xs flex-col gap-1">
       <span class={LABEL} id="config-log-level-label">{t('settings.logLevel')}</span>
       <Select.Root type="single" name="log_level" bind:value={logLevel}>

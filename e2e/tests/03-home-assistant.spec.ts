@@ -45,6 +45,7 @@ test('a Home Assistant command updates the UI live and leaves discovery alone', 
   await page.goto(`/#/devices/${device}`);
   // A setting rather than a quick action: the feature sheet lists every feature, and its row shows
   // the current member by name.
+  await page.getByTestId('tab-info').click();
   await page.getByTestId('open-features').click();
   const sheet = page.getByTestId('feature-sheet');
   await sheet.getByTestId('feature-search').fill('hot water');

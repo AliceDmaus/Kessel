@@ -224,6 +224,8 @@
   position: relative;
   isolation: isolate;
   background-color: var(--surface);
+  /* A page can tint its panes with its own hue (the device page does); transparent elsewhere. */
+  background-image: linear-gradient(var(--glass-tint, transparent), var(--glass-tint, transparent));
   border-color: var(--surface-border);
   box-shadow:
     inset 0 1px 0 var(--surface-highlight),

@@ -269,6 +269,9 @@ export const en = {
   'programme.resume': 'Resume',
   'programme.blockedRemote': 'Starting needs remote start: switch it on at the appliance.',
   'programme.blockedDoor': 'Close the door to start.',
+  'device.views': 'Views',
+  'device.viewControl': 'Control',
+  'device.viewInfo': 'History & info',
 } as const;
 
 export type MessageKey = keyof typeof en;

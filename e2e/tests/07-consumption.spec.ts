@@ -20,5 +20,6 @@ test('the price is saved in Settings and the device page shows its history', asy
 
   // No run has ended on the simulator, so the history says so.
   await page.goto(`/#/devices/${device}`);
+  await page.getByTestId('tab-info').click();
   await expect(page.getByTestId('runs')).toContainText(/no runs/iu);
 });

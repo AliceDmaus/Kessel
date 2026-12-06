@@ -7,6 +7,7 @@ test('any feature can be found by name and changed from the feature sheet', asyn
   device,
 }) => {
   await page.goto(`/#/devices/${device}`);
+  await page.getByTestId('tab-info').click();
   await page.getByTestId('open-features').click();
 
   const sheet = page.getByTestId('feature-sheet');

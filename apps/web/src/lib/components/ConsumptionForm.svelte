@@ -9,6 +9,7 @@
   import type { ConsumptionChoices, ConsumptionSettings, DeviceSummary } from '$lib/api-types';
   import { deviceTitle } from '$lib/device-names';
   import { runText } from '$lib/runs';
+  import * as Select from '$lib/components/ui/select';
 
   const {
     api,
@@ -80,6 +81,15 @@
     }
   }
 
+  /** The select's value for "none": bits-ui needs a non-empty one. */
+  const NONE = '__none__';
+
+  function choiceLabel(list: ConsumptionChoices['meters'], id: string, empty: string): string {
+    const choice = list.find((candidate) => candidate.entity_id === id);
+    if (id === '') return empty;
+    return choice === undefined ? id : `${choice.name} (${choice.unit ?? '—'})`;
+  }
+
   /** The choices, plus the stored one when Home Assistant no longer lists it. */
   function options(list: ConsumptionChoices['meters'], current: string) {
     return current === '' || list.some((choice) => choice.entity_id === current)
@@ -94,8 +104,37 @@
   const HEADING = 'text-xs font-semibold tracking-tight';
 </script>
 
+{#snippet picker(
+  list: ConsumptionChoices['meters'],
+  value: string,
+  empty: string,
+  pick: (id: string) => void,
+  testid: string,
+  slug: string | undefined,
+)}
+  <Select.Root
+    type="single"
+    value={value === '' ? NONE : value}
+    onValueChange={(chosen) => pick(chosen === NONE ? '' : chosen)}
+  >
+    <Select.Trigger data-testid={testid} data-slug={slug} class="h-9 w-full">
+      {choiceLabel(list, value, empty)}
+    </Select.Trigger>
+    <Select.Content>
+      <Select.Group>
+        <Select.Item value={NONE} label={empty}>{empty}</Select.Item>
+        {#each list as choice (choice.entity_id)}
+          <Select.Item value={choice.entity_id} label={choice.name}>
+            {choice.name} ({choice.unit ?? '—'})
+          </Select.Item>
+        {/each}
+      </Select.Group>
+    </Select.Content>
+  </Select.Root>
+{/snippet}
+
 <form
-  class="bg-card flex max-w-2xl flex-col gap-4 rounded-xl border p-4"
+  class="glass flex max-w-2xl flex-col gap-4 rounded-3xl border p-5"
   data-testid="consumption-settings"
   onsubmit={(event) => {
     event.preventDefault();
@@ -103,7 +142,7 @@
   }}
 >
   <div class="flex flex-col gap-1">
-    <h2 class="text-sm font-semibold tracking-tight">{runText('runs.settingsTitle')}</h2>
+    <h2 class="text-base font-semibold tracking-tight">{runText('runs.settingsTitle')}</h2>
     <p class="text-muted-foreground text-xs">{runText('runs.settingsHint')}</p>
   </div>
 
@@ -113,18 +152,14 @@
       {@const current = meters[device.slug] ?? ''}
       <label class="flex flex-col gap-1">
         <span class={LABEL}>{deviceTitle(device)}</span>
-        <select
-          data-testid="consumption-meter"
-          data-slug={device.slug}
-          value={current}
-          onchange={(event) => (meters = { ...meters, [device.slug]: event.currentTarget.value })}
-          class={FIELD}
-        >
-          <option value="">{runText('runs.noMeterOption')}</option>
-          {#each options(choices.meters, current) as choice (choice.entity_id)}
-            <option value={choice.entity_id}>{choice.name} ({choice.unit ?? '—'})</option>
-          {/each}
-        </select>
+        {@render picker(
+          options(choices.meters, current),
+          current,
+          runText('runs.noMeterOption'),
+          (id) => (meters = { ...meters, [device.slug]: id }),
+          'consumption-meter',
+          device.slug,
+        )}
       </label>
     {/each}
   </div>
@@ -149,12 +184,14 @@
     </label>
     <label class="flex flex-col gap-1">
       <span class={LABEL}>{runText('runs.priceEntity')}</span>
-      <select data-testid="consumption-price-entity" bind:value={priceEntity} class={FIELD}>
-        <option value="">{runText('runs.noPriceEntity')}</option>
-        {#each options(choices.prices, priceEntity) as choice (choice.entity_id)}
-          <option value={choice.entity_id}>{choice.name} ({choice.unit ?? '—'})</option>
-        {/each}
-      </select>
+      {@render picker(
+        options(choices.prices, priceEntity),
+        priceEntity,
+        runText('runs.noPriceEntity'),
+        (id) => (priceEntity = id),
+        'consumption-price-entity',
+        undefined,
+      )}
       <span class="text-muted-foreground text-xs">{runText('runs.priceEntityHint')}</span>
     </label>
   </div>
